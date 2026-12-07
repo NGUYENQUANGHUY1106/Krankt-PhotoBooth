@@ -1,0 +1,15 @@
+node_modules/
+.npm-cache/
+.expo/
+.expo-scaffold/
+.browser-test/
+dist/
+coverage/
+expo-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+/android/
+/ios/
+/public/canvaskit.wasm
+*.log

@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Krankt-PhotoBooth",
+    "slug": "krankt-photobooth",
+    "scheme": "kranktphotobooth",
+    "version": "0.1.0",
+    "ios": {
+      "bundleIdentifier": "com.krankt.photobooth"
+    },
+    "android": {
+      "package": "com.krankt.photobooth"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cho phép Krankt-PhotoBooth sử dụng camera để chụp ảnh.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "Cho phép Krankt-PhotoBooth lưu ảnh vào thư viện.",
+          "granularPermissions": []
+        }
+      ],
+      "expo-image"
+    ]
+  }
+}
