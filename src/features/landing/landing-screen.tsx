@@ -4,7 +4,7 @@ import type { ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/actions';
-import { Card, FrameCard } from '../../components/cards';
+import { Card, FrameCard, LayoutPreview } from '../../components/cards';
 import { Modal } from '../../components/feedback';
 import { Icon } from '../../components/icon';
 import { ResponsiveContainer, useLayout } from '../../components/layout';
@@ -17,9 +17,9 @@ const desktopHero = require('../../../design/stitch/media/hero-desktop.jpg');
 const mobileHero = require('../../../design/stitch/media/hero-mobile.jpg');
 
 const frames = [
-  { title: 'Seoul Linen', detail: 'Hàn Quốc · Dải 4 ảnh', source: require('../../../design/stitch/media/seoul-linen.jpg') },
-  { title: 'Rose Diary', detail: 'Vintage · Dải 4 ảnh', source: require('../../../design/stitch/media/rose-diary.jpg') },
-  { title: 'Winter Chamomile', detail: 'Lễ hội · Lưới 6 ảnh', source: require('../../../design/stitch/media/winter-chamomile.jpg') },
+  { title: 'Seoul Linen', detail: 'Hàn Quốc · Dải 4 ảnh', count: 4 },
+  { title: 'Rose Diary', detail: 'Vintage · Dải 4 ảnh', count: 4 },
+  { title: 'Winter Chamomile', detail: 'Lễ hội · Lưới 6 ảnh', count: 6 },
 ] as const;
 
 const steps = [
@@ -80,7 +80,8 @@ export default function LandingScreen({ onPrototype, onReview }: { onPrototype?:
           <View style={styles.grid}>
             {frames.map((item) => (
               <View key={item.title} style={[styles.tile, { flexBasis: tablet ? 220 : 140, maxWidth: tablet ? 400 : 360 }]}>
-                <FrameCard {...item} onPress={() => setFrame(item)} />
+                <FrameCard title={item.title} detail={item.detail} preview={<LayoutPreview count={item.count} />}
+                  onPress={() => setFrame(item)} />
               </View>
             ))}
           </View>
@@ -114,7 +115,7 @@ export default function LandingScreen({ onPrototype, onReview }: { onPrototype?:
       {!tablet && <MobileNavigation items={items} />}
       {frame && (
         <Modal visible title={frame.title} onClose={() => setFrame(undefined)}>
-          <Image source={frame.source} contentFit="cover" style={styles.frameDetail} />
+          <View style={styles.frameDetail}><LayoutPreview count={frame.count} /></View>
           <Text style={[type.bodySmall, styles.muted]}>{frame.detail}</Text>
         </Modal>
       )}
@@ -141,5 +142,6 @@ const styles = StyleSheet.create({
   step: { backgroundColor: palette.cream },
   stepWide: { flex: 1 },
   stepIcon: { alignSelf: 'flex-start', padding: spacing.sm, backgroundColor: palette.linen, borderRadius: radius.pill },
-  frameDetail: { width: '100%', aspectRatio: 1.33, borderRadius: radius.base },
+  frameDetail: { width: '100%', aspectRatio: 1.33, borderRadius: radius.base,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: palette.linen },
 });

@@ -11,6 +11,7 @@ import { colors } from '../../theme/colors';
 import { CameraPanel } from './camera-panel';
 import { composition } from './layout';
 import type { Layout } from './layout';
+import { R2FixtureCheck } from './r2-fixture-check';
 
 export default function PrototypeScreen({ onClose }: { onClose: () => void }) {
   const [photo, setPhoto] = useState<CameraCapturedPicture>();
@@ -125,6 +126,7 @@ export default function PrototypeScreen({ onClose }: { onClose: () => void }) {
       {busy && <Text style={styles.text}>Đang xuất ảnh…</Text>}
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {result ? <Text accessibilityLiveRegion="polite" style={styles.text}>{result}</Text> : null}
+      {__DEV__ && <R2FixtureCheck />}
     </ScrollView>
   );
 }

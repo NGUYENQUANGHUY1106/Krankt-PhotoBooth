@@ -10,6 +10,7 @@
     "lint": "eslint app src tests",
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
+    "check:production-images": "node scripts/check-production-images.cjs",
     "test:web": "node tests/integration/prototype-web.cjs",
     "test:ui": "node tests/integration/design-foundation-web.cjs"
   },

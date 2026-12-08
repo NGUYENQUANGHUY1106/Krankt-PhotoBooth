@@ -40,15 +40,16 @@ export function Card({ children, elevated, selected, onPress, label, style }: Ca
 type FrameCardProps = {
   title: string;
   detail: string;
-  source: ImageProps['source'];
   selected?: boolean;
   onPress?: () => void;
-};
+} & ({ source: NonNullable<ImageProps['source']>; preview?: never } | { source?: never; preview: ReactNode });
 
-export function FrameCard({ title, detail, source, selected, onPress }: FrameCardProps) {
+export function FrameCard({ title, detail, source, preview, selected, onPress }: FrameCardProps) {
   return (
     <Card elevated selected={selected} onPress={onPress} label={`${title}, ${detail}`} style={styles.frameCard}>
-      <Image source={source} contentFit="cover" style={styles.frameImage} />
+      {source === undefined
+        ? <View style={[styles.frameImage, styles.framePreview]}>{preview}</View>
+        : <Image source={source} contentFit="cover" loading="lazy" cachePolicy="memory-disk" style={styles.frameImage} />}
       <View style={styles.cardCopy}>
         <Text style={[type.titleSmall, styles.ink]}>{title}</Text>
         <Text style={[type.labelSmall, styles.detail]}>{detail}</Text>
@@ -59,19 +60,22 @@ export function FrameCard({ title, detail, source, selected, onPress }: FrameCar
 
 export type PhotoCount = 2 | 3 | 4 | 6;
 
+export function LayoutPreview({ count, selected, testID }: { count: PhotoCount; selected?: boolean; testID?: string }) {
+  return (
+    <View aria-hidden testID={testID} style={[styles.layoutPreview, count === 6 && styles.gridPreview]}>
+      {Array.from({ length: count }, (_, index) => (
+        <View key={index} style={[count === 6 ? styles.gridSlot : styles.slot, selected && styles.selectedSlot]} />
+      ))}
+    </View>
+  );
+}
+
 export function LayoutCard({ count, title, selected, onPress }: {
   count: PhotoCount; title: string; selected: boolean; onPress: () => void;
 }) {
   return (
     <Card selected={selected} onPress={onPress} label={title} style={styles.layoutCard}>
-      <View aria-hidden testID="layout-preview" style={[styles.layoutPreview, count === 6 && styles.gridPreview]}>
-        {Array.from({ length: count }, (_, index) => (
-          <View
-            key={index}
-            style={[count === 6 ? styles.gridSlot : styles.slot, selected && styles.selectedSlot]}
-          />
-        ))}
-      </View>
+      <LayoutPreview count={count} selected={selected} testID="layout-preview" />
       <Text style={[type.label, styles.layoutTitle]}>{title}</Text>
       {selected && (
         <View style={styles.layoutSelected}>
@@ -116,6 +120,7 @@ const styles = StyleSheet.create({
   detail: { color: palette.muted },
   frameCard: { padding: 0, gap: 0 },
   frameImage: { width: '100%', aspectRatio: 1.35, borderTopLeftRadius: radius.lg - 1, borderTopRightRadius: radius.lg - 1 },
+  framePreview: { alignItems: 'center', justifyContent: 'center', backgroundColor: palette.linen },
   cardCopy: { gap: spacing.xs, padding: spacing.md },
   layoutCard: { alignItems: 'center', minHeight: 148, justifyContent: 'center' },
   layoutSelected: { position: 'absolute', top: spacing.sm, right: spacing.sm },
