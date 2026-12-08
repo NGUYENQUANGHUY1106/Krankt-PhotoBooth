@@ -1,0 +1,317 @@
+{
+  "name": "Memento Photobooth - Design System",
+  "asset": "assets/canvas_node_node_13413567255717178384",
+  "radius": [
+    {
+      "value": "12px",
+      "name": "DEFAULT",
+      "id": "DEFAULT"
+    },
+    {
+      "id": "full",
+      "value": "9999px",
+      "name": "full"
+    },
+    {
+      "value": "20px",
+      "id": "lg",
+      "name": "lg"
+    },
+    {
+      "value": "16px",
+      "name": "md",
+      "id": "md"
+    },
+    {
+      "name": "sm",
+      "id": "sm",
+      "value": "8px"
+    },
+    {
+      "name": "xl",
+      "id": "xl",
+      "value": "24px"
+    }
+  ],
+  "colors": [
+    {
+      "foreground": "#5C1414",
+      "value": "#F5E2DF",
+      "id": "dusty-rose",
+      "name": "Dusty Rose",
+      "role": "dusty-rose"
+    },
+    {
+      "value": "#BA1A1A",
+      "foreground": "#FFFFFF",
+      "id": "error",
+      "role": "error",
+      "name": "Error"
+    },
+    {
+      "foreground": "#FFFFFF",
+      "value": "#234B35",
+      "id": "forest-green",
+      "role": "forest-green",
+      "name": "Forest Green"
+    },
+    {
+      "role": "gold-accent",
+      "value": "#C59B48",
+      "id": "gold-accent",
+      "foreground": "#262115",
+      "name": "Gold Accent"
+    },
+    {
+      "name": "Outline",
+      "value": "#E2D9CB",
+      "id": "outline",
+      "role": "outline"
+    },
+    {
+      "value": "#CBBFA9",
+      "id": "outline-variant",
+      "name": "Outline Variant",
+      "role": "outline-variant"
+    },
+    {
+      "name": "Primary",
+      "role": "primary",
+      "foreground": "#FFFFFF",
+      "id": "primary",
+      "value": "#8E2424"
+    },
+    {
+      "id": "primary-container",
+      "role": "primary-container",
+      "name": "Primary Container",
+      "value": "#F5E2DF",
+      "foreground": "#5C1414"
+    },
+    {
+      "foreground": "#FFFFFF",
+      "role": "sage-brand",
+      "id": "sage-brand",
+      "name": "Sage Brand",
+      "value": "#234B35"
+    },
+    {
+      "foreground": "#FFFFFF",
+      "value": "#234B35",
+      "id": "success",
+      "name": "Success",
+      "role": "success"
+    },
+    {
+      "id": "surface",
+      "foreground": "#263329",
+      "value": "#FAF6EE",
+      "role": "surface",
+      "name": "Surface"
+    },
+    {
+      "name": "Surface Container",
+      "role": "surface-container",
+      "value": "#EAE3D5",
+      "id": "surface-container"
+    },
+    {
+      "value": "#F4ECE0",
+      "role": "surface-container-low",
+      "name": "Surface Container Low",
+      "id": "surface-container-low"
+    },
+    {
+      "role": "surface-container-lowest",
+      "id": "surface-container-lowest",
+      "value": "#FFFDF9",
+      "name": "Surface Container Lowest"
+    },
+    {
+      "foreground": "#262115",
+      "id": "warm-beige",
+      "value": "#C59B48",
+      "role": "warm-beige",
+      "name": "Warm Beige"
+    }
+  ],
+  "surface": {
+    "dark": {
+      "foreground": "#263329",
+      "outline": "#CBBFA9",
+      "surface": "#EAE3D5",
+      "background": "#FAF6EE",
+      "onSurface": "#5A554C"
+    },
+    "light": {
+      "foreground": "#263329",
+      "background": "#FAF6EE",
+      "onSurface": "#5A554C",
+      "outline": "#CBBFA9",
+      "surface": "#EAE3D5"
+    }
+  },
+  "spacing": [
+    {
+      "value": "24px",
+      "name": "gutter-lg",
+      "id": "gutter-lg"
+    },
+    {
+      "name": "gutter-md",
+      "value": "16px",
+      "id": "gutter-md"
+    },
+    {
+      "id": "gutter-sm",
+      "name": "gutter-sm",
+      "value": "8px"
+    },
+    {
+      "value": "32px",
+      "id": "gutter-xl",
+      "name": "gutter-xl"
+    },
+    {
+      "name": "gutter-xs",
+      "value": "4px",
+      "id": "gutter-xs"
+    },
+    {
+      "id": "page-margin",
+      "name": "page-margin",
+      "value": "24px"
+    },
+    {
+      "value": "48px",
+      "name": "section",
+      "id": "section"
+    }
+  ],
+  "type": [
+    {
+      "lineHeight": "24px",
+      "id": "body-lg",
+      "family": "Be Vietnam Pro",
+      "letterSpacing": "0px",
+      "weight": 400,
+      "size": "16px",
+      "name": "Body LG"
+    },
+    {
+      "family": "Be Vietnam Pro",
+      "lineHeight": "22px",
+      "weight": 400,
+      "id": "body-md",
+      "size": "14px",
+      "name": "Body MD",
+      "letterSpacing": "0px"
+    },
+    {
+      "size": "48px",
+      "name": "Display LG",
+      "id": "display-lg",
+      "family": "Playfair Display",
+      "letterSpacing": "-0.5px",
+      "lineHeight": "56px",
+      "weight": 500
+    },
+    {
+      "family": "Caveat",
+      "weight": 500,
+      "name": "Handwriting MD",
+      "letterSpacing": "0px",
+      "id": "handwriting-md",
+      "size": "20px",
+      "lineHeight": "26px"
+    },
+    {
+      "lineHeight": "44px",
+      "letterSpacing": "-0.25px",
+      "weight": 500,
+      "name": "Headline LG",
+      "family": "Playfair Display",
+      "size": "36px",
+      "id": "headline-lg"
+    },
+    {
+      "id": "headline-md",
+      "size": "24px",
+      "lineHeight": "32px",
+      "name": "Headline MD",
+      "letterSpacing": "0px",
+      "family": "Playfair Display",
+      "weight": 500
+    },
+    {
+      "lineHeight": "20px",
+      "weight": 500,
+      "letterSpacing": "0.1px",
+      "family": "Be Vietnam Pro",
+      "id": "label-lg",
+      "name": "Label LG",
+      "size": "14px"
+    },
+    {
+      "letterSpacing": "0.2px",
+      "weight": 500,
+      "id": "label-sm",
+      "lineHeight": "16px",
+      "family": "Be Vietnam Pro",
+      "size": "12px",
+      "name": "Label SM"
+    },
+    {
+      "family": "Be Vietnam Pro",
+      "weight": 600,
+      "letterSpacing": "0px",
+      "name": "Title LG",
+      "size": "18px",
+      "id": "title-lg",
+      "lineHeight": "26px"
+    },
+    {
+      "letterSpacing": "0px",
+      "lineHeight": "24px",
+      "weight": 600,
+      "name": "Title MD",
+      "family": "Be Vietnam Pro",
+      "size": "16px",
+      "id": "title-md"
+    }
+  ],
+  "components": [
+    {
+      "id": "button",
+      "variants": [
+        "Primary & Secondary",
+        "Icon",
+        "With Icon"
+      ]
+    },
+    {
+      "id": "card",
+      "variants": [
+        "Elevated",
+        "Action",
+        "Interactive"
+      ]
+    },
+    {
+      "id": "chip",
+      "variants": [
+        "Action & Filter",
+        "Input",
+        "With Icon"
+      ]
+    },
+    {
+      "id": "typography",
+      "variants": [
+        "Display",
+        "Body",
+        "Label & Handwriting"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,566 @@
+{
+  "projectId": "3436699672499069556",
+  "screens": [
+    {
+      "id": "node_5666811075746889407",
+      "title": "03 Home — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 1877,
+      "htmlCharacters": 6543030,
+      "screenshotAvailable": false,
+      "headings": [
+        "Every little moment matters.",
+        "Quick Start",
+        "Trending Frames",
+        "Seoul Linen",
+        "Rose Diary",
+        "Capture Your Mood",
+        "Winter Chamomile",
+        "Recent Memories",
+        "Sunday Café Strip",
+        "How It Works"
+      ],
+      "artwork": [
+        "Minh Anh avatar",
+        "Christmas photostrips with pine branches and red velvet ribbon on a wooden table",
+        "Seoul Linen Christmas frame preview",
+        "Rose Diary Christmas frame preview",
+        "Winter Chamomile Christmas gift and pine frame",
+        "Recent memory thumbnail"
+      ],
+      "icons": [
+        "photo_camera",
+        "notifications",
+        "view_agenda",
+        "grid_view",
+        "splitscreen",
+        "favorite",
+        "ac_unit",
+        "wb_sunny",
+        "auto_awesome",
+        "local_cafe",
+        "park",
+        "chevron_right",
+        "home",
+        "auto_awesome_mosaic",
+        "photo_library",
+        "person"
+      ]
+    },
+    {
+      "id": "node_9940052416846814017",
+      "title": "03 Home — Desktop",
+      "device": "DESKTOP",
+      "width": 1280,
+      "height": 2100,
+      "htmlCharacters": 9159464,
+      "screenshotAvailable": false,
+      "headings": [
+        "Every little moment matters.",
+        "Quick Start",
+        "Classic 4-Cut Strip",
+        "2×2 Postcard Grid",
+        "Duo 2-Photo",
+        "Trending Frames",
+        "Seoul Café Linen",
+        "Dusty Rose Diary",
+        "Winter Chamomile",
+        "Sage Film 90s",
+        "Curated film tones for every afternoon.",
+        "Winter Sage & Linen",
+        "Recent Memories",
+        "How It Works",
+        "Choose Layout",
+        "Strike a Pose",
+        "Decorate & Keep"
+      ],
+      "artwork": [
+        "Minh Anh avatar",
+        "Korean photostrips arranged naturally on an oak table",
+        "Seoul Café Linen",
+        "Dusty Rose Diary",
+        "Winter Chamomile",
+        "Sage Film 90s",
+        "Seasonal Collection preview",
+        "Sunday Café Strip",
+        "Golden Hour Walk"
+      ],
+      "icons": [
+        "photo_camera",
+        "notifications",
+        "view_agenda",
+        "arrow_forward",
+        "grid_view",
+        "splitscreen",
+        "favorite",
+        "chevron_right"
+      ]
+    },
+    {
+      "id": "node_10076814677209620439",
+      "title": "09 Live Photobooth Camera — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 2108861,
+      "screenshotAvailable": false,
+      "headings": [],
+      "artwork": [
+        "Live Christmas photobooth camera preview",
+        "Captured shot 1"
+      ],
+      "icons": [
+        "close",
+        "pause",
+        "flash_on",
+        "flip",
+        "check",
+        "auto_fix_high",
+        "timer",
+        "photo_camera",
+        "grid_on",
+        "cameraswitch"
+      ]
+    },
+    {
+      "id": "node_15160475013961748242",
+      "title": "09 Live Photobooth Camera — Desktop",
+      "device": "DESKTOP",
+      "width": 1280,
+      "height": 1024,
+      "htmlCharacters": 2944447,
+      "screenshotAvailable": false,
+      "headings": [
+        "Seoul Café Linen · 4-Cut Strip"
+      ],
+      "artwork": [
+        "Desktop live webcam preview",
+        "Captured shot 1",
+        "Captured shot 2"
+      ],
+      "icons": [
+        "arrow_back",
+        "pause",
+        "expand_more",
+        "photo_camera"
+      ]
+    },
+    {
+      "id": "node_7762587858898991711",
+      "title": "02 Explore Frames — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 971,
+      "htmlCharacters": 5339492,
+      "screenshotAvailable": false,
+      "headings": [
+        "Find your festive aesthetic.",
+        "Holly Ribbon",
+        "Cranberry Velvet",
+        "Winter Chamomile",
+        "Gingerbread Note"
+      ],
+      "artwork": [
+        "Minh Anh avatar",
+        "Holly Ribbon 4-Cut frame",
+        "Cranberry Velvet frame",
+        "Winter Chamomile frame",
+        "Gingerbread Diary frame"
+      ],
+      "icons": [
+        "photo_camera",
+        "notifications",
+        "search",
+        "sort",
+        "favorite",
+        "home",
+        "auto_awesome_mosaic",
+        "photo_library",
+        "person"
+      ]
+    },
+    {
+      "id": "node_18201054163958026250",
+      "title": "03 Frame Detail — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 1153,
+      "htmlCharacters": 5390877,
+      "screenshotAvailable": false,
+      "headings": [
+        "Holly Ribbon Strip",
+        "Related Frames",
+        "Winter Chamomile",
+        "Cranberry Velvet"
+      ],
+      "artwork": [
+        "Holly Ribbon shot 1",
+        "Holly Ribbon shot 2",
+        "Holly Ribbon shot 3",
+        "Winter Chamomile",
+        "Cranberry Velvet"
+      ],
+      "icons": [
+        "arrow_back",
+        "favorite",
+        "park",
+        "photo_camera",
+        "bookmark_add"
+      ]
+    },
+    {
+      "id": "node_18373058496022283970",
+      "title": "07 Photo Editor — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 3155347,
+      "screenshotAvailable": false,
+      "headings": [],
+      "artwork": [
+        "Edited shot 1",
+        "Edited shot 2",
+        "Edited shot 3"
+      ],
+      "icons": [
+        "undo",
+        "redo",
+        "park",
+        "star",
+        "redeem",
+        "ac_unit",
+        "cookie",
+        "filter_frames",
+        "auto_fix_high",
+        "tune",
+        "loyalty",
+        "title",
+        "palette"
+      ]
+    },
+    {
+      "id": "node_12499277572934677376",
+      "title": "12 Login — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 9930,
+      "screenshotAvailable": false,
+      "headings": [
+        "Welcome back"
+      ],
+      "artwork": [],
+      "icons": [
+        "ac_unit",
+        "park",
+        "photo_camera",
+        "visibility",
+        "mail",
+        "smartphone"
+      ]
+    },
+    {
+      "id": "node_9680645499679256669",
+      "title": "V1 — Authentication — Splash — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 2262755,
+      "screenshotAvailable": false,
+      "headings": [
+        "Krankt-PhotoBooth"
+      ],
+      "artwork": [
+        "Krankt-PhotoBooth holiday strip preview 1",
+        "Krankt-PhotoBooth holiday strip preview 2"
+      ],
+      "icons": [
+        "ac_unit",
+        "park",
+        "photo_camera",
+        "favorite"
+      ]
+    },
+    {
+      "id": "node_6571090554021912958",
+      "title": "V1 — Authentication — Onboarding — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 3552606,
+      "screenshotAvailable": false,
+      "headings": [
+        "Capture your little moments.",
+        "Make every strip yours.",
+        "Keep the memories close."
+      ],
+      "artwork": [
+        "Two friends capturing a Christmas photobooth moment",
+        "Christmas, Vintage, Korean and Minimalist frames",
+        "Printed photostrips saved on wooden desk"
+      ],
+      "icons": []
+    },
+    {
+      "id": "node_3360747144857926048",
+      "title": "V1 — Authentication — Login — Desktop",
+      "device": "DESKTOP",
+      "width": 1280,
+      "height": 1024,
+      "htmlCharacters": 1311316,
+      "screenshotAvailable": false,
+      "headings": [
+        "Welcome back"
+      ],
+      "artwork": [
+        "Christmas photostrips on a wooden table with pine sprigs"
+      ],
+      "icons": [
+        "photo_camera",
+        "info",
+        "visibility",
+        "mail"
+      ]
+    },
+    {
+      "id": "node_8917112763600012647",
+      "title": "V1 — Authentication — Register — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 10086,
+      "screenshotAvailable": false,
+      "headings": [
+        "Create your account."
+      ],
+      "artwork": [],
+      "icons": [
+        "photo_camera",
+        "visibility",
+        "check_circle"
+      ]
+    },
+    {
+      "id": "node_2374091599544356395",
+      "title": "V1 — Authentication — Verify Email — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 7692,
+      "screenshotAvailable": false,
+      "headings": [
+        "Check your inbox."
+      ],
+      "artwork": [],
+      "icons": [
+        "arrow_back",
+        "mark_email_unread",
+        "check_circle"
+      ]
+    },
+    {
+      "id": "node_15536858820862143928",
+      "title": "V1 — Authentication — Forgot Password — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 7423,
+      "screenshotAvailable": false,
+      "headings": [
+        "Forgot your password?"
+      ],
+      "artwork": [],
+      "icons": [
+        "arrow_back",
+        "mark_email_read"
+      ]
+    },
+    {
+      "id": "node_8455947019916219829",
+      "title": "V1 — Authentication — Reset Password — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 8280,
+      "screenshotAvailable": false,
+      "headings": [
+        "Set a new password"
+      ],
+      "artwork": [],
+      "icons": [
+        "visibility",
+        "check_circle",
+        "verified"
+      ]
+    },
+    {
+      "id": "node_17515352972957017537",
+      "title": "V1 — Capture — Choose Photo Layout — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 897,
+      "htmlCharacters": 14814,
+      "screenshotAvailable": false,
+      "headings": [
+        "Choose your perfect layout.",
+        "2-Cut Duo",
+        "3-Cut Strip",
+        "4-Cut Classic",
+        "2×2 Grid",
+        "6-Cut Film",
+        "6-Cut Grid"
+      ],
+      "artwork": [],
+      "icons": [
+        "arrow_back",
+        "check"
+      ]
+    },
+    {
+      "id": "node_5170535760905061666",
+      "title": "V1 — Capture — Select Frame — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 3285822,
+      "screenshotAvailable": false,
+      "headings": [
+        "Holly Ribbon",
+        "Classic Border",
+        "Snowy Dec",
+        "Seoul Linen"
+      ],
+      "artwork": [
+        "Holly Ribbon 4-cut frame",
+        "Snowy December frame",
+        "Seoul Linen frame"
+      ],
+      "icons": [
+        "arrow_back",
+        "view_agenda",
+        "search",
+        "check"
+      ]
+    },
+    {
+      "id": "node_3185083215041570737",
+      "title": "V1 — Capture — Camera Permission — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 11799,
+      "screenshotAvailable": false,
+      "headings": [
+        "Let’s get your camera ready.",
+        "Camera access is blocked",
+        "Camera is currently busy"
+      ],
+      "artwork": [],
+      "icons": [
+        "arrow_back",
+        "photo_camera",
+        "lock",
+        "no_photography",
+        "videocam_off"
+      ]
+    },
+    {
+      "id": "node_10039107378141632331",
+      "title": "V1 — Capture — Camera Setup — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 6572093,
+      "screenshotAvailable": false,
+      "headings": [
+        "Camera Setup"
+      ],
+      "artwork": [
+        "Camera setup live preview",
+        "Original filter",
+        "Christmas Glow filter",
+        "Warm Film filter",
+        "Soft Vintage filter",
+        "Cool Winter filter"
+      ],
+      "icons": [
+        "arrow_back",
+        "cameraswitch",
+        "flip",
+        "grid_on",
+        "photo_camera"
+      ]
+    },
+    {
+      "id": "node_421021586850184060",
+      "title": "V1 — Capture — Camera Setup — Desktop",
+      "device": "DESKTOP",
+      "width": 1280,
+      "height": 1024,
+      "htmlCharacters": 4527931,
+      "screenshotAvailable": false,
+      "headings": [
+        "Selected Frame"
+      ],
+      "artwork": [
+        "Original",
+        "Christmas Glow",
+        "Warm Film",
+        "Desktop webcam setup preview"
+      ],
+      "icons": [
+        "arrow_back",
+        "expand_more",
+        "photo_camera"
+      ]
+    },
+    {
+      "id": "node_7937030799805277306",
+      "title": "V1 — Capture — Photo Review — Mobile",
+      "device": "MOBILE",
+      "width": 390,
+      "height": 884,
+      "htmlCharacters": 4119899,
+      "screenshotAvailable": false,
+      "headings": [
+        "Let’s see your little moments."
+      ],
+      "artwork": [
+        "Captured photo 1",
+        "Captured photo 2",
+        "Captured photo 3",
+        "Captured photo 4"
+      ],
+      "icons": [
+        "arrow_back"
+      ]
+    },
+    {
+      "id": "node_13475996346647644501",
+      "title": "V1 — Capture — Photo Review — Desktop",
+      "device": "DESKTOP",
+      "width": 1280,
+      "height": 1024,
+      "htmlCharacters": 8232179,
+      "screenshotAvailable": false,
+      "headings": [
+        "Let’s see your little moments."
+      ],
+      "artwork": [
+        "Photo 1",
+        "Photo 2",
+        "Photo 3",
+        "Photo 4",
+        "Strip slot 1",
+        "Strip slot 2",
+        "Strip slot 3",
+        "Strip slot 4"
+      ],
+      "icons": [
+        "arrow_back",
+        "fullscreen"
+      ]
+    }
+  ]
+}

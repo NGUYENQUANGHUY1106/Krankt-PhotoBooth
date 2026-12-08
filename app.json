@@ -30,7 +30,8 @@
           "granularPermissions": []
         }
       ],
-      "expo-image"
+      "expo-image",
+      "expo-font"
     ]
   }
 }
