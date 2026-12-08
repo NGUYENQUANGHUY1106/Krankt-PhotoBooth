@@ -13,3 +13,5 @@ expo-env.d.ts
 /ios/
 /public/canvaskit.wasm
 *.log
+/supabase/.temp/
+/supabase/.branches/
