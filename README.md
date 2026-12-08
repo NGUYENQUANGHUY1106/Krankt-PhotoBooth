@@ -15,7 +15,7 @@ Mở địa chỉ localhost mà Metro in ra. Ở cuối trang, chọn **Mở pro
 
 Để chạy trên điện thoại, dùng `npm start -- --go` và quét QR bằng Expo Go tương thích SDK 58. Điện thoại và máy chạy Metro cần cùng mạng hoặc có đường kết nối tới nhau. Trên Windows, nếu PowerShell chặn npm script shim, dùng `npm.cmd` và `npx.cmd`.
 
-Prototype chạy ngay sau cài đặt. `.env.example` dành cho cấu hình Supabase công khai ở các bước sau.
+Prototype chạy ngay sau cài đặt. Dùng `.env.example` để thiết lập biến môi trường công khai khi tích hợp Supabase.
 
 ## Kiểm tra thủ công
 
@@ -47,3 +47,4 @@ Với Metro Web đang lắng nghe trên cổng 8081 và Chrome đã cài, chạy
 - [Quy trình Codex](AGENTS.md) và [bảng nhiệm vụ](SDLC/Build/TASKS.md). Dùng `Kiểm tra tiến độ`, `Review B3.02` hoặc tham chiếu file task kèm `Thực hiện task này`.
 - [Build log](docs/build-log.md) và [Spike report](docs/spike-report.md).
 - [Design system Stitch](design/stitch/DESIGN.md) và [đối chiếu thiết kế](docs/design-audit.md).
+- [Chạy Supabase local, kiểm thử và tạo DB types](docs/backend-local.md).

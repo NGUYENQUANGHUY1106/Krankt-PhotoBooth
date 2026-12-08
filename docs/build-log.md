@@ -58,3 +58,30 @@ Người dùng phê duyệt nền tảng UI bằng lệnh `Nghiệm thu B3.02`. 
 Trên Windows 10.0.26200.0 với Node.js 22.13.0, chạy lại `npm.cmd run lint`, `npm.cmd run typecheck` và `npm.cmd test`. Cả ba exit 0, Jest đạt 4/4. Kết quả Expo Doctor, Playwright và export ghi ở mục B3.02 ngày 07/12. Android/iOS ở mức xác minh bundle JS dev, chưa chạy UI trên điện thoại thật. Quyền sử dụng artwork trước khi phát hành vẫn được theo dõi trong [Design Audit](design-audit.md).
 
 Chuyển B3.02 sang `DONE` trong [TASKS.md](../SDLC/Build/TASKS.md) và lưu quyết định tại [tệp B3.02](../SDLC/Build/tasks/B3.02-ui-foundation.md). B3.01 vẫn `BLOCKED` ở cổng thiết bị. B3.03 là task khả dụng kế tiếp và vẫn ở `TODO`.
+
+## 08/12/2026 · B3.03
+
+Dùng Supabase CLI 3.5.0, PostgreSQL 17.12 và Docker Desktop trên Windows, Node.js 22.13.0 và npm 10.9.2. Package lockfile ghi Supabase JS 2.120.0, Zod 4.6.7 và URL polyfill 4.0.0. ID disposable được xác minh là `krankt-photobooth-b303`, Data API qua `127.0.0.1:56321` và PostgreSQL qua `127.0.0.1:56322`. Stack kiểm thử chạy DB, Auth, Data API và Storage, với Studio, Edge Runtime, Mailpit, Imgproxy và Supavisor được loại khỏi lượt chạy. Đã dừng riêng stack này và giữ backup local sau kiểm thử. Nhánh Supabase `main` trên Dashboard là production. Lượt này chỉ chạy migration trên Supabase local.
+
+| Phần | Tệp tạo hoặc cập nhật |
+|---|---|
+| Schema và quyền | `supabase/config.toml`, `supabase/migrations/20261208000100_catalog.sql`, `supabase/migrations/20261208000200_frame_storage_publish.sql` |
+| Seed | `supabase/seed.sql`, `supabase/fixtures/README.md`, 12 PNG trong `supabase/fixtures/frame-public/` |
+| Client, types và môi trường | `src/lib/{supabase,backend-error}.ts`, `src/schemas/supabase-env.ts`, `src/types/database.ts`, `.env.example`, `.gitignore`, `package.json`, `package-lock.json` |
+| Kiểm thử | `supabase/tests/catalog.test.sql`, `tests/integration/backend-local.cjs`, `tests/unit/backend.test.ts` |
+| Tài liệu | `README.md`, `docs/{backend-local,build-log}.md`, `SDLC/Build/TASKS.md`, `SDLC/Build/tasks/B3.03-database-backend.md` |
+
+| Lệnh hoặc phép kiểm | Kết quả |
+|---|---|
+| `npx supabase start` và `npx supabase db reset` | Exit 0 trên Docker local. Áp dụng hai migration theo thứ tự, chạy seed và tải lại 12 PNG sau reset. Sáu khung mẫu phủ sáu category và bốn layout 2/3/4/6. |
+| `npx supabase test db --network-id krankt-b303-loopback` | Exit 0, 43/43 pgTAP trên PostgreSQL local. Bao gồm anon/user/admin, own-profile, draft, private membership, publish quyền tối thiểu, geometry, phiên bản bất biến, replay và thu hồi membership. Cờ network khớp network khi start. |
+| `node --test tests/integration/backend-local.cjs` | Exit 0, 3/3 HTTP qua Auth, PostgREST và Storage local. Kiểm tra AT11 với người dùng thường, anon bị chặn catalog/RPC và tải đúng 12 PNG qua URL public. Fixture auth và file draft được dọn sau test. |
+| `npx supabase gen types --schema public` | Exit 0 sau reset. Định dạng bằng `oxfmt` và kiểm tra TypeScript với kiểu sinh từ schema. |
+| `npm run lint`, `npm run typecheck` | Exit 0 cho cả hai. |
+| `npm test` | Exit 0, 14/14 Jest, gồm validation env và ánh xạ lỗi. |
+| `npx expo-doctor` | Exit 0, 20/20. |
+| `npx expo export --platform web --max-workers 2 --output-dir .expo/b303-web` | Exit 0, bundle Web production. |
+
+Chọn tài nguyên hình học tổng hợp CC0 để fixture có thể phân phối cùng repo. Giữ toàn bộ ảnh mẫu theo UUID khung/version và giữ category/layout của khung đã publish để snapshot nhất quán. RPC `publish_frame` chỉ cấp quyền cho service role và kiểm tra lại membership, danh mục, layout, slot, MIME và kích thước byte từ metadata Storage trong transaction đổi pointer. B3.10 chịu trách nhiệm xác minh JWT, giải mã byte ảnh, kiểm tra license, điều phối Storage, archive và unpublish. Web export xác minh build, còn thiết bị thật, hosted Supabase và orchestration B3.10 nằm ngoài phép thử này. [Hợp đồng publish và hướng dẫn local](backend-local.md) · [Giấy phép fixture](../supabase/fixtures/README.md)
+
+B3.03 đạt 6/6 checklist và ở `READY_FOR_REVIEW`. B3.04 chờ nghiệm thu B3.03. [TASKS](../SDLC/Build/TASKS.md) · [Checklist B3.03](../SDLC/Build/tasks/B3.03-database-backend.md)

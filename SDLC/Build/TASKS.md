@@ -2,7 +2,7 @@
 
 Bảng chính thức của trạng thái và thứ tự triển khai kể từ 08/12/2026. [AGENTS](../../AGENTS.md) quy định thực thi. [Build plan](plan.md) giữ phạm vi và cổng kỹ thuật. Tệp riêng chứa checklist và yêu cầu chi tiết.
 
-**Hiện trạng** gồm 11 task, 56 subtask và 7/56 checkbox có bằng chứng. B3.01 ở `BLOCKED`, B3.02 ở `DONE`, các task B3.03–B3.11 ở `TODO`.
+**Hiện trạng** gồm 11 task, 56 subtask và 13/56 checkbox có bằng chứng. B3.01 ở `BLOCKED`, B3.02 ở `DONE`, B3.03 ở `READY_FOR_REVIEW`, các task B3.04–B3.11 ở `TODO`.
 
 ## Bảng nhiệm vụ
 
@@ -10,7 +10,7 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 |---|---|---|---|---|---:|---|---|
 | B3.01 | Thiết lập dự án và technical spike | [Tệp task](tasks/B3.01-project-setup.md) | — | BLOCKED | 3/5 | Thiếu kiểm tra webcam, Web mobile và lưu trên thiết bị thật | Scaffold, Web spike và ma trận camera/render/save đạt phạm vi đã duyệt |
 | B3.02 | Nền tảng UI và Design System | [Tệp task](tasks/B3.02-ui-foundation.md) | B3.01.01 scaffold | DONE | 4/4 | Người dùng nghiệm thu ngày 08/12/2026. Phạm vi kiểm chứng gồm Web và bundle JS dev. | Token, component, route và responsive có bằng chứng, quyết định giao diện được duyệt |
-| B3.03 | Cơ sở dữ liệu và nền tảng backend | [Tệp task](tasks/B3.03-database-backend.md) | B3.01.01 scaffold | TODO | 0/6 | Task khả dụng tiếp theo theo bằng chứng scaffold | Tái tạo local/test, seed, RLS/Storage negative tests, publish contract, DB types |
+| B3.03 | Cơ sở dữ liệu và nền tảng backend | [Tệp task](tasks/B3.03-database-backend.md) | B3.01.01 scaffold | READY_FOR_REVIEW | 6/6 | Reset/reseed, 43 pgTAP và 3 HTTP smoke test đạt trên Supabase local. Chờ nghiệm thu. | Tái tạo local/test, seed, RLS/Storage negative tests, publish contract, DB types |
 | B3.04 | Xác thực, phiên và quyền truy cập | [Tệp task](tasks/B3.04-authentication.md) | B3.02, B3.03 | TODO | 0/8 | Deep link native và môi trường email cần xác minh | FR01–02, AT01/02/14, guard, session và xóa tài khoản self-only |
 | B3.05 | Trang chủ, bố cục và thư viện khung | [Tệp task](tasks/B3.05-home-frame-library.md) | B3.02, B3.03, B3.04 | TODO | 0/5 | Cần asset có quyền dùng | FR11–17, AT06, đủ sáu nhóm/bốn layout, snapshot published |
 | B3.06 | Camera Studio và phiên chụp | [Tệp task](tasks/B3.06-camera-studio.md) | B3.01 spike, B3.05 | TODO | 0/5 | Cổng thiết bị B3.01 đang BLOCKED | FR03–06, AT03–05, chụp tuần tự, quyền và lifecycle |
@@ -41,4 +41,4 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 3. Với `Task tiếp theo`, nếu có task `READY_FOR_REVIEW`, báo cổng nghiệm thu đang chờ và dừng ở đó. Khi đã qua cổng, tiếp tục task `IN_PROGRESS` hợp lệ nếu có. Nếu cần chọn task, lấy `TODO` hoặc task vừa gỡ `BLOCKED` có đủ phụ thuộc theo thứ tự bảng. Ghi lý do nếu phải bỏ qua task đang bị chặn. Lệnh chỉ định trực tiếp là yêu cầu riêng, luôn phải kiểm các dependency và cổng của chính task đó.
 4. Giữ một task thi công chính ở một thời điểm. Sau test, báo cáo và chờ người dùng nghiệm thu tại task hiện tại. Ghi người phê duyệt và ngày trước khi đặt `DONE`.
 
-**B3.03 là task khả dụng tiếp theo** khi người dùng yêu cầu `Task tiếp theo` hoặc chỉ định B3.03. Dùng `Thực hiện B3.01.04` khi có thiết bị cần thiết để thu bằng chứng còn thiếu. B3.01 phải qua cổng spike trước khi thực hiện các task camera/editor phụ thuộc.
+**B3.03 đang chờ nghiệm thu** bằng lệnh `Nghiệm thu B3.03`. B3.04 có thể bắt đầu sau nghiệm thu. Dùng `Thực hiện B3.01.04` khi có thiết bị để thu bằng chứng còn thiếu.
