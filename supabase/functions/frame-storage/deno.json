@@ -1,0 +1,11 @@
+{
+  "imports": {
+    "@aws-sdk/client-s3": "npm:@aws-sdk/client-s3@3.1181.0",
+    "@aws-sdk/s3-request-presigner": "npm:@aws-sdk/s3-request-presigner@3.1181.0",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0",
+    "@stacksjs/ts-webp": "npm:@stacksjs/ts-webp@0.1.7",
+    "jpeg-js": "npm:jpeg-js@0.4.4",
+    "pngjs": "npm:pngjs@7.0.0",
+    "zod": "npm:zod@4.6.7"
+  }
+}

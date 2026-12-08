@@ -73,6 +73,51 @@ export type Database = {
           },
         ];
       };
+      frame_version_assets: {
+        Row: {
+          content_type: string;
+          created_at: string;
+          file_size: number;
+          frame_version_id: string;
+          height: number;
+          kind: string;
+          object_key: string;
+          sha256: string;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_type: string;
+          created_at?: string;
+          file_size: number;
+          frame_version_id: string;
+          height: number;
+          kind: string;
+          object_key: string;
+          sha256: string;
+          width: number;
+        };
+        Update: {
+          content_type?: string;
+          created_at?: string;
+          file_size?: number;
+          frame_version_id?: string;
+          height?: number;
+          kind?: string;
+          object_key?: string;
+          sha256?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "frame_version_assets_frame_version_id_fkey";
+            columns: ["frame_version_id"];
+            isOneToOne: false;
+            referencedRelation: "frame_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       frame_versions: {
         Row: {
           background_color: string;
@@ -83,7 +128,7 @@ export type Database = {
           license_source: string;
           overlay_path: string | null;
           published_at: string | null;
-          thumbnail_path: string;
+          thumbnail_path: string | null;
           version_no: number;
           width: number;
         };
@@ -97,7 +142,7 @@ export type Database = {
           license_source: string;
           overlay_path?: string | null;
           published_at?: string | null;
-          thumbnail_path: string;
+          thumbnail_path?: string | null;
           version_no: number;
           width: number;
         };
@@ -110,7 +155,7 @@ export type Database = {
           license_source?: string;
           overlay_path?: string | null;
           published_at?: string | null;
-          thumbnail_path?: string;
+          thumbnail_path?: string | null;
           version_no?: number;
           width?: number;
         };
@@ -240,6 +285,49 @@ export type Database = {
           p_version_id: string;
         };
         Returns: string;
+      };
+      r2_claim_cleanup: { Args: { p_actor_id: string }; Returns: Json };
+      r2_commit_publish: {
+        Args: { p_actor_id: string; p_lease: string; p_request_id: string };
+        Returns: string;
+      };
+      r2_finalize_upload: {
+        Args: {
+          p_actor_id: string;
+          p_bytes: number;
+          p_height: number;
+          p_sha256: string;
+          p_upload_id: string;
+          p_width: number;
+        };
+        Returns: Json;
+      };
+      r2_finish_cleanup: {
+        Args: { p_actor_id: string; p_id: string; p_kind: string; p_token: string };
+        Returns: boolean;
+      };
+      r2_get_upload: { Args: { p_actor_id: string; p_upload_id: string }; Returns: Json };
+      r2_mirror_legacy: { Args: { p_assets: Json; p_version_id: string }; Returns: string };
+      r2_prepare_publish: {
+        Args: {
+          p_actor_id: string;
+          p_frame_id: string;
+          p_overlay_id?: string;
+          p_request_id: string;
+          p_thumbnail_id: string;
+          p_version_id: string;
+        };
+        Returns: Json;
+      };
+      r2_reserve_upload: {
+        Args: {
+          p_actor_id: string;
+          p_bytes: number;
+          p_content_type: string;
+          p_kind: string;
+          p_version_id: string;
+        };
+        Returns: Json;
       };
     };
     Enums: {

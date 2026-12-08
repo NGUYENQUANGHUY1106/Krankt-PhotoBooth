@@ -43,3 +43,7 @@ enabled = false
 
 [analytics]
 enabled = false
+
+[functions.frame-storage]
+# The handler validates the caller's user JWT with Supabase Auth before any privileged operation.
+verify_jwt = false
