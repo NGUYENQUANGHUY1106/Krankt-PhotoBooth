@@ -1,1 +1,1 @@
-export { AccountHome as default } from '../../src/features/auth/account';
+export { CatalogHome as default } from '../../src/features/catalog/catalog-screens';

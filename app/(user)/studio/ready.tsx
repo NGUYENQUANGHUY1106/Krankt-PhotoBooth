@@ -1,0 +1,1 @@
+export { StudioReady as default } from '../../../src/features/catalog/catalog-screens';

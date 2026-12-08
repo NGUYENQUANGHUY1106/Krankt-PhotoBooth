@@ -182,3 +182,26 @@ B3.04 `BLOCKED` 6/8, giữ .05 và .06 mở. Bằng chứng iPhone của B3.01/B
 ### 08/12/2026 · Local Acceptance B3.04
 
 Người dùng chấp nhận Web Auth và mail sandbox. `node tests/integration/auth-expiry-session.cjs` trên stack Supabase local kiểm link xác minh hết hạn theo timestamp của tài khoản tổng hợp, link mới xác minh thành công, refresh token được xoay, logout dọn session và refresh sau logout bị từ chối. Tài khoản thử được xóa cuối test. Jest mock SecureStore kiểm lỗi đọc, dữ liệu chia chunk bị thiếu và xóa dữ liệu. B3.04 `DONE` 8/8 Local. Cấu hình Cloud chỉ kiểm đọc Auth settings HTTP 200, email bật và tự xác minh tắt. API công khai không trả SMTP. Android Gradle prebuild đã tạo project local, assembleDebug dừng do ổ C hết chỗ khi cài NDK 27.1.12297006. APK, iOS Development Build, deep link, SecureStore thiết bị, SMTP/HTTPS và allowlist public đều `DEFERRED`. Không thay đổi config Cloud. [Checklist](../SDLC/Build/tasks/B3.04-authentication.md) · [Kế hoạch TEST/DEPLOY](../SDLC/Build/tasks/B3.11-integration.md)
+
+### 08/12/2026 · Quy trình Git và B3.05 Home/Catalog
+
+Áp dụng Git theo task sau nghiệm thu trong AGENTS. B3.01 (3/5), B3.03.EXT (7/9) và B3.04 (6/8) giữ `BLOCKED` cùng các ca còn mở đã đưa vào kế hoạch B3.11. B3.05 dùng Design System và API/RLS đã nghiệm thu, milestone đọc ảnh R2/legacy và phiên/guard Web đã kiểm chứng. Đã đọc sáu HTML Stitch cho S08–S10. Người dùng duyệt chuyển thể S09/S10 sang Desktop bằng lưới responsive và token B3.02. [AGENTS](../AGENTS.md) · [Ma trận tích hợp](../SDLC/Build/tasks/B3.11-integration.md)
+
+Mã chính nằm ở `src/features/catalog/`, `src/stores/studio-session.ts` và các route B3.05. Home và layout dùng component chung. Thư viện lấy dữ liệu published qua TanStack Query, phân trang 24, giới hạn 50, giữ thứ tự theo tên/ID. Frame picker xác minh lại pointer, slot và ảnh trước handoff. Slot geometry, version, nguồn ảnh và byte overlay được giữ trong phiên Zustand theo tài khoản. Layout đổi sau khi có ảnh yêu cầu xác nhận, còn refresh catalog giữ phiên hiện tại. `/studio/ready` là điểm kiểm tra snapshot cho B3.06.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `node tests/integration/catalog-local.cjs` | Exit 0. Chromium 320/390/768/1280 px, 6 nhóm, 4 layout, hai trang truy vấn thực, filter chéo, search/empty, guard, R2 thumbnail và overlay, fallback legacy khi giả lập lỗi mạng R2. Archive/restore một fixture local xuất hiện trên cùng bản app sau refresh và snapshot đang chọn giữ nguyên khi offline/ẩn khung. Đo 301 ms từ CTA đến tile đầu tiên với dữ liệu local. |
+| DB và ảnh fixture | Đối chiếu lại 12 object CC0 trên R2 staging cho 6 phiên bản, ghi metadata vào PostgreSQL local. pgTAP 76/76 trên stack local sạch `b305-dbcheck`. Lượt đầu chạy trên DB đã nhập 12 manifest thất bại 4 phép đếm của suite R2 vốn giả định DB chưa có manifest. Hồi quy chạy lại trên stack sạch đạt. |
+| Quality gates | Lint, TypeScript, Jest 22/22, Expo Doctor 20/20, Expo export Web/Android/iOS và cổng ảnh production đạt. Playwright Landing và camera/export giả lập đạt. |
+| Giới hạn | Chưa chạy smoke native trên thiết bị thật và chưa đo catalog ở môi trường production. Cổng thiết bị của B3.01/B3.03.EXT/B3.04 vẫn mở. |
+
+B3.05 `READY_FOR_REVIEW` 5/5 trong phạm vi Web, R2 staging và native bundle. Chưa stage hoặc commit. Khi chuẩn bị commit riêng, tách dependency B3.05 trong `package.json` và lockfile, cùng phần nối Home/provider trong `app/(user)/`, khỏi mã Auth B3.04 đang chờ nghiệm thu. Kiểm tra bản commit độc lập build được trước khi push. Không có thao tác deploy production. [B3.05](../SDLC/Build/tasks/B3.05-home-frame-library.md) · [TASKS](../SDLC/Build/TASKS.md)
+
+### 08/12/2026 · Tiếp tục B3.05 sau Local Acceptance
+
+`node tests/integration/catalog-local.cjs` exit 0 với Chromium và Supabase local/R2 staging. Giữ guard, sáu nhóm, bốn bố cục, phân trang, filter/search, fallback legacy cùng version, ảnh R2, archive/restore và snapshot offline. Tile đầu tiên hiển thị sau 383 ms từ CTA trên local. B3.05 vẫn `READY_FOR_REVIEW` 5/5, chưa nằm trong các commit nghiệm thu B3.01/B3.03.EXT/B3.04. [Checklist](../SDLC/Build/tasks/B3.05-home-frame-library.md)
+
+### 08/12/2026 · Local Acceptance B3.05
+
+Người dùng duyệt commit và push riêng B3.05 sau kiểm thử báo cáo. Chuyển `DONE` 5/5 với phạm vi Web Local và R2 staging cùng evidence bundle Android/iOS. Thiết bị thật và đo catalog trước phát hành giữ `DEFERRED`. [TASKS](../SDLC/Build/TASKS.md) · [B3.11](../SDLC/Build/tasks/B3.11-integration.md)
