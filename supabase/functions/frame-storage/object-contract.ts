@@ -18,7 +18,7 @@ export interface StorageAdapter {
   validateObject(bucket: Bucket, key: string): Promise<ObjectInfo>;
   deleteObject(bucket: Bucket, key: string): Promise<void>;
   getPublicUrl(key: string): string;
-  createPresignedUploadUrl(key: string, contentType: string): Promise<SignedRequest>;
+  createPresignedUploadUrl(key: string, contentType: string, bytes: number): Promise<SignedRequest>;
   createPresignedDownloadUrl(key: string): Promise<SignedRequest>;
   publishAsset(key: string, bytes: Uint8Array<ArrayBuffer>, contentType: string): Promise<void>;
 }

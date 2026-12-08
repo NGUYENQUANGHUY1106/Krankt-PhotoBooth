@@ -145,6 +145,11 @@ export function createStorageHandler({ authenticate, rpc, storage, allowedOrigin
         if (bytes.length !== intent.expected_bytes) throw new InvalidImage('Upload size does not match reservation');
         const asset = await inspectImage(bytes, intent.content_type, intent.kind);
         await storeOnce(storage, 'private', intent.verified_key, bytes, intent.content_type);
+        const verified = await storage.validateObject('private', intent.verified_key);
+        if (verified.size !== asset.file_size || verified.contentType !== intent.content_type ||
+          await sha256(await storage.download('private', intent.verified_key, asset.file_size)) !== asset.sha256) {
+          throw new Error('Verified copy failed integrity check');
+        }
         await call('r2_finalize_upload', {
           p_upload_id: intent.id,
           p_bytes: asset.file_size,
@@ -167,7 +172,7 @@ export function createStorageHandler({ authenticate, rpc, storage, allowedOrigin
           );
           return json({
             uploadId: intent.id,
-            upload: await storage.createPresignedUploadUrl(intent.incoming_key, intent.content_type),
+            upload: await storage.createPresignedUploadUrl(intent.incoming_key, intent.content_type, intent.expected_bytes),
           });
         }
         case 'finalizeUpload': {

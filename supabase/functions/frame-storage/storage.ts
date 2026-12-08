@@ -112,21 +112,26 @@ export class R2Storage implements StorageAdapter {
     return new URL(`/${key}`, this.config.publicOrigin).href;
   }
 
-  async createPresignedUploadUrl(key: string, contentType: string): Promise<SignedRequest> {
+  async createPresignedUploadUrl(key: string, contentType: string, bytes: number): Promise<SignedRequest> {
     if (!key.startsWith('drafts/incoming/')) throw new Error('Upload URL requires an incoming draft key');
+    if (!Number.isSafeInteger(bytes) || bytes < 1) throw new Error('Upload URL requires an exact byte count');
     const signingDate = new Date();
     const url = await getSignedUrl(
       this.client,
       new PutObjectCommand({
         ...this.target('private', key),
+        ContentLength: bytes,
         ContentType: contentType,
         IfNoneMatch: '*',
       }),
-      { expiresIn: 120, signingDate, signableHeaders: new Set(['content-type', 'if-none-match']) },
+      { expiresIn: 120, signingDate, signableHeaders: new Set(['content-length', 'content-type', 'if-none-match']) },
     );
+    const signedHeaders = new URL(url).searchParams.get('X-Amz-SignedHeaders')?.split(';');
+    if (!signedHeaders?.includes('content-length')) throw new Error('Upload signature does not bind the byte count');
     return {
       url,
       method: 'PUT',
+      // The HTTP client calculates Content-Length from a fixed-size body.
       headers: { 'Content-Type': contentType, 'If-None-Match': '*' },
       expiresAt: new Date(signingDate.getTime() + 120_000).toISOString(),
     };

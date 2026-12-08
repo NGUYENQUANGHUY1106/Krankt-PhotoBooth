@@ -45,6 +45,8 @@ Chạy dry run từ root với `deno run --frozen --config supabase/functions/fr
 
 ## Kiểm thử Android và iOS trên thiết bị thật
 
+**Upload Admin qua Signed PUT.** Gửi một Blob hoặc file có kích thước xác định để HTTP client tự đặt `Content-Length`. Gửi các header được trả về trong reservation. Không dùng multipart/form-data hoặc stream không biết trước độ dài. Chromium và HTTP client đã kiểm trên R2 staging. Native cần kiểm trên thiết bị với cùng request contract. Nếu runtime native không gửi đúng header, dùng endpoint backend xác thực và giữ chỗ trước khi đọc body, đếm byte khi stream, hủy khi vượt giới hạn, kiểm MIME/SHA-256 và chỉ ghi R2 sau khi qua validation. Giữ quyền, quota và expiry ngắn ở cả hai đường.
+
 Trên máy có dự án, kết nối cùng Wi-Fi với điện thoại và chạy PowerShell từ thư mục gốc. Chỉ dùng Expo Go tương thích với SDK trong repo hoặc Development Build đã có. [Thiết lập Expo trên thiết bị](https://docs.expo.dev/get-started/set-up-your-environment/)
 
 ```powershell

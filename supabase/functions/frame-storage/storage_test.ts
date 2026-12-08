@@ -91,16 +91,17 @@ Deno.test('S3 presigner restricts key namespaces and signs required headers and 
     secretAccessKey: 'unit-test-value',
     buckets: { private: 'private-test', public: 'public-test' },
   });
-  const put = await adapter.createPresignedUploadUrl(incoming, 'image/png');
+  const put = await adapter.createPresignedUploadUrl(incoming, 'image/png', thumbnail.file_size);
   const signed = new URL(put.url);
   assert.equal(signed.pathname, `/private-test/${incoming}`);
   assert.equal(signed.searchParams.get('X-Amz-Expires'), '120');
-  assert.equal(signed.searchParams.get('X-Amz-SignedHeaders'), 'content-type;host;if-none-match');
+  assert.equal(signed.searchParams.get('X-Amz-SignedHeaders'), 'content-length;content-type;host;if-none-match');
   assert.ok(signed.searchParams.has('X-Amz-Signature'));
   const get = new URL((await adapter.createPresignedDownloadUrl(verified)).url);
   assert.equal(get.searchParams.get('X-Amz-Expires'), '60');
   assert.equal(get.searchParams.get('response-cache-control'), 'private, no-store');
-  await assert.rejects(adapter.createPresignedUploadUrl(verified, 'image/png'));
+  await assert.rejects(adapter.createPresignedUploadUrl(verified, 'image/png', thumbnail.file_size));
+  await assert.rejects(adapter.createPresignedUploadUrl(incoming, 'image/png', 0));
   await assert.rejects(adapter.createPresignedDownloadUrl(incoming));
   assert.throws(() => adapter.getPublicUrl('../private-secret'));
   assert.equal(adapter.getPublicUrl(thumbnail.key), `https://cdn.example.test/${thumbnail.key}`);
