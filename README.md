@@ -11,7 +11,7 @@ npm ci
 npm run web
 ```
 
-Mở địa chỉ localhost mà Metro in ra, rồi chọn **Mở prototype B3.01**. Camera Web yêu cầu localhost hoặc HTTPS. `npm ci` dùng CanvasKit từ phiên bản Skia trong lockfile và tự chuẩn bị WASM cục bộ. Nếu bỏ qua lifecycle script của npm, chạy `npm run postinstall` trước khi mở Web.
+Mở địa chỉ localhost mà Metro in ra. Ở cuối trang, chọn **Mở prototype B3.01** để thử camera và xuất ảnh hoặc **Xem UI B3.02** để duyệt biểu mẫu, bố cục studio và các trạng thái. Camera Web yêu cầu localhost hoặc HTTPS. `npm ci` dùng CanvasKit từ phiên bản Skia trong lockfile và tự chuẩn bị WASM cục bộ. Nếu bỏ qua lifecycle script của npm, chạy `npm run postinstall` trước khi mở Web.
 
 Để chạy trên điện thoại, dùng `npm start -- --go` và quét QR bằng Expo Go tương thích SDK 58. Điện thoại và máy chạy Metro cần cùng mạng hoặc có đường kết nối tới nhau. Trên Windows, nếu PowerShell chặn npm script shim, dùng `npm.cmd` và `npx.cmd`.
 
@@ -39,7 +39,11 @@ npx expo export --platform web
 
 Với Metro Web đang lắng nghe trên cổng 8081 và Chrome đã cài, chạy `npm run test:web` ở terminal khác. Có thể đặt `PHOTOBOOTH_WEB_URL` nếu Metro dùng cổng khác và `PHOTOBOOTH_CHROMIUM_CHANNEL=msedge` nếu dùng Microsoft Edge. Test dùng camera giả lập và ảnh mẫu xác định, sau đó đọc tệp tải xuống để kiểm tra định dạng, kích thước và pixel.
 
+`npm run test:ui` kiểm tra bố cục responsive, phím tắt hộp thoại, biểu mẫu, lựa chọn layout/filter và trạng thái trên Chrome. Ảnh chụp kiểm thử nằm trong `.expo/b302-screenshots/`.
+
 ## Tài liệu
 
-- [Intent](intent.md), [Specification](spec.md), [Implementation plan](plan.md). Bản SDLC cũng được giữ trong thư mục `SDLC/`.
+- [Intent](SDLC/Plan/intent.md), [Specification](SDLC/Design/spec.md), [Implementation plan](SDLC/Build/plan.md).
+- [Quy trình Codex](AGENTS.md) và [bảng nhiệm vụ](SDLC/Build/TASKS.md). Dùng `Kiểm tra tiến độ`, `Review B3.02` hoặc tham chiếu file task kèm `Thực hiện task này`.
 - [Build log](docs/build-log.md) và [Spike report](docs/spike-report.md).
+- [Design system Stitch](design/stitch/DESIGN.md) và [đối chiếu thiết kế](docs/design-audit.md).

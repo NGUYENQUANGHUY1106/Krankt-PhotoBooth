@@ -1,0 +1,44 @@
+# TASKS.md · Krankt-PhotoBooth BUILD
+
+Bảng chính thức của trạng thái và thứ tự triển khai kể từ 08/12/2026. [AGENTS](../../AGENTS.md) quy định thực thi. [Build plan](plan.md) giữ phạm vi và cổng kỹ thuật. Tệp riêng chứa checklist và yêu cầu chi tiết.
+
+**Hiện trạng** gồm 11 task, 56 subtask và 7/56 checkbox có bằng chứng. B3.01 ở `BLOCKED`, B3.02 ở `DONE`, các task B3.03–B3.11 ở `TODO`.
+
+## Bảng nhiệm vụ
+
+| Task ID | Tên | Đặc tả | Dependencies | Trạng thái | Subtasks | Ghi chú | Điều kiện nghiệm thu |
+|---|---|---|---|---|---:|---|---|
+| B3.01 | Thiết lập dự án và technical spike | [Tệp task](tasks/B3.01-project-setup.md) | — | BLOCKED | 3/5 | Thiếu kiểm tra webcam, Web mobile và lưu trên thiết bị thật | Scaffold, Web spike và ma trận camera/render/save đạt phạm vi đã duyệt |
+| B3.02 | Nền tảng UI và Design System | [Tệp task](tasks/B3.02-ui-foundation.md) | B3.01.01 scaffold | DONE | 4/4 | Người dùng nghiệm thu ngày 08/12/2026. Phạm vi kiểm chứng gồm Web và bundle JS dev. | Token, component, route và responsive có bằng chứng, quyết định giao diện được duyệt |
+| B3.03 | Cơ sở dữ liệu và nền tảng backend | [Tệp task](tasks/B3.03-database-backend.md) | B3.01.01 scaffold | TODO | 0/6 | Task khả dụng tiếp theo theo bằng chứng scaffold | Tái tạo local/test, seed, RLS/Storage negative tests, publish contract, DB types |
+| B3.04 | Xác thực, phiên và quyền truy cập | [Tệp task](tasks/B3.04-authentication.md) | B3.02, B3.03 | TODO | 0/8 | Deep link native và môi trường email cần xác minh | FR01–02, AT01/02/14, guard, session và xóa tài khoản self-only |
+| B3.05 | Trang chủ, bố cục và thư viện khung | [Tệp task](tasks/B3.05-home-frame-library.md) | B3.02, B3.03, B3.04 | TODO | 0/5 | Cần asset có quyền dùng | FR11–17, AT06, đủ sáu nhóm/bốn layout, snapshot published |
+| B3.06 | Camera Studio và phiên chụp | [Tệp task](tasks/B3.06-camera-studio.md) | B3.01 spike, B3.05 | TODO | 0/5 | Cổng thiết bị B3.01 đang BLOCKED | FR03–06, AT03–05, chụp tuần tự, quyền và lifecycle |
+| B3.07 | Xem lại và chụp lại ảnh | [Tệp task](tasks/B3.07-photo-review.md) | B3.06 | TODO | 0/4 | Dùng contract theo slot | FR07–08, giữ ảnh khi retake lỗi/hủy, guard thiếu slot |
+| B3.08 | Chỉnh ảnh và renderer dùng chung | [Tệp task](tasks/B3.08-photo-editor.md) | B3.01 spike, B3.07 | TODO | 0/4 | Cổng thiết bị B3.01 đang BLOCKED | FR09–10, AT07, pixel parity, filter/flip local |
+| B3.09 | Xuất PNG/JPG và lưu ảnh | [Tệp task](tasks/B3.09-export-download.md) | B3.08 | TODO | 0/5 | Cần kiểm file thực tế trong Gallery/Photos | FR18–19, AT08/09/12, kích thước/MIME/lưu và cleanup |
+| B3.10 | Quản trị khung và danh mục | [Tệp task](tasks/B3.10-admin-system.md) | B3.02, B3.03, B3.04, B3.05 | TODO | 0/6 | Stitch còn thiếu bản thiết kế Admin | FR20–22, AT10/11, role server, publish idempotent |
+| B3.11 | Tích hợp và hồi quy toàn bộ MVP | [Tệp task](tasks/B3.11-integration.md) | B3.04–B3.10 | TODO | 0/4 | Bàn giao B4 sau nghiệm thu | Trace FR01–22, ma trận thiết bị, privacy, regression và handoff |
+
+## Trạng thái và bằng chứng
+
+| Trạng thái | Khi dùng |
+|---|---|
+| `TODO` | Task được lên kế hoạch và đang chờ thực hiện. Ghi dependency mở trong bảng. |
+| `IN_PROGRESS` | Đã kiểm dependency và bắt đầu thực thi task được giao. |
+| `BLOCKED` | Công việc được giao vướng dependency, thiết bị, quyền hoặc quyết định quan trọng. Ghi blocker, bằng chứng và điều kiện gỡ. |
+| `READY_FOR_REVIEW` | Bằng chứng đạt cổng kỹ thuật trong phạm vi công bố và task đang chờ người dùng nghiệm thu. |
+| `DONE` | Người dùng đã nghiệm thu, mọi tiêu chí bắt buộc có bằng chứng hoặc được điều chỉnh phạm vi có phê duyệt. |
+
+- Cập nhật trạng thái tại đây. Tệp task chỉ tới bảng theo Task ID và giữ checklist nguồn. Số `x/y` là số checkbox đã xác minh chia tổng số subtask. Khi số thay đổi, cập nhật bảng cùng tệp task và tính lại thống kê chung. Số checkbox hoàn tất và trạng thái nghiệm thu được ghi riêng.
+- Lưu kết quả theo lượt trong mục Completion Report và [Build log](../../docs/build-log.md). Với blocker, ghi yêu cầu nào thiếu, ảnh hưởng, lý do và hành động gỡ. Các mục `TODO` chỉ chuyển trạng thái khi task được xem xét hoặc thực thi.
+- Mốc lịch sử B3.01 và B3.02 được đối chiếu với mã hiện có. B3.02 từng ghi `VERIFIED` trong phạm vi Web/bundle dev, rồi `READY_FOR_REVIEW` khi khởi tạo bảng và `DONE` khi người dùng nghiệm thu. [Build log](../../docs/build-log.md) · [Spike report](../../docs/spike-report.md)
+
+## Chọn task
+
+1. Lệnh chỉ định task hoặc subtask lấy đúng ID và tệp tương ứng. Kiểm tra các bước cần trước cho subtask, quy tắc phụ thuộc của task cha, cổng kỹ thuật và chỉ thực thi phần được yêu cầu.
+2. Dependency nêu cả task cần `DONE`. Dependency ghi milestone chỉ cần bằng chứng/cổng của milestone đó. B3.01.01 đã có bằng chứng scaffold cho B3.02/B3.03. Cổng **B3.01 spike** áp dụng cho B3.06/B3.08 và cần nghiệm thu bằng chứng thiết bị hoặc phê duyệt giới hạn theo Spec. Blocker của spike áp dụng cho các task phụ thuộc spike.
+3. Với `Task tiếp theo`, nếu có task `READY_FOR_REVIEW`, báo cổng nghiệm thu đang chờ và dừng ở đó. Khi đã qua cổng, tiếp tục task `IN_PROGRESS` hợp lệ nếu có. Nếu cần chọn task, lấy `TODO` hoặc task vừa gỡ `BLOCKED` có đủ phụ thuộc theo thứ tự bảng. Ghi lý do nếu phải bỏ qua task đang bị chặn. Lệnh chỉ định trực tiếp là yêu cầu riêng, luôn phải kiểm các dependency và cổng của chính task đó.
+4. Giữ một task thi công chính ở một thời điểm. Sau test, báo cáo và chờ người dùng nghiệm thu tại task hiện tại. Ghi người phê duyệt và ngày trước khi đặt `DONE`.
+
+**B3.03 là task khả dụng tiếp theo** khi người dùng yêu cầu `Task tiếp theo` hoặc chỉ định B3.03. Dùng `Thực hiện B3.01.04` khi có thiết bị cần thiết để thu bằng chứng còn thiếu. B3.01 phải qua cổng spike trước khi thực hiện các task camera/editor phụ thuộc.

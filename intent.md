@@ -1,5 +1,7 @@
 # Krankt-PhotoBooth — Project Intent
 
+> Bản lưu tại root từ mốc trước 08/12/2026. Tra và cập nhật phạm vi tại [SDLC/Plan/intent.md](SDLC/Plan/intent.md).
+
 - Giai đoạn: 01 — PLAN (Agentic SDLC)
 - Phiên bản tài liệu: 1.0 — baseline kế hoạch
 - Ngày: 07/12/2026

@@ -1,0 +1,80 @@
+# AGENTS.md · Krankt-PhotoBooth
+
+## Dự án và phạm vi
+
+Krankt-PhotoBooth là một ứng dụng Web, Android và iOS để chọn bố cục/khung, chụp, xem lại, chỉnh sửa và lưu ảnh trên thiết bị. V1 gồm 22 chức năng theo Intent. Guest có Landing và luồng tài khoản. Người dùng đã xác thực dùng studio. Admin qua Web quản lý danh mục và khung bằng quyền được xác minh phía server. V2 và V3 cần phê duyệt phạm vi riêng.
+
+## Nguồn tài liệu
+
+| Loại | Nguồn chính và vai trò |
+|---|---|
+| Phạm vi, mục tiêu | [SDLC/Plan/intent.md](SDLC/Plan/intent.md) |
+| Yêu cầu, phân quyền và nghiệm thu | [SDLC/Design/spec.md](SDLC/Design/spec.md) |
+| Phân rã công việc và cổng kỹ thuật | [SDLC/Build/plan.md](SDLC/Build/plan.md) |
+| Trạng thái, dependencies và thứ tự BUILD | [SDLC/Build/TASKS.md](SDLC/Build/TASKS.md) |
+| Chỉ dẫn và checkbox subtask | [SDLC/Build/tasks/](SDLC/Build/tasks/) |
+| Bằng chứng theo lượt thực hiện | [docs/build-log.md](docs/build-log.md), [spike B3.01](docs/spike-report.md) |
+| Giao diện | [Stitch](https://stitch.google.com/projects/3436699672499069556), [Design System](design/stitch/DESIGN.md), [Screen ID](design/stitch/screen-index.json), [đối chiếu thiết kế](docs/design-audit.md) |
+
+Đọc tệp này, bảng TASKS, task đích và các nguồn trong Required Context trước khi thực hiện mỗi yêu cầu. Ba bản Intent/Spec/Plan ở root lưu nội dung mốc cũ để tra cứu. Chỉnh tài liệu tại bản chính khi có thay đổi được duyệt. Trạng thái task nằm trong TASKS, checkbox chi tiết nằm trong tệp task, bằng chứng nằm trong build log. Nếu tài liệu mâu thuẫn, ghi rõ điều khoản và tác động, ưu tiên chỉ dẫn hiện tại của người dùng cùng phạm vi đã duyệt, rồi xin quyết định cho phần cần thay đổi.
+
+## Agentic SDLC
+
+1. **PLAN** xác định mục tiêu, phạm vi, phụ thuộc và rủi ro trong Intent.
+2. **DESIGN** chốt hành vi, phân quyền, dữ liệu, giao diện và tiêu chí trong Spec.
+3. **BUILD** thực hiện đúng task được giao và lưu bằng chứng kỹ thuật.
+4. **TEST** mở rộng bộ eval, hồi quy và ma trận nền tảng, thiết bị.
+5. **DEPLOY** kiểm tra phê duyệt, migrations, rollback và smoke test trước khi phát hành.
+6. **MAINTAIN** theo dõi lỗi, chất lượng, chi phí và đưa yêu cầu mới về PLAN.
+
+Các bước triển khai thực tế do người dùng phê duyệt. Giữ phạm vi hiện hành khi có đề xuất mới và ghi thỏa thuận vào tài liệu chính.
+
+## Technology Stack và kiến trúc
+
+- Một dự án Expo hiện có dùng React Native, TypeScript strict, Expo Router, React Native Web, StyleSheet và token Stitch. SDK hiện khóa tại 58. Tra phiên bản thực tế từ `package.json` và `package-lock.json` trước khi thêm gói. Dùng `expo install` khi phù hợp, giữ npm lockfile. Expo Go phục vụ smoke test phù hợp SDK. Dùng Development Build khi cần xác minh deep link, quyền hoặc native module riêng.
+- Dùng Zustand cho phiên chụp/editor trong RAM, TanStack Query cho dữ liệu server và Zod cho input/config. Supabase cung cấp Auth email/mật khẩu, PostgreSQL, RLS, Data API, Storage và Edge Functions cho thao tác đặc quyền. SQL migrations có phiên bản, tenant/quyền được kiểm tra ở server/database. Giữ kiến trúc BaaS và luồng local-first.
+- Giữ `expo-camera`, `expo-image`, `expo-image-manipulator`, Skia/CanvasKit, `expo-media-library` và Blob download cho luồng ảnh. Render từ nguồn gốc qua adapter. Mọi fallback renderer cần bằng chứng và quyết định đã duyệt theo Spec.
+- Dùng Jest, Playwright và Maestro theo nền tảng. GitHub Actions, Vercel và EAS thuộc các cổng tương ứng trong kế hoạch. Việc tạo dịch vụ trả phí, push, deploy hoặc áp dụng migration remote cần quyền rõ ràng.
+- `app/` chứa route mỏng. Nghiệp vụ nằm trong `src/features/`. Tái sử dụng `src/components/` và `src/theme/`. Giữ state tại `src/stores/`, IO tại `src/adapters/`, client/config chung tại `src/lib/`, validation tại `src/schemas/`, kiểu chia sẻ tại `src/types/`. Tạo thư mục khi task có mã sử dụng. Giữ prototype B3.01 dev-only và bản duyệt B3.02 hiện có.
+- Chia sẻ màn hình và logic cho Web/Android/iOS. Tách khác biệt platform tại adapter `.web` / `.native` hoặc lớp có sẵn. Dùng React Native primitives cho UI chung. Giữ safe area, responsive, keyboard/focus, reduced motion và tên trợ năng.
+- Theo quy ước file, imports và format trong repo. Viết hàm có trách nhiệm rõ, kiểu đầu vào/kết quả chặt, ưu tiên logic có sẵn và thay đổi nhỏ theo task. Xử lý dữ liệu cũ, async completion, retry và đồng thời khi luồng bị ảnh hưởng. Giữ thay đổi ngoài phạm vi và code hiện có của người dùng.
+
+## Google Stitch MCP
+
+Project ID `3436699672499069556`. Mỗi task UI tra Screen ID, gọi MCP ở chế độ đọc và xem chi tiết bố cục, ảnh, HTML/export khi có. Đối chiếu Desktop/Mobile và ghi nguồn thiết kế dùng vào tệp task. Dùng token và component hiện có, chuyển thiết kế sang React Native và giữ hành vi theo Spec. HTML chỉ là tham chiếu. Xác nhận tài nguyên có quyền sử dụng trước khi phát hành.
+
+Nếu màn hình cần thiết thiếu hoặc MCP không đọc được, ghi Screen ID/route, phạm vi ảnh hưởng và bằng chứng lỗi. Dùng chỉ dẫn đã được duyệt cho màn hình đó nếu có. Chặn phần UI cần quyết định thiết kế và tiếp tục phần độc lập trong cùng task khi có thể. Xin phép riêng trước khi sửa dự án Stitch. Giữ API key trong cấu hình kết nối phù hợp và loại khỏi mã nguồn, tài liệu, báo cáo.
+
+## Bảo mật, lỗi và thay đổi
+
+- Client chỉ nhận URL và publishable key Supabase qua `EXPO_PUBLIC_`. Giữ credential DB, service role và secret trong môi trường server. Loại token, link auth chứa token, email thật, ảnh thật và secret khỏi log/test fixture.
+- Bật RLS và grants tối thiểu cho dữ liệu exposed. Xác minh role và ownership phía server trước privileged RPC/Edge Function. Giữ auth redirect trong allowlist. Validate dữ liệu theo schema và constraints. Dùng Supabase local/test và dữ liệu tổng hợp khi chạy test.
+- Giữ ảnh trong bộ nhớ hoặc file tạm của phiên, xoá đúng tài nguyên do app tạo khi kết thúc theo lifecycle. Xác nhận trước khi phá hủy dữ liệu. Giữ file đã tải hoặc lưu vào thư viện người dùng.
+- Tái hiện lỗi bằng đầu vào an toàn, xác định nguyên nhân, sửa trong task và chạy hồi quy. Dùng mã lỗi/message phù hợp, bảo toàn dữ liệu khi retry và báo blocker có khả năng tái hiện. Nếu spec, UX hoặc kiến trúc cần đổi, nêu lý do, tác động, lựa chọn và tiêu chí rồi chờ phê duyệt thay đổi trước khi áp dụng phần phụ thuộc.
+- Giữ ứng dụng Expo, code đang hoạt động và công nghệ đã chốt. Mọi khởi tạo lại, xóa dữ liệu thật, mở rộng V2/V3, commit/push/deploy và chi phí phát sinh cần quyền phù hợp.
+
+## Câu lệnh nhanh
+
+| Người dùng nhập | Xử lý |
+|---|---|
+| `Thực hiện [Task ID]` hoặc chỉ nhập `[Task ID]` | Tra đúng task hoặc subtask. Chạy quy trình bên dưới trong phạm vi được chỉ định. |
+| `Thực hiện task này` kèm tệp Markdown | Dùng Task ID từ tệp, xác nhận đường dẫn trong TASKS rồi áp dụng cùng quy trình. |
+| `Review [Task ID]` | Đọc diff và mã liên quan, kiểm yêu cầu, bảo mật, test và bằng chứng. Báo findings theo mức độ và phạm vi. Sửa mã thuộc lệnh Fix hoặc Thực hiện. |
+| `Fix [Task ID]` | Sửa findings còn mở của task, kiểm thử hồi quy và cập nhật bằng chứng. |
+| `Task tiếp theo` | Dùng quy tắc chọn trong TASKS. Chờ nghiệm thu task đang ở cổng review trước khi tự chọn task khác. |
+| `Kiểm tra tiến độ` | Đọc TASKS, checkbox và bằng chứng, báo tình trạng toàn bộ task, blocker và việc cần quyết định. |
+| `Nghiệm thu [Task ID]` | Đối chiếu checklist và bằng chứng. Ghi lệnh phê duyệt của người dùng và cập nhật DONE khi đạt mọi tiêu chí còn hiệu lực. Giữ trạng thái phù hợp nếu còn thiếu bằng chứng. |
+
+## Thực thi và kiểm thử
+
+1. Đọc ngữ cảnh, kiểm tra dependency và cổng kỹ thuật, kiểm tra Git status, code/callers, bằng chứng đã có và diff chưa commit. Với subtask, đọc cả task cha và chỉ thực hiện phần được yêu cầu.
+2. Với dependency cần thiết chưa đạt, ghi `BLOCKED` tại TASKS, chi tiết impediment tại tệp task hoặc build log và báo người dùng. Với phần được phép triển khai, đặt `IN_PROGRESS` trước khi sửa và nêu kế hoạch ngắn theo subtask. Phạm vi độc lập được quy định trong TASKS.
+3. Thực hiện theo thứ tự, bảo toàn hành vi ngoài phạm vi. Tái sử dụng test hiện có, bổ sung test đúng rủi ro hoặc tiêu chí của task. Chạy `npm run lint`, `npm run typecheck`, `npm test` và `npx expo export --platform web` cho thay đổi app phù hợp, `npx expo-doctor` khi liên quan cấu hình/gói. Dùng test DB local cho RLS/migrations, Playwright cho Web, Maestro/dev build hoặc thiết bị thật cho luồng native. Dùng `npm.cmd` / `npx.cmd` khi PowerShell chặn shim.
+4. Sửa lỗi thuộc task và chạy lại kiểm tra ảnh hưởng. Ghi command, exit code hoặc kết quả, môi trường, thiết bị/OS và phân biệt unit, mocked, bundle, manual và hardware. Ghi lý do cho test chưa chạy. Hồi quy build hay camera giả lập chỉ xác nhận phạm vi đã thực thi.
+5. So từng Acceptance Criterion, đánh dấu checkbox có bằng chứng, tính lại tiến độ trong TASKS và ghi báo cáo theo mẫu của task cùng [build log](docs/build-log.md). Chuyển `READY_FOR_REVIEW` nếu qua tiêu chí kỹ thuật và thiếu duyệt. Nếu cổng bắt buộc còn thiếu thì giữ/đặt `BLOCKED` và báo rõ. Dừng tại task đã được giao.
+
+## Definition of Done
+
+- Tất cả subtask bắt buộc và tiêu chí nghiệm thu có bằng chứng trên nền tảng được công bố, hoặc có điều chỉnh phạm vi đã được duyệt và lưu lại.
+- Tất cả test bắt buộc đã đạt, hồi quy ngoài phạm vi được xử lý, rủi ro còn lại được mô tả rõ. Release paths giữ giới hạn quyền, riêng tư và dữ liệu.
+- Báo cáo ghi file/luồng thay đổi, kết quả, môi trường, quyết định, vấn đề mở và việc tiếp theo. TASKS khớp checklist. Người dùng đã nghiệm thu rõ ràng trước khi ghi `DONE`.

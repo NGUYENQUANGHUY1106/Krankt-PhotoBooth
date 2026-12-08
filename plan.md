@@ -1,5 +1,7 @@
 # Krankt-PhotoBooth — Implementation Plan
 
+> Bản lưu tại root từ mốc trước 08/12/2026. Tra [kế hoạch chính thức](SDLC/Build/plan.md) và [trạng thái hiện hành](SDLC/Build/TASKS.md).
+
 - SDLC: 03 — BUILD
 - Version: 1.0 | 07/12/2026
 - Baseline: `intent.md` v1.0, `spec.md` v1.0-draft; người dùng đã xác nhận tiếp tục DESIGN → BUILD trong chat. Không có bằng chứng review Stitch trực tiếp hoặc chạy prototype. Giữ nguyên spec; ghi nhận đối chiếu visual ở B3.02.
@@ -17,7 +19,7 @@ Mỗi task: đọc phần spec liên quan → audit → nêu files/steps → imp
 | Task | Depends | Scope / deliverable | Gate | Status |
 |---|---|---|---|---|
 | B3.01 Setup & prototype | none | Expo scaffold, strict TS, lint/Jest, scripts, .gitignore, .env.example; platform camera/renderer/save spike; docs/spike-report.md | expo doctor, lint, typecheck, unit, web build; report camera/render/save matrix, blockers; no bulk camera/editor implementation until spike decision | BLOCKED — cần xác minh thiết bị |
-| B3.02 UI foundation | 01 scaffold | Compare Stitch exports if available; tokens, Button/Input/Card, layout, feedback/error/permission states; routes/skeletons; accessibility | Web/mobile responsive, no broken routes; design differences documented; approve unresolved visual choices before final screens | TODO |
+| B3.02 UI foundation | 01 scaffold | Compare Stitch exports if available; tokens, Button/Input/Card, layout, feedback/error/permission states; routes/skeletons; accessibility | Web/mobile responsive, no broken routes; design differences documented; approve unresolved visual choices before final screens | VERIFIED — Web responsive và bundle dev, chờ duyệt thiết kế |
 | B3.03 Database & backend | 01 scaffold | Supabase local/test; migrations, seed, generated types, client, env validation, RLS/grants/storage/RPC; publish function contract | Repeatable migrations/seed in disposable test DB, RLS negative tests, schema constraints and version invariants | TODO |
 | B3.04 Authentication | 02,03 | Signup/login/verify/recovery/logout, callback, route guards, privacy/settings, deletion endpoint | FR01/02, AT01/02/14, expired recovery, no enumeration, self-only deletion, session cleanup | TODO |
 | B3.05 Home & catalog | 02,03,04 | Home, layout picker, frame library, catalog queries/cache; six categories/four layouts | FR11–17, AT06; >=1 licensed usable frame per category and layout; published-only data | TODO |
@@ -53,6 +55,8 @@ B3.02 and B3.03 may progress independently after scaffold. Admin can progress al
 ## 4. Module implementation notes
 
 **B3.02:** derive tokens and 20 screen groups from spec §3. Preserve Vietnamese labels unless user requests another language. Responsive desktop/mobile, safe areas, keyboard/focus, touch targets, contrast. If Stitch assets absent, only implement shared UI and provisional skeletons; document visual review outstanding, do not pretend to reproduce mockups.
+
+**Tiến độ 07/12/2026.** Đã đối chiếu 22 HTML Stitch với 20 nhóm màn hình trong spec. Đã tích hợp token, font và ảnh mẫu, component dùng chung, Landing responsive, 404 và bản duyệt UI dev. Chrome đã qua ở 320/390/768/1280 px, bao gồm bàn phím, hộp thoại, trạng thái UI và hồi quy B3.01. Bundle JavaScript dev Android/iOS đã xuất. Chưa chạy trên điện thoại thật. B3.01 vẫn chờ xác minh phần cứng. Chờ người dùng duyệt B3.02 trước khi chuyển task. [Đối chiếu](docs/design-audit.md) · [Design system](design/stitch/DESIGN.md).
 
 **B3.03:** implement spec §6–8: auth.users managed; profiles; private admin_memberships; layouts, categories, frames, frame_versions, frame_slots. Constraints, indexes, composite version/frame consistency; published version immutable; validate exact slot counts and normalized geometry; seed six categories and four layouts. Separate private frame-drafts and public approved frame-public buckets; public read URLs not revocable by RLS, avoid private content. Trusted publish copies validated immutable assets, atomically updates metadata, handles safe retry/orphan cleanup. Draft/role/status not writable by untrusted user; least privilege helper/RPC with fixed search_path. Test anon/user/admin direct API and Storage. Admin grant through trusted local/test process, never client. No photo gallery tables in MVP. No migration to production. Record user actions needed for project config/SMTP.
 

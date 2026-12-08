@@ -1,5 +1,7 @@
 # Krankt-PhotoBooth — System Specification
 
+> Bản lưu tại root từ mốc trước 08/12/2026. Tra và cập nhật đặc tả tại [SDLC/Design/spec.md](SDLC/Design/spec.md).
+
 - SDLC: 02 — DESIGN
 - Version: 1.0-draft | 07/12/2026
 - Baseline: `intent.md` v1.0 (đọc trực tiếp). Không thay thế phạm vi đã chốt.
