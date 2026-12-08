@@ -35,7 +35,7 @@ Các bước triển khai thực tế do người dùng phê duyệt. Giữ ph�
 - Một dự án Expo hiện có dùng React Native, TypeScript strict, Expo Router, React Native Web, StyleSheet và token Stitch. SDK hiện khóa tại 58. Tra phiên bản thực tế từ `package.json` và `package-lock.json` trước khi thêm gói. Dùng `expo install` khi phù hợp, giữ npm lockfile. Expo Go phục vụ smoke test phù hợp SDK. Dùng Development Build khi cần xác minh deep link, quyền hoặc native module riêng.
 - Dùng Zustand cho phiên chụp/editor trong RAM, TanStack Query cho dữ liệu server và Zod cho input/config. Supabase cung cấp Auth email/mật khẩu, PostgreSQL, RLS, Data API và Edge Functions. Cloudflare R2 Standard lưu ảnh trực tuyến mới, custom domain Cloudflare phục vụ ảnh public sau phê duyệt. Supabase Storage hỗ trợ tài nguyên legacy trong thời gian chuyển đổi. Giữ kiến trúc BaaS và luồng local-first.
 - Giữ `expo-camera`, `expo-image`, `expo-image-manipulator`, Skia/CanvasKit, `expo-media-library` và Blob download cho luồng ảnh. Render từ nguồn gốc qua adapter. Mọi fallback renderer cần bằng chứng và quyết định đã duyệt theo Spec.
-- Dùng Jest, Playwright và Maestro theo nền tảng. GitHub Actions, Vercel và EAS thuộc các cổng tương ứng trong kế hoạch. Việc tạo dịch vụ trả phí, push, deploy hoặc áp dụng migration remote cần quyền rõ ràng.
+- Dùng Jest, Playwright và Maestro theo nền tảng. GitHub Actions, Vercel và EAS thuộc các cổng tương ứng trong kế hoạch. Push task đã nghiệm thu theo quy trình Git bên dưới. Dịch vụ trả phí, deploy production và migration remote cần phê duyệt riêng.
 - `app/` chứa route mỏng. Nghiệp vụ nằm trong `src/features/`. Tái sử dụng `src/components/` và `src/theme/`. Giữ state tại `src/stores/`, IO tại `src/adapters/`, client/config chung tại `src/lib/`, validation tại `src/schemas/`, kiểu chia sẻ tại `src/types/`. Tạo thư mục khi task có mã sử dụng. Giữ prototype B3.01 dev-only và bản duyệt B3.02 hiện có.
 - Chia sẻ màn hình và logic cho Web/Android/iOS. Tách khác biệt platform tại adapter `.web` / `.native` hoặc lớp có sẵn. Dùng React Native primitives cho UI chung. Giữ safe area, responsive, keyboard/focus, reduced motion và tên trợ năng.
 - Theo quy ước file, imports và format trong repo. Viết hàm có trách nhiệm rõ, kiểu đầu vào/kết quả chặt, ưu tiên logic có sẵn và thay đổi nhỏ theo task. Xử lý dữ liệu cũ, async completion, retry và đồng thời khi luồng bị ảnh hưởng. Giữ thay đổi ngoài phạm vi và code hiện có của người dùng.
@@ -59,7 +59,7 @@ Nếu màn hình cần thiết thiếu hoặc MCP không đọc được, ghi Sc
 - Bật RLS và grants tối thiểu cho dữ liệu exposed. Xác minh role và ownership phía server trước privileged RPC/Edge Function. Giữ auth redirect trong allowlist. Validate dữ liệu theo schema và constraints. Dùng Supabase local/test và dữ liệu tổng hợp khi chạy test.
 - Giữ ảnh trong bộ nhớ hoặc file tạm của phiên, xoá đúng tài nguyên do app tạo khi kết thúc theo lifecycle. Xác nhận trước khi phá hủy dữ liệu. Giữ file đã tải hoặc lưu vào thư viện người dùng.
 - Tái hiện lỗi bằng đầu vào an toàn, xác định nguyên nhân, sửa trong task và chạy hồi quy. Dùng mã lỗi/message phù hợp, bảo toàn dữ liệu khi retry và báo blocker có khả năng tái hiện. Nếu spec, UX hoặc kiến trúc cần đổi, nêu lý do, tác động, lựa chọn và tiêu chí rồi chờ phê duyệt thay đổi trước khi áp dụng phần phụ thuộc.
-- Giữ ứng dụng Expo, code đang hoạt động và công nghệ đã chốt. Mọi khởi tạo lại, xóa dữ liệu thật, mở rộng V2/V3, commit/push/deploy và chi phí phát sinh cần quyền phù hợp.
+- Giữ ứng dụng Expo, code đang hoạt động và công nghệ đã chốt. Khởi tạo lại, xóa dữ liệu thật, mở rộng V2/V3 và thao tác phát sinh chi phí cần quyền phù hợp.
 
 ## Câu lệnh nhanh
 
@@ -79,7 +79,25 @@ Nếu màn hình cần thiết thiếu hoặc MCP không đọc được, ghi Sc
 2. Với dependency cần thiết chưa đạt, ghi `BLOCKED` tại TASKS, chi tiết impediment tại tệp task hoặc build log và báo người dùng. Với phần được phép triển khai, đặt `IN_PROGRESS` trước khi sửa và nêu kế hoạch ngắn theo subtask. Phạm vi độc lập được quy định trong TASKS.
 3. Thực hiện theo thứ tự, bảo toàn hành vi ngoài phạm vi. Tái sử dụng test hiện có, bổ sung test đúng rủi ro hoặc tiêu chí của task. Chạy `npm run lint`, `npm run typecheck`, `npm test` và `npx expo export --platform web` cho thay đổi app phù hợp, `npx expo-doctor` khi liên quan cấu hình/gói. Dùng test DB local cho RLS/migrations, Playwright cho Web, Maestro/dev build hoặc thiết bị thật cho luồng native. Dùng `npm.cmd` / `npx.cmd` khi PowerShell chặn shim.
 4. Sửa lỗi thuộc task và chạy lại kiểm tra ảnh hưởng. Ghi command, exit code hoặc kết quả, môi trường, thiết bị/OS và phân biệt unit, mocked, bundle, manual và hardware. Ghi lý do cho test chưa chạy. Hồi quy build hay camera giả lập chỉ xác nhận phạm vi đã thực thi.
-5. So từng Acceptance Criterion, đánh dấu checkbox có bằng chứng, tính lại tiến độ trong TASKS và ghi báo cáo theo mẫu của task cùng [build log](docs/build-log.md). Chuyển `READY_FOR_REVIEW` nếu qua tiêu chí kỹ thuật và thiếu duyệt. Nếu cổng bắt buộc còn thiếu thì giữ/đặt `BLOCKED` và báo rõ. Dừng tại task đã được giao.
+5. Review mã nguồn và đối chiếu từng tiêu chí nghiệm thu. Cập nhật TASKS, checklist task và [build log](docs/build-log.md) theo bằng chứng. Dùng `READY_FOR_REVIEW` khi đạt tiêu chí kỹ thuật và đang chờ người dùng nghiệm thu. Chỉ chuyển `DONE` khi người dùng đã nghiệm thu và mọi tiêu chí còn hiệu lực đều đạt.
+
+## Git sau nghiệm thu
+
+1. Sau khi task chuyển `DONE`, kiểm `git status`, `git diff` và `git diff --cached`. Stage riêng file hoặc từng hunk thuộc task đã nghiệm thu. Tránh `git add .` khi workspace có thay đổi của task khác.
+2. Rà diff staged để loại API key, credential, `.env.local` và dữ liệu nhạy cảm. Tạo một commit riêng cho mỗi task, có mã task trong commit message.
+3. Kiểm tra nhánh đích, remote và khả năng cập nhật fast-forward. Giải quyết xung đột an toàn trước khi push `origin/master` và xác minh remote sau push. Cấm force push. Báo mã commit, commit message và kết quả push.
+4. Commit và push theo quy trình này không cấp quyền deploy production hay áp dụng migration remote.
+
+## Task bị chặn
+
+- Giữ `BLOCKED` và ghi nguyên nhân, tiêu chí còn thiếu cùng bước xác minh trong TASKS, checklist và build log. Đưa các ca còn thiếu vào kế hoạch kiểm thử tích hợp. Chỉ đánh dấu đạt khi có bằng chứng tương ứng.
+- Giữ mã đang triển khai. Tách thay đổi theo task bằng phạm vi file/hunk hoặc worktree khi cần. Không đưa thay đổi của task `BLOCKED` vào commit của task đã nghiệm thu.
+- Có thể tiếp tục task được giao nếu mọi dependency kỹ thuật bắt buộc cho phạm vi đó đã được kiểm chứng. Ghi rõ milestone đang dùng, phần còn thiếu và phạm vi ảnh hưởng. Các cổng thiết bị, tích hợp và phát hành vẫn được theo dõi cho task liên quan.
+
+## Nghiệm thu theo môi trường
+
+- Ghi rõ phạm vi được người dùng duyệt trong TASKS và checklist. Task có thể đạt `DONE` cho phạm vi Local khi mọi tiêu chí còn hiệu lực có bằng chứng. Phạm vi này không cấp quyền deploy.
+- Ghi `DEFERRED` cho ca thiết bị, Development Build hoặc kiểm tra phát hành được duyệt chuyển sang TEST/DEPLOY. Chuyển ca, điều kiện và bằng chứng cần thu vào checklist giai đoạn đích. Không ghi PASS cho ca chưa chạy.
 
 ## Definition of Done
 

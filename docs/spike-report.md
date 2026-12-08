@@ -1,6 +1,6 @@
 # Spike B3.01 · Camera, render và lưu ảnh
 
-Ngày kiểm tra 07/12/2026. **B3.01 BLOCKED ở cổng xác minh thiết bị.** Scaffold và spike Web đã có bằng chứng kiểm tra. Cần chạy luồng camera, render và lưu tệp trên thiết bị mục tiêu trước khi xác nhận toàn bộ spike.
+Ngày kiểm tra ban đầu 07/12/2026. **B3.01 DONE cho Local Acceptance ngày 08/12/2026.** Phạm vi được duyệt gồm Web Local và các ca người dùng xác nhận trên iPhone 15 Plus. Các ca chưa chạy đi tiếp vào TEST/DEPLOY.
 
 ## Phiên bản
 
@@ -33,14 +33,16 @@ Expo SDK 58 là bản stable theo npm registry và trang tải Expo Go, được
 | Windows, Chrome headless 158 | Camera giả lập qua Chromium. Cấp quyền, xem trực tiếp, chụp một ảnh, hiện ảnh chụp và đóng preview camera sau chụp đã qua. Từ chối quyền dùng CDP, thiếu camera dùng danh sách camera giả lập rỗng. Đổi camera vật lý và thu hồi quyền giữa phiên chưa chạy. | Tải WASM từ localhost với HTTP 200 và MIME `application/wasm`. PNG/JPG 1600 × 2400, JPG dải 800 × 2400 và PNG 800 × 2400 từ camera giả lập đều tải thành công. |
 | Web desktop, camera thật | Chưa chạy. | Chưa chạy thủ công. |
 | Web trên điện thoại | Chưa chạy. | Chưa kiểm tra cơ chế download/share của trình duyệt điện thoại. |
-| Android | Đã bundle JS dev. ADB không thấy thiết bị, danh sách AVD rỗng. Chưa chạy Expo Go hoặc Development Build. | Chưa xác nhận Skia trong runtime hoặc tệp trong Gallery. |
-| iOS | Đã bundle JS dev. Chưa có thiết bị, môi trường hiện tại là Windows. | Chưa xác nhận quyền thêm ảnh và tệp trong Photos. |
+| Android | `DEFERRED` kiểm thiết bị thật. Đã bundle JS dev. | Chuyển runtime Skia, camera và Gallery sang TEST. |
+| iOS | Người dùng báo đạt trên iPhone 15 Plus. Cấp quyền camera, preview, chụp, đổi trước/sau, ghép, xuất PNG/JPG và lưu vào thư viện. Lưới 6 ô 1600 × 2400 px và dải 4 ô 800 × 2400 px đạt. | Chưa ghi số phiên bản iOS, loại build, kiểm mirror, từ chối quyền, background, thời gian và bộ nhớ. |
 
 Test trình duyệt kiểm tra byte nhận diện PNG/JPEG, đọc kích thước và pixel độc lập qua trình duyệt, so khớp pixel mẫu với preview, xác nhận màu và vị trí marker đổi khi lọc/lật và pixel lớp khung vẫn giữ nguyên. Fixture lưới dùng sáu ảnh tổng hợp có màu nền và marker bất đối xứng. Khi có ảnh chụp, renderer đọc URI gốc cục bộ. Image Manipulator chỉ tạo thumbnail. Không có yêu cầu HTTP ngoài origin của Metro hoặc yêu cầu ghi gửi ảnh trong luồng kiểm thử.
 
 Một lần chạy headless ghi nhận khoảng 0,7–1,8 giây mỗi lần render, encode và kiểm tra tệp, chưa tính thao tác lưu. JS heap tại cuối luồng thành công là 19,7 MiB. Phép đo này không gồm peak bộ nhớ WASM/native và chưa đại diện cho điện thoại thực.
 
 ## Quyết định và phần còn mở
+
+Local Acceptance ghi PASS cho các ca Web giả lập có bằng chứng và các ca người dùng đã thực hiện trên iPhone 15 Plus. Webcam thật, Web điện thoại HTTPS, từ chối quyền/background/mirror chưa có báo cáo đầy đủ và số đo phần cứng còn lại được ghi `DEFERRED` tại [B3.11](../SDLC/Build/tasks/B3.11-integration.md). Heap Chromium thể hiện JavaScript sau export, không thay cho bộ nhớ toàn tiến trình.
 
 - Giữ Skia và CanvasKit. Test pixel ban đầu phát hiện vùng ảnh trống khi giải phóng surface fixture quá sớm. Sửa bằng surface raster offscreen, chuyển fixture sang ảnh PNG độc lập và encode output khi surface còn sống. Kiểm thử pixel và tệp tải lại đã đạt. Fallback HTML Canvas chưa cần trên Chromium đã thử.
 - Cần dùng ảnh có chữ để đối chiếu hướng ảnh/mirror từ camera trước và sau trên thiết bị thật. Cần đo thời gian, peak bộ nhớ và kiểm tra quyền lưu ảnh, gồm Android cũ dùng quyền ghi và iOS dùng quyền thêm ảnh.
