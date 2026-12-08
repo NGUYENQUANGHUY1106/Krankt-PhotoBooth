@@ -94,7 +94,7 @@ Thanh toán, quảng cáo, premium, mạng xã hội, chat, chụp từ xa, máy
 | Backend | Supabase (BaaS), Edge Functions cho nghiệp vụ cần môi trường tin cậy |
 | Database / access | PostgreSQL, Supabase JS SDK, SQL migrations, RLS; không cần Prisma/Express ở MVP |
 | Authentication | Supabase Auth, email/password, session storage phù hợp nền tảng, custom SMTP trước khi mở đăng ký công khai; Google OAuth V2 |
-| Object storage / delivery | Cloudflare R2 Standard cho ảnh trực tuyến mới, Cloudflare CDN qua custom domain sau phê duyệt. Supabase Storage phục vụ dữ liệu legacy khi chuyển đổi. |
+| Object storage / delivery | Cloudflare R2 Standard là nguồn lưu trữ chính thức cho tài nguyên hình ảnh động. Cloudflare CDN qua custom domain sau phê duyệt. Supabase Storage phục vụ đọc dữ liệu legacy trong chuyển đổi. |
 | Camera | expo-camera |
 | Photo rendering | @shopify/react-native-skia; CanvasKit trên Web; thử nghiệm export sớm, fallback HTML Canvas trên Web nếu cần |
 | Image display / transforms | expo-image, expo-image-manipulator |
@@ -114,6 +114,8 @@ Web/Android/iOS dùng Expo → Supabase Auth/Data API/Edge Functions → Postgre
 
 - Chụp, filter, ghép ảnh và xuất ảnh ưu tiên xử lý tại thiết bị từ ảnh gốc; không gửi ảnh gốc lên server mặc định. Ảnh phiên chụp tạm thời được dọn khi kết thúc/hủy phù hợp nền tảng.
 - PostgreSQL lưu metadata, object keys, tài khoản tham chiếu, khung, danh mục và dữ liệu nghiệp vụ. File ảnh nằm ở object storage hoặc trên thiết bị theo quyền và phạm vi.
+- Khung, sticker, background, thumbnail, banner, avatar và ảnh bộ sưu tập online dùng R2 theo phạm vi phiên bản đã duyệt. Web và mobile lấy asset động qua Image Service với thumbnail, lazy loading và cache. Admin cập nhật khung qua backend xác thực, catalog nhận thay đổi ngay khi lấy lại dữ liệu trên bản app hiện có.
+- Production đóng gói artwork giao diện tĩnh đã duyệt. Khung nghiệp vụ và fixture test tách khỏi bundle. Kiểm checksum, khả năng tải và tính nhất quán metadata/refs trước khi bỏ bản cũ. Giữ bản gốc đến khi chuyển đổi được xác minh và hủy dữ liệu được duyệt.
 - Chỉ tải ảnh lên cloud khi người dùng chọn lưu bộ sưu tập hoặc tạo QR (V2); ảnh riêng tư, kiểm soát theo chủ sở hữu, có chức năng xóa, QR dùng quyền tải giới hạn thời gian và có thể thu hồi theo cơ chế token server.
 - Bật RLS cho metadata exposed. Xác thực role Admin ở server/database và giữ bucket ảnh riêng tư ở chế độ private. Secret/service-role và R2 credential ở server. Log loại bỏ ảnh, token, mật khẩu và signed URL.
 - Áp dụng giới hạn kích thước, loại tệp, quota, rate limit; chỉ dùng tài nguyên ảnh có quyền sử dụng.

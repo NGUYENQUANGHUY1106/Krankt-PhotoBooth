@@ -93,3 +93,54 @@ Người dùng yêu cầu chuyển ảnh trực tuyến mới sang R2 Standard v
 Đã cập nhật `AGENTS.md`, Intent, Spec, Build plan và TASKS tại SDLC, các tệp task B3.03/04/05/08/09/10/11, `README.md`, `docs/backend-local.md` và `.env.example`. Cập nhật dependencies của B3.05/B3.10/B3.11 và ghi gói dự kiến cho Edge Functions. Package manifest và lockfile giữ phiên bản của B3.03 trong lượt thiết kế này. Bổ sung cổng R2 ở B4 TEST và B5 DEPLOY. Ba bản root Intent/Spec/Plan là bản lưu lịch sử có link đến bản chính.
 
 Kiểm tra lần này gồm audit tệp local, checksum migration, 214 liên kết Markdown, checklist 14/65 và `git diff --check`. pgTAP hiện ở `supabase/migrations/tests/catalog.test.sql`, khác vị trí lúc chạy baseline B3.03. Đã xác minh CLI chấp nhận truyền đường dẫn suite và cập nhật hướng dẫn. Các lệnh DB, test R2, kiểm build/runtime và thiết bị thật thuộc lượt thực thi sau. B3.03 giữ `READY_FOR_REVIEW` 6/6. B3.03.EXT ở `TODO` 1/9, có bằng chứng audit, chờ `Thực hiện B3.03.EXT`. [TASKS](../SDLC/Build/TASKS.md) · [Task R2](../SDLC/Build/tasks/B3.03.EXT-cloudflare-r2.md)
+
+## 08/12/2026 · Thực hiện B3.03.EXT
+
+Thêm `supabase/migrations/20261208000300_frame_r2_storage.sql`, không đổi checksum hai migration B3.03. Migration mới thêm manifest R2, upload intents, lease publish và RPC service-only. Khóa request dùng chung với ledger legacy. Client không ghi trực tiếp manifest. `supabase/functions/frame-storage/` chứa adapter, handler, kiểm file, tạo thumbnail, importer và các bài test Deno. `src/lib/frame-images.ts` resolve cả bộ refs R2/legacy theo version, có cache key và giới hạn prefetch. Cập nhật `src/types/database.ts`, `tsconfig.json`, `supabase/config.toml`, `.env.example` và checklist. SDK AWS và decoder được pin riêng bằng `deno.lock`.
+
+| Phép kiểm | Kết quả |
+|---|---|
+| Supabase CLI 3.5.0 và PostgreSQL 17.12 | `migration up` trên local B3.03 đã có 6 published pointer. Tạo lại local disposable `krankt-photobooth-b303ext-fresh` và seed. `supabase gen types`, 43 pgTAP legacy và 28 pgTAP R2 đạt. |
+| `node --test tests/integration/backend-local.cjs` | 3/3 HTTP legacy sau nâng schema. |
+| Deno 2.9.6 | Edge và importer qua `deno check`. 4/4 test SDK ký header/TTL, decoder PNG/JPEG/WebP, fixture và mô phỏng retry/cleanup. Dry run đọc đủ 12 ảnh qua CLI. |
+| Tích hợp local RustFS 1.0.3 | Qua kiểm thử Auth, PostgREST, S3 và import 12 ảnh với dữ liệu tổng hợp. |
+| Cloudflare R2 Development/Staging | PUT ký MIME đúng đạt, sai MIME bị từ chối, ghi đè trả `412`, GET private không ký bị từ chối, URL hết hạn bị từ chối. Retry publish trả cùng version. GET công khai đủ 12 PNG, SHA-256 khớp. CLI import lặp lại giữ 12 object. Auth, dữ liệu app và RPC của lượt này chạy trên Supabase local. |
+| CORS staging và lifecycle | OPTIONS upload từ `http://localhost:8081` và origin ngoài danh sách đều trả `403`. Chromium 158 hiển thị PNG R2 ở viewport 1280 và 390 px, còn fetch cross-origin không qua. Token runtime trả `403 AccessDenied` khi đọc bucket CORS/lifecycle. |
+| Kiểm app | Lint, TypeScript, Jest 17/17, Expo Doctor 20/20, Expo Web export và bundle JS dev Android/iOS đạt. Tám bundle không chứa giá trị credential R2 trong cấu hình local. Web production cũng không có marker SDK S3 hoặc entry camera dev. |
+| Hồi quy B3.01 | Chrome 158 headless với camera giả lập đạt permission denied/unavailable, CanvasKit, pixel kiểm chứng và PNG/JPG 1600 × 2400, 800 × 2400. ADB không có thiết bị. Chưa chạy Android/iOS thật. |
+
+Tệp `supabase/functions/.env.local` chưa có trên máy và khớp ignore rule. Dùng `.env.local` ở root sau khi kiểm ignored/untracked và so đúng account/bucket staging. Credential giữ trong tiến trình. Cloud chỉ giữ 12 fixture đã cấp phép, object kiểm JWT/publish ngắn hạn đã dọn. Supabase Cloud giữ nguyên lịch sử migration và Edge Function triển khai theo phê duyệt riêng. Khi thử cập nhật CORS lần đầu, hệ thống tự động chặn thao tác thay đổi cấu hình staging. Người dùng sau đó đã cho phép thêm đúng origin nhưng credential hiện tại từ chối đọc cấu hình, nên chưa thể bảo toàn rule hiện có khi ghi. [Hướng dẫn staging](cloudflare-r2-setup.md)
+
+B3.03.EXT có 5/9 subtask đã kiểm chứng. Giữ `BLOCKED` cho CORS/lifecycle và thiết bị thật. B3.03 giữ trạng thái riêng `READY_FOR_REVIEW`. [TASKS](../SDLC/Build/TASKS.md) · [Checklist B3.03.EXT](../SDLC/Build/tasks/B3.03.EXT-cloudflare-r2.md)
+
+### 08/12/2026 · Kiểm lại cấu hình R2 staging
+
+Private preflight cho PUT mang `Content-Type` và `If-None-Match` từ `http://localhost:8081` trả `204` và đúng `Access-Control-Allow-Origin`. Origin ngoài danh sách trả `403`. Chrome trên origin Expo fetch được PNG 800 × 2400 từ public R2, HTTP `200`, nhận `Cache-Control: public, max-age=31536000, immutable`. Fetch từ origin ngoài danh sách bị chặn. Kết quả này xác minh CORS và header cache trên `r2.dev`. Cache qua CDN custom domain còn mở.
+
+Hai lượt probe dùng một PNG tổng hợp mới ở mỗi prefix `drafts/incoming/` và `drafts/verified/`. Cả hai object đọc được sau PUT, nhưng HEAD và GET không có `x-amz-expiration`. Quyền runtime đọc lifecycle vẫn trả `403` ở cả hai bucket. Đã xóa chính xác bốn object probe. Chưa xác nhận rule 7 ngày đang có hiệu lực và giữ B3.03.EXT `BLOCKED` 5/9. [TASKS](../SDLC/Build/TASKS.md)
+
+### 08/12/2026 · Lifecycle hoạt động và bàn giao kiểm thiết bị
+
+Sau khi người dùng bật rule trên `krankt-private` staging, mẫu `drafts/incoming/` tải lên mới trả `x-amz-expiration` với `rule-id="expire-draft-incoming-after-7-day"` và hạn `15/12/2026 13:51:44` giờ Việt Nam, đúng 168 giờ từ `Last-Modified`. HEAD/GET của mẫu `drafts/verified/` trả `200` và không có expiration. Đã dọn đúng hai PNG. Token runtime vẫn trả `403` ở API đọc danh sách rule, nên lượt probe xác minh hiệu lực trên object. Giữ nguyên cấu hình bucket và Default Multipart Abort Rule.
+
+Thêm `src/features/prototype/r2-fixture-check.tsx` cho prototype dev, chỉ tải hai ảnh CC0 sau khi nhấn nút. Tái dùng resolver trong `src/lib/frame-images.ts`. Chrome 158 ở viewport 390 px tải qua `expo-image` được thumbnail 100 × 300 và overlay 800 × 2400, xác nhận PNG alpha và lần fetch R2 thứ hai dùng cache trình duyệt qua CDP. Hồi quy camera giả lập và lưu PNG/JPG qua `npm run test:web` đạt. Cache edge của CDN custom domain thuộc B5.
+
+`npm run lint`, `npm run typecheck` và Jest 17/17 đạt. Web production export không chứa nút dev, hash fixture R2 hoặc marker SDK server. Bundle JS dev Android/iOS có fixture, chưa chạy trên thiết bị thật. Đã nâng B3.03.EXT lên `BLOCKED` 7/9. .08 chờ Android/iOS thật và .09 chờ đủ bằng chứng để nghiệm thu. [TASKS](../SDLC/Build/TASKS.md) · [Hướng dẫn test điện thoại](cloudflare-r2-setup.md#kiểm-thử-android-và-ios-trên-thiết-bị-thật)
+
+### 08/12/2026 · Kết quả iPhone 15 Plus
+
+Người dùng báo cả ba mục trong checklist B3.03.EXT đều đạt trên iPhone 15 Plus gồm tải thumbnail và overlay R2, mở lại ảnh khi offline và lưu PNG/JPG. Báo cáo chưa kèm phiên bản iOS, loại cache hoặc kích thước file đo được. `adb devices -l` chưa thấy thiết bị Android kết nối. B3.03.EXT ở `BLOCKED` 7/9, chờ kết quả Android thật cho .08 và nghiệm thu cho .09. [Checklist B3.03.EXT](../SDLC/Build/tasks/B3.03.EXT-cloudflare-r2.md)
+
+### 08/12/2026 · Quy tắc ảnh động và đối soát fixture R2
+
+Rà soát 12 PNG CC0 trong `supabase/fixtures/frame-public/` và 5 JPG tại `design/stitch/media/`. Sáu cặp PNG tiếp tục phục vụ tự động kiểm thử đủ sáu nhóm và bốn bố cục. Landing giữ hai hình hero tĩnh và dùng sơ đồ bố cục React Native thay cho ba ảnh minh họa khung Stitch. Ba ảnh Stitch được giữ làm tham chiếu thiết kế và cho bản duyệt dev khi có sử dụng. Chưa có xác nhận quyền để dùng các ảnh này làm khung nghiệp vụ. Đã đối chiếu nguồn Home Mobile và Desktop qua Stitch MCP. [Audit ảnh](storage-architecture.md) · [Audit thiết kế](design-audit.md)
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Import staging và manifest local | Dry run thấy 6 phiên bản và 12 PNG. `import-fixtures.ts --apply` tải đủ 12 object từ R2 staging, kiểm HEAD, GET qua S3, GET công khai và SHA-256 trước khi ghi manifest. Đọc trực tiếp PostgreSQL local xác nhận 12/12 dòng khớp object key, MIME, số byte, kích thước và hash. Giữ nguyên nguồn local và legacy. |
+| Kiểm mã, Expo và Deno | `npm run lint`, `npm run typecheck`, Jest 17/17, Expo Doctor 20/20 và Deno 4/4 đạt. Ca âm trong Deno xác nhận response public sai hash chặn ghi manifest. |
+| Export production và cổng ảnh | `expo export --platform web` và `expo export --platform android --platform ios` với Hermes bytecode đạt. `npm run check:production-images` đạt trên cả ba nền tảng. Ca âm xác nhận script từ chối PNG fixture khi có mặt dưới tên khác trong thư mục xuất thử. |
+| Web mô phỏng | `npm run test:ui` đạt ở 320, 390, 768 và 1280 px, gồm dialog của thẻ minh họa và keyboard focus. `npm run test:web` đạt với camera giả lập, CanvasKit, quyền bị từ chối, thiếu camera và tải PNG/JPG. |
+| Thiết bị thật | Dùng báo cáo iPhone 15 Plus nêu trên. Android SDK có ADB và danh sách thiết bị trống. Native export xác nhận bundle, chưa xác nhận hành vi trên Android thật. |
+
+Hợp đồng bổ sung quy định R2 là nguồn ảnh động, PostgreSQL giữ key và metadata, Web/Mobile đọc qua Image Service với cache, lazy loading và thumbnail. B3.05 tích hợp catalog tại runtime. B3.10 yêu cầu backend xác thực cho thêm, sửa và xóa khung, có ca nghiệm thu khung mới trên bản app hiện hành. B3.11 kiểm hồi quy quyền riêng tư camera, còn cổng B5 kiểm ảnh production. Lượt này chỉ ghi metadata vào Supabase local. Chưa áp dụng migration, deploy hoặc chuyển dữ liệu trên production. B3.03.EXT giữ `BLOCKED` 7/9. [TASKS](../SDLC/Build/TASKS.md) · [Luồng Admin](../SDLC/Build/tasks/B3.10-admin-system.md) · [Kế hoạch cutover](storage-migration-plan.md)

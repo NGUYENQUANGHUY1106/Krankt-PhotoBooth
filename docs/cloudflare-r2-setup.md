@@ -30,3 +30,32 @@ Tại Supabase Dashboard, chọn project staging, mở **Edge Functions → Secr
 Theo bảng giá Cloudflare được kiểm 08/12/2026, Standard bao gồm 10 GB-tháng, 1 triệu thao tác lớp A và 10 triệu lớp B mỗi tháng. Mức ngoài hạn mức là 0,015 USD/GB-tháng, 4,50 USD/triệu thao tác A và 0,36 USD/triệu thao tác B. R2 công bố miễn phí egress Internet từ R2. Phí có thể đến từ dung lượng mirror/staging, request retry/cache miss/HEAD, DNS/domain và các dịch vụ liên quan. Đọc Usage và Billing trước khi chạy tải lớn và dùng mức cảnh báo nội bộ 80% hạn mức. Kiểm tra giới hạn Supabase Free và mức sử dụng thực tế của account. [Cloudflare R2 Pricing](https://developers.cloudflare.com/r2/pricing/)
 
 Canary dùng ảnh tổng hợp. Xác minh credential staging chỉ thao tác đúng bucket, private direct GET bị từ chối, URL hết hạn bị từ chối, Web CORS đúng origin, public CDN trả đúng cache header, metadata và SHA-256. Đối chiếu tải thumbnail, PNG alpha trên browser và điện thoại tại cổng TEST. Giữ cấu hình, dấu thời gian và kết quả dạng đã che credential, query chữ ký và URL private.
+
+## Kết quả staging và cách chạy lại
+
+Hai bucket `krankt-public` và `krankt-private` trong account hiện tại được người dùng xác nhận dành cho Development/Staging. Các phép thử thực dùng JWT và PostgreSQL của Supabase local. Stage giữ 12 PNG CC0. PUT ký với MIME đúng, PUT sai MIME, từ chối ghi đè, GET private và URL hết hạn đều có bằng chứng. Origin `r2.dev` trả đúng checksum qua GET công khai. [Build log](build-log.md)
+
+`http://localhost:8081` đã qua preflight private và fetch overlay public. Origin ngoài danh sách bị từ chối. Trong Dashboard, public cấp `GET`, `HEAD` và private cấp `PUT`, `GET` với `Content-Type`, `If-None-Match`. Dùng cùng origin trong `R2_ALLOWED_ORIGINS` của Edge.
+
+Rule `expire-draft-incoming-after-7-day` trên `krankt-private` staging áp dụng cho `drafts/incoming/`. R2 trả `x-amz-expiration` đúng sau 168 giờ từ lúc upload mẫu mới. Mẫu đối chứng `drafts/verified/` không có header hết hạn. Credential runtime vẫn bị từ chối đọc danh sách rule của bucket, nên bằng chứng xác nhận hành vi trên object. Lượt kiểm tra giữ nguyên cấu hình bucket, gồm Default Multipart Abort Rule.
+
+Chạy dry run từ root với `deno run --frozen --config supabase/functions/frame-storage/deno.json --allow-read=supabase/fixtures supabase/functions/frame-storage/import-fixtures.ts`. Chế độ `--apply` thêm quyền môi trường và network cho đúng hai endpoint đã duyệt, dùng file secrets đã được Git bỏ qua. Khai báo riêng `APPROVED_FIXTURE_SUPABASE_ORIGIN`, `B303EXT_APPROVED_R2_ENDPOINT`, `B303EXT_APPROVED_R2_ORIGIN`, `B303EXT_APPROVED_R2_PUBLIC_BUCKET` và `B303EXT_APPROVED_R2_PRIVATE_BUCKET` để xác nhận đích. Dùng Supabase local đã seed trong lúc kiểm. Importer xác minh SHA-256 của legacy và object R2 trước khi ghi manifest.
+
+`--apply` dành cho Supabase local đã seed và origin Cloudflare R2 Development `r2.dev`. Mở quyền network cho Supabase local, S3 endpoint và public origin đã duyệt. Importer xác minh cả GET public trước khi ghi từng manifest. Khung dùng ở production được nạp theo [kế hoạch migration và rollback](storage-migration-plan.md).
+
+## Kiểm thử Android và iOS trên thiết bị thật
+
+Trên máy có dự án, kết nối cùng Wi-Fi với điện thoại và chạy PowerShell từ thư mục gốc. Chỉ dùng Expo Go tương thích với SDK trong repo hoặc Development Build đã có. [Thiết lập Expo trên thiết bị](https://docs.expo.dev/get-started/set-up-your-environment/)
+
+```powershell
+$env:EXPO_NO_DOTENV = '1'
+$env:EXPO_PUBLIC_R2_PUBLIC_BASE_URL = 'https://pub-9101e25d37ac4f71a6745ad6e0f2d984.r2.dev'
+npm.cmd start -- --go --lan
+```
+
+1. Quét QR của Metro. Mở **Mở prototype B3.01**, cuộn xuống và chọn **Mở kiểm tra R2**. Kiểm thumbnail `100 × 300 px` và overlay `800 × 2400 px`. Hai màu nền phải nhìn thấy qua vùng trong suốt của overlay. Ảnh kiểm thử là fixture CC0.
+2. Sau khi hai ảnh tải xong, chọn **Đóng kiểm tra R2**. Tắt Wi-Fi và dữ liệu di động, giữ app đang mở, rồi chọn **Mở kiểm tra R2** lần nữa. Ghi ảnh có hiển thị lại, cache báo `memory`/`disk`, hoặc lỗi. Bật mạng lại và thử ảnh nếu lần offline lỗi.
+3. Trong prototype, dùng ảnh mẫu để xuất PNG/JPG. Thử lưới 6 ô `1600 × 2400` và dải 4 ô `800 × 2400`. Mở tệp trong Gallery trên Android hoặc Photos trên iOS và đối chiếu kích thước, định dạng. Thử tắt mạng sau khi app đã tải và lặp lại một lần lưu local.
+4. Thử cấp và từ chối quyền camera. Khi được cấp quyền, chụp vật có chữ rồi đổi camera trước/sau nếu có. Thử quyền thêm ảnh vào thư viện theo yêu cầu khi xuất ảnh. Ghi model, phiên bản OS, Expo Go/Development Build, kết quả R2 online/offline, quyền và kích thước tệp đã lưu. Dùng ảnh tổng hợp hoặc vật thử nghiệm.
+
+Mục R2 kiểm đường đọc ảnh public staging qua `expo-image`. Mục camera/export dùng renderer và lưu tệp của B3.01. Hai phép thử thu bằng chứng riêng cho tải ảnh R2 trên native và lưu ảnh offline trên thiết bị.

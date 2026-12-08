@@ -41,6 +41,8 @@ Với Metro Web đang lắng nghe trên cổng 8081 và Chrome đã cài, chạy
 
 `npm run test:ui` kiểm tra bố cục responsive, phím tắt hộp thoại, biểu mẫu, lựa chọn layout/filter và trạng thái trên Chrome. Ảnh chụp kiểm thử nằm trong `.expo/b302-screenshots/`.
 
+Sau khi export bản production Web hoặc native, chạy `npm run check:production-images -- <expo-export-dir>`. Cổng này kiểm file ảnh và hash fixture trong bundle. Ảnh nghiệp vụ tải qua R2 tại runtime. Bộ PNG ở `supabase/fixtures/` chỉ dùng cho test local/staging.
+
 ## Tài liệu
 
 - [Intent](SDLC/Plan/intent.md), [Specification](SDLC/Design/spec.md), [Implementation plan](SDLC/Build/plan.md).

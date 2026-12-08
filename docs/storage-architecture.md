@@ -15,6 +15,14 @@
 
 Hai migration `20261208000100_catalog.sql` và `20261208000200_frame_storage_publish.sql` được người dùng báo đã áp dụng trên Supabase Cloud. Lượt thiết kế đối chiếu tệp local. [Kế hoạch migration](storage-migration-plan.md)
 
+## Quy tắc ảnh production
+
+R2 là nguồn chính cho khung, sticker, background, thumbnail, banner, avatar và ảnh bộ sưu tập online theo phạm vi phiên bản đã duyệt. Assets công khai đã qua duyệt dùng R2 public. Avatar, gallery và tài nguyên riêng mặc định dùng R2 private, qua URL ngắn hạn sau kiểm quyền. Supabase Storage chỉ phục vụ đọc dữ liệu legacy trong chuyển đổi.
+
+Ứng dụng đọc dữ liệu published từ PostgreSQL qua API rồi resolve asset qua Image Service ở runtime. Cache theo object key/version, dùng thumbnail cho danh sách và tải ảnh lớn khi cần. Backend xác minh người dùng và role Admin trước mọi thao tác thêm, sửa hoặc xóa khung trên R2. Cập nhật con trỏ published sau khi kiểm asset, làm mới catalog qua query invalidation, giữ phiên chụp đang dùng snapshot và dọn object cũ sau kiểm references. App đang cài nhận dữ liệu mới qua API. PostgreSQL chỉ giữ tham chiếu object key, metadata và trạng thái nghiệp vụ.
+
+Bộ ảnh repo hiện gồm 6 cặp PNG CC0 kiểm thử trong `supabase/fixtures/frame-public/` và 5 JPG tham chiếu Stitch trong `design/stitch/media/`. Sáu cặp phủ đúng sáu nhóm khung và bốn layout cho seed, RLS, kiểm HTTP legacy và đối soát R2. Landing dùng hai hero tĩnh của Stitch và sơ đồ bố cục React Native. Ba JPG khung Stitch giữ làm tham chiếu thiết kế và dùng trong bản duyệt dev nếu có import. Tài liệu sản phẩm ghi quyền artwork cần duyệt trước phát hành. Production export dùng cổng `npm run check:production-images` để chỉ cho phép hero tĩnh và image framework dự kiến, đồng thời chặn file ảnh nghiệp vụ và hash fixture trong bundle. Ảnh từ camera ở trên thiết bị.
+
 ## Đích và ranh giới
 
 Expo dùng Supabase Auth, Data API và PostgreSQL RLS cho tài khoản, catalog và metadata. Supabase Edge Functions xác minh caller và cấp quyền truy cập S3. Browser hoặc thiết bị ghi trực tiếp vào bucket private qua PUT presigned. Ảnh đã duyệt được phục vụ từ bucket public qua custom domain Cloudflare CDN sau khi cấu hình và phê duyệt. Skia render từ ảnh gốc cục bộ và lớp overlay đã chọn, sau đó xuất PNG/JPG trên thiết bị.
@@ -22,7 +30,7 @@ Expo dùng Supabase Auth, Data API và PostgreSQL RLS cho tài khoản, catalog 
 | Bucket Standard | Prefix | Phạm vi |
 |---|---|---|
 | `krankt-public` | `frames/<frame>/<version>/<sha256>.png`, `thumbnails/<frame>/<version>/<sha256>.<ext>` | V1, bytes đã qua duyệt. `stickers/`, `backgrounds/`, `banners/` để dành khi phạm vi tương ứng được duyệt. |
-| `krankt-private` | `drafts/incoming/<frame>/<version>/<uploadId>.<ext>`, `drafts/verified/<frame>/<version>/<sha256>.<ext>` | V1, upload một lần và staging do server quản lý. `users/avatars/`, `users/gallery/`, `ai-uploads/`, `ai-results/` là namespace dự kiến cho phạm vi sau. |
+| `krankt-private` | `drafts/incoming/<frame>/<version>/<uploadId>.<ext>`, `drafts/verified/<frame>/<version>/<uploadId>.<ext>` | V1, upload một lần và staging do server quản lý. Dùng cùng UUID để cleanup có thể tìm file kể cả khi bước ghi metadata thất bại. `users/avatars/`, `users/gallery/`, `ai-uploads/`, `ai-results/` là namespace dự kiến cho phạm vi sau. |
 
 Một object đã vào public có thể đọc khi biết URL, kể cả trước khi transaction ghi catalog xong hoặc sau unpublish. Vì vậy chỉ ghi vào public sau khi bytes và license đã được duyệt. RLS quyết định khả năng tìm thấy mục catalog và chỉ cho người dùng thấy version hiện tại. Bucket private luôn tắt public access. URL có chữ ký giữ trong bộ nhớ thời gian ngắn.
 

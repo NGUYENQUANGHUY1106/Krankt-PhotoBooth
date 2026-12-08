@@ -23,7 +23,7 @@ Các dependency và phạm vi trong bảng là nguồn tham chiếu kỹ thuật
 | B3.01 Setup & prototype | none | Expo scaffold, strict TS, lint/Jest, scripts, .gitignore, .env.example; platform camera/renderer/save spike; docs/spike-report.md | expo doctor, lint, typecheck, unit, web build; report camera/render/save matrix, blockers; no bulk camera/editor implementation until spike decision | BLOCKED — cần xác minh thiết bị |
 | B3.02 UI foundation | 01 scaffold | Compare Stitch exports if available; tokens, Button/Input/Card, layout, feedback/error/permission states; routes/skeletons; accessibility | Web/mobile responsive, no broken routes; design differences documented; approve unresolved visual choices before final screens | VERIFIED — Web responsive và bundle dev, chờ duyệt thiết kế |
 | B3.03 Database & backend | 01 scaffold | Supabase local/test; migrations, seed, generated types, client, env validation, RLS/grants/storage/RPC; publish function contract | Repeatable migrations/seed in disposable test DB, RLS negative tests, schema constraints and version invariants | TODO |
-| B3.03.EXT Cloudflare R2 | 03 backend milestone | R2 metadata migration, adapter, Edge signing, delivery, fixture migration and tests | Legacy upgrade, staged R2 verification, rollback and review | [TASKS](TASKS.md) |
+| B3.03.EXT Cloudflare R2 | 03 backend milestone | R2 là nguồn chính ảnh động, adapter, Edge signing, runtime delivery, inventory và chuyển ảnh staging | Legacy upgrade, checksum/metadata staging, production bundle không chứa khung test, rollback và review | [TASKS](TASKS.md) |
 | B3.04 Authentication | 02,03 | Signup/login/verify/recovery/logout, callback, route guards, privacy/settings, deletion endpoint | FR01/02, AT01/02/14, expired recovery, no enumeration, self-only deletion, session cleanup | TODO |
 | B3.05 Home & catalog | 02,03,03.EXT,04 | Home, layout picker, frame library, catalog queries/cache and image resolver | FR11–17, AT06; licensed assets, six categories/four layouts, published-only data | TODO |
 | B3.06 Camera studio | 01 spike,05 | Camera adapter, Zustand state machine, permissions, facing, countdown, serial capture/cancel | FR03–06; AT03–05; no duplicate captures/stale timers; background/blur cleanup | TODO |
@@ -67,13 +67,13 @@ B3.02 and B3.03 may progress independently after scaffold. Admin can progress al
 
 **B3.04:** Supabase Auth email/password, verify email, password recovery and callback allowlist, generic errors, cooldown, logout clears user/query/session state; test web and native deep links with dev build where required. Delete account via trusted endpoint with recent auth + explicit confirm and ownership cleanup, never expose service credentials. Production SMTP required before launch. Google OAuth stays V2.
 
-**B3.05:** query active catalog only, pagination per spec, versioned snapshot and licensed fixtures. Resolve R2 and legacy via Image Service, lazy thumbnail, bounded prefetch, error/retry. Home → layout → frames → camera.
+**B3.05:** query active catalog tại runtime, phân trang, giữ snapshot version và lấy asset R2 qua Image Service. Dùng thumbnail, lazy loading, cache theo key và prefetch giới hạn. Hỗ trợ đọc legacy trong cửa sổ chuyển đổi. Catalog đang chạy nhận khung mới sau refresh/invalidation. Home → layout → frames → camera.
 
 **B3.06–07:** use state machine idle/permission_pending/ready/countdown/capturing/review; monotonic deadline, runId invalidation, one in-flight capture, await sequentially. Countdown 3/5/10 per photo, exactly N slots (2/3/4/6). Cancel/blur/background release camera/timers; preserve good shots when error; retake targetSlot replaces only successful capture. No persisted photo payloads or base64 logs. Real camera testing separate from mocked tests.
 
 **B3.08–09:** shared renderer contracts; original capture pixels → normalize EXIF/mirror → cover/clip → filter/flip inside slot → opaque base + overlay → encode. Original/Warm/Cool/Mono/Vintage. 2/6 layout HQ 1600×2400; 3/4 HQ 800×2400; lower output fallback disclose size. JPEG proposed 0.92. No EXIF location in export; web Blob/native media save; clear temps and URLs on reset/logout. Do not upload captures by default. Preview/export parity pixel tests. Handle memory and unsupported device.
 
-**B3.10:** Admin Web only; count status/category (not user analytics). Category list/order/active, frame create/draft/edit/publish/archive. Validate format/size/dimensions/licensing; publish only server-authorized, idempotent, correct active category/layout/slot geometry; public catalog excludes draft/archived/hidden. Archive does not delete immutable assets used in sessions. Direct API negative tests. Role revocation verified server side.
+**B3.10:** Admin Web quản lý danh mục và khung. Tạo, sửa, publish, gỡ và xóa khung qua backend kiểm JWT/role và thao tác R2 từ server. Tạo version mới khi đổi byte. Gỡ khỏi catalog trước, sau đó kiểm references và retention khi dọn object. Thử thêm khung trên bản Web/Mobile hiện hành qua refresh/invalidation, giữ snapshot đang dùng. Kiểm trực tiếp API khi user thiếu quyền và khi thu hồi vai trò.
 
 **B3.11:** error mapping, privacy notice, route guards, focus/keyboard, end-to-end capture with all layouts, verify local/no upload, smoke tests and build. B4 creates full evals + CI; no deployment here.
 
@@ -90,6 +90,8 @@ Week 1: foundation, prototype, UI tokens, schema/auth. Week 2: catalog, camera/r
 **B4 TEST** giữ PostgreSQL/RLS/legacy và bổ sung upload/download, signed URL hết hạn, private deny, MIME/byte/dimensions, quota, interrupted upload, DB fail, cleanup, CORS/cache, PNG alpha, thumbnail, checksum và bundle secret scan. Ghi kết quả mock, local, staging và thiết bị thật riêng. Hồi quy B3.01 Web và native theo phạm vi được kiểm có bằng chứng.
 
 **B5 DEPLOY** review schema additive và rehearsed rollback, xác minh inventory/checksum, budget, secrets, domain/CDN TLS/CORS và quyền bucket. Chỉ thử canary/production sau phê duyệt. Bảo toàn đọc legacy trong cửa sổ rollback. Smoke test public, private deny, pointer và cả đường Supabase fallback trước khi tăng rollout.
+
+Chạy `npm run check:production-images -- <expo-export-dir>` với output release Web/Android/iOS trước phát hành. Bàn giao bảng ảnh đã đối soát key, checksum, khả năng tải public và manifest PostgreSQL. Dọn file cũ sau khi kiểm toàn vẹn và được duyệt. Fixture kiểm thử giữ ở nguồn test và loại khỏi mọi bundle release.
 
 ## 7. References for implementation
 

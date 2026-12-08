@@ -60,6 +60,8 @@ Có **11 nhóm có tham chiếu trực tiếp, 1 nhóm có tham chiếu một ph
 
 Bộ lặp lại gồm button pill, icon button tròn, input/suffix, navigation theo viewport, card ảnh, layout selector, filter tile, photo review và cụm phản hồi. Dùng màu và chữ theo manifest chính thức, Playfair Display + Be Vietnam Pro + Caveat và Material Symbols Outlined. Các token màu đề xuất trong spec §3 mang tính lịch sử. Chọn mẫu ảnh theo viewport desktop/mobile, giữ tiếng Việt và tên sản phẩm trong app. Landing guest lấy hero Home và các thẻ khung tĩnh, gồm CTA xem khung và xem hướng dẫn. Nav đáy có ba điểm điều hướng hiện có.
 
+B3.03.EXT giữ hero tĩnh trên Landing và dùng sơ đồ bố cục cho thẻ minh họa khung của guest. Ảnh thẻ Stitch giữ làm tham chiếu thiết kế và bản duyệt dev. Catalog đã đăng nhập sẽ tải ảnh nghiệp vụ từ R2 theo B3.05.
+
 Bản duyệt UI dev chứa ba khu vực gồm biểu mẫu, bố cục studio và trạng thái. Chúng dùng dữ liệu mẫu cục bộ. Route nghiệp vụ trong bảng độ phủ sẽ nối vào component chung ở task sở hữu tương ứng. Quyết định cần review gồm mẫu bổ sung cho các nhóm thiếu, biến thể Desktop, quyền sử dụng artwork trước khi phát hành và biến thể trang editor/export. [Design system](../design/stitch/DESIGN.md)
 
 ## Nhất quán tài liệu

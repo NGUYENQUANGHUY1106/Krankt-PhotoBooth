@@ -18,6 +18,8 @@ Phạm vi thiết kế B3.03.EXT. Hai migration B3.03 đã áp dụng lên Cloud
 | Canary | Bật ưu tiên R2 cho version đã đối chiếu theo cấu hình release, quan sát tỷ lệ fallback, 404, checksum, CORS, cache và chi phí. Bật luồng ghi R2 mới chỉ sau khi CI và staging pass, Cloud rollout được phê duyệt. | B4 đạt ma trận, B5 có bằng chứng canary, ngưỡng rollback và người phụ trách. |
 | Hoàn tất | Giữ bucket và quyền đọc legacy trong cửa sổ rollback. Trước khi đề nghị ngừng legacy, kiểm cả version lịch sử, có thể resume phiên và policy/refs; theo dõi fallback và thống nhất retention. | Không có fallback hay ref cần legacy trong cửa sổ theo dõi đã duyệt. Xóa bucket hoặc thu hồi quyền đọc cần phê duyệt riêng. |
 
+Importer fixture chỉ chạy với Supabase local và R2 Development đã xác nhận. Trước khi ghi manifest cho mỗi version, kiểm cả byte qua S3 và URL public R2 khớp SHA-256 của nguồn test. Chạy lại cùng dữ liệu giữ key bất biến. Cutover dữ liệu nghiệp vụ production dùng inventory nguồn đã được duyệt và xác minh từng asset theo bảng trên. File gốc và metadata cũ giữ đến khi xác minh thành công, hoàn tất rollback window và được phép dọn.
+
 Chọn mốc ban đầu 7 ngày theo dõi canary và 30 ngày giữ fallback kể từ khi switched read trên production. Điều chỉnh trước release theo dữ liệu thực và chính sách retention. Chỉ coi cache/lifecycle config đã xác minh sau khi thực hiện kiểm tra staging/production tương ứng.
 
 ## Rollback và sự cố một phần

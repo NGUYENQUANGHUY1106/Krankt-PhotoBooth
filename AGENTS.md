@@ -40,6 +40,12 @@ Các bước triển khai thực tế do người dùng phê duyệt. Giữ ph�
 - Chia sẻ màn hình và logic cho Web/Android/iOS. Tách khác biệt platform tại adapter `.web` / `.native` hoặc lớp có sẵn. Dùng React Native primitives cho UI chung. Giữ safe area, responsive, keyboard/focus, reduced motion và tên trợ năng.
 - Theo quy ước file, imports và format trong repo. Viết hàm có trách nhiệm rõ, kiểu đầu vào/kết quả chặt, ưu tiên logic có sẵn và thay đổi nhỏ theo task. Xử lý dữ liệu cũ, async completion, retry và đồng thời khi luồng bị ảnh hưởng. Giữ thay đổi ngoài phạm vi và code hiện có của người dùng.
 
+## Tài nguyên ảnh động
+
+- Cloudflare R2 là nguồn lưu trữ chính thức cho khung, sticker, background, thumbnail, banner, avatar và ảnh bộ sưu tập online. R2 công khai chỉ chứa ảnh được duyệt cho public. Ảnh riêng dùng R2 private và quyền đọc ngắn hạn do server cấp. Việc áp dụng cho V2/V3 tuân theo phạm vi tính năng đã duyệt. Supabase Storage chỉ phục vụ đọc legacy trong chuyển đổi.
+- PostgreSQL chỉ giữ object key, metadata và dữ liệu nghiệp vụ liên quan. Admin thêm, sửa, publish, gỡ hoặc xóa khung qua backend xác thực và kiểm role. Tạo version/key mới khi đổi byte, làm mới dữ liệu catalog sau publish, giữ snapshot đang dùng. Web và mobile tải qua Image Service với cache theo version/key, thumbnail và lazy loading. Thao tác nội dung của Admin có hiệu lực qua API trên cùng bản app đã phát hành.
+- Bundle production chỉ chứa artwork giao diện tĩnh đã được duyệt và tài nguyên framework. Khung nghiệp vụ và dữ liệu kiểm thử nằm ngoài graph import production, `public/` và gói phát hành. Giữ bộ fixture nhỏ phục vụ test tự động. Chạy `npm run check:production-images -- <expo-export-dir>` cho Web/Android/iOS trước phát hành. Migration ảnh phải đối chiếu checksum, URL tải, metadata/refs rồi mới đề nghị dọn bản cũ sau khi được duyệt. Ảnh camera tạm giữ trên thiết bị.
+
 ## Google Stitch MCP
 
 Project ID `3436699672499069556`. Mỗi task UI tra Screen ID, gọi MCP ở chế độ đọc và xem chi tiết bố cục, ảnh, HTML/export khi có. Đối chiếu Desktop/Mobile và ghi nguồn thiết kế dùng vào tệp task. Dùng token và component hiện có, chuyển thiết kế sang React Native và giữ hành vi theo Spec. HTML chỉ là tham chiếu. Xác nhận tài nguyên có quyền sử dụng trước khi phát hành.
