@@ -48,3 +48,4 @@ Với Metro Web đang lắng nghe trên cổng 8081 và Chrome đã cài, chạy
 - [Build log](docs/build-log.md) và [Spike report](docs/spike-report.md).
 - [Design system Stitch](design/stitch/DESIGN.md) và [đối chiếu thiết kế](docs/design-audit.md).
 - [Chạy Supabase local, kiểm thử và tạo DB types](docs/backend-local.md).
+- [Kiến trúc lưu trữ R2 và tương thích ảnh hiện có](docs/storage-architecture.md).

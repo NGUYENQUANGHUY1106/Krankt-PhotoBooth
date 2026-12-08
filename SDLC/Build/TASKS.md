@@ -2,7 +2,7 @@
 
 Bảng chính thức của trạng thái và thứ tự triển khai kể từ 08/12/2026. [AGENTS](../../AGENTS.md) quy định thực thi. [Build plan](plan.md) giữ phạm vi và cổng kỹ thuật. Tệp riêng chứa checklist và yêu cầu chi tiết.
 
-**Hiện trạng** gồm 11 task, 56 subtask và 13/56 checkbox có bằng chứng. B3.01 ở `BLOCKED`, B3.02 ở `DONE`, B3.03 ở `READY_FOR_REVIEW`, các task B3.04–B3.11 ở `TODO`.
+**Hiện trạng** gồm 12 task, 65 subtask và 14/65 checkbox có bằng chứng. B3.01 ở `BLOCKED`, B3.02 ở `DONE`, B3.03 ở `READY_FOR_REVIEW`, B3.03.EXT và B3.04–B3.11 ở `TODO`.
 
 ## Bảng nhiệm vụ
 
@@ -11,14 +11,15 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 | B3.01 | Thiết lập dự án và technical spike | [Tệp task](tasks/B3.01-project-setup.md) | — | BLOCKED | 3/5 | Thiếu kiểm tra webcam, Web mobile và lưu trên thiết bị thật | Scaffold, Web spike và ma trận camera/render/save đạt phạm vi đã duyệt |
 | B3.02 | Nền tảng UI và Design System | [Tệp task](tasks/B3.02-ui-foundation.md) | B3.01.01 scaffold | DONE | 4/4 | Người dùng nghiệm thu ngày 08/12/2026. Phạm vi kiểm chứng gồm Web và bundle JS dev. | Token, component, route và responsive có bằng chứng, quyết định giao diện được duyệt |
 | B3.03 | Cơ sở dữ liệu và nền tảng backend | [Tệp task](tasks/B3.03-database-backend.md) | B3.01.01 scaffold | READY_FOR_REVIEW | 6/6 | Reset/reseed, 43 pgTAP và 3 HTTP smoke test đạt trên Supabase local. Chờ nghiệm thu. | Tái tạo local/test, seed, RLS/Storage negative tests, publish contract, DB types |
+| B3.03.EXT | Cloudflare R2 cho tài nguyên ảnh | [Tệp task](tasks/B3.03.EXT-cloudflare-r2.md) | B3.03 backend milestone | TODO | 1/9 | Audit và thiết kế đã ghi. Phần kỹ thuật chờ `Thực hiện B3.03.EXT`. | Migration bổ sung, R2/legacy, ký URL, fixture/checksum, rollback và test staging |
 | B3.04 | Xác thực, phiên và quyền truy cập | [Tệp task](tasks/B3.04-authentication.md) | B3.02, B3.03 | TODO | 0/8 | Deep link native và môi trường email cần xác minh | FR01–02, AT01/02/14, guard, session và xóa tài khoản self-only |
-| B3.05 | Trang chủ, bố cục và thư viện khung | [Tệp task](tasks/B3.05-home-frame-library.md) | B3.02, B3.03, B3.04 | TODO | 0/5 | Cần asset có quyền dùng | FR11–17, AT06, đủ sáu nhóm/bốn layout, snapshot published |
+| B3.05 | Trang chủ, bố cục và thư viện khung | [Tệp task](tasks/B3.05-home-frame-library.md) | B3.02, B3.03, B3.03.EXT, B3.04 | TODO | 0/5 | Cần asset có quyền dùng và Image Service R2/legacy | FR11–17, AT06, đủ sáu nhóm/bốn layout, snapshot published |
 | B3.06 | Camera Studio và phiên chụp | [Tệp task](tasks/B3.06-camera-studio.md) | B3.01 spike, B3.05 | TODO | 0/5 | Cổng thiết bị B3.01 đang BLOCKED | FR03–06, AT03–05, chụp tuần tự, quyền và lifecycle |
 | B3.07 | Xem lại và chụp lại ảnh | [Tệp task](tasks/B3.07-photo-review.md) | B3.06 | TODO | 0/4 | Dùng contract theo slot | FR07–08, giữ ảnh khi retake lỗi/hủy, guard thiếu slot |
 | B3.08 | Chỉnh ảnh và renderer dùng chung | [Tệp task](tasks/B3.08-photo-editor.md) | B3.01 spike, B3.07 | TODO | 0/4 | Cổng thiết bị B3.01 đang BLOCKED | FR09–10, AT07, pixel parity, filter/flip local |
 | B3.09 | Xuất PNG/JPG và lưu ảnh | [Tệp task](tasks/B3.09-export-download.md) | B3.08 | TODO | 0/5 | Cần kiểm file thực tế trong Gallery/Photos | FR18–19, AT08/09/12, kích thước/MIME/lưu và cleanup |
-| B3.10 | Quản trị khung và danh mục | [Tệp task](tasks/B3.10-admin-system.md) | B3.02, B3.03, B3.04, B3.05 | TODO | 0/6 | Stitch còn thiếu bản thiết kế Admin | FR20–22, AT10/11, role server, publish idempotent |
-| B3.11 | Tích hợp và hồi quy toàn bộ MVP | [Tệp task](tasks/B3.11-integration.md) | B3.04–B3.10 | TODO | 0/4 | Bàn giao B4 sau nghiệm thu | Trace FR01–22, ma trận thiết bị, privacy, regression và handoff |
+| B3.10 | Quản trị khung và danh mục | [Tệp task](tasks/B3.10-admin-system.md) | B3.02, B3.03, B3.03.EXT, B3.04, B3.05 | TODO | 0/6 | Stitch còn thiếu bản thiết kế Admin. Dùng Edge/R2 cho publish. | FR20–22, AT10/11, role server, publish idempotent |
+| B3.11 | Tích hợp và hồi quy toàn bộ MVP | [Tệp task](tasks/B3.11-integration.md) | B3.03.EXT, B3.04–B3.10 | TODO | 0/4 | Bàn giao B4 sau nghiệm thu | Trace FR01–22, R2/legacy, ma trận thiết bị, privacy, regression và handoff |
 
 ## Trạng thái và bằng chứng
 
@@ -41,4 +42,4 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 3. Với `Task tiếp theo`, nếu có task `READY_FOR_REVIEW`, báo cổng nghiệm thu đang chờ và dừng ở đó. Khi đã qua cổng, tiếp tục task `IN_PROGRESS` hợp lệ nếu có. Nếu cần chọn task, lấy `TODO` hoặc task vừa gỡ `BLOCKED` có đủ phụ thuộc theo thứ tự bảng. Ghi lý do nếu phải bỏ qua task đang bị chặn. Lệnh chỉ định trực tiếp là yêu cầu riêng, luôn phải kiểm các dependency và cổng của chính task đó.
 4. Giữ một task thi công chính ở một thời điểm. Sau test, báo cáo và chờ người dùng nghiệm thu tại task hiện tại. Ghi người phê duyệt và ngày trước khi đặt `DONE`.
 
-**B3.03 đang chờ nghiệm thu** bằng lệnh `Nghiệm thu B3.03`. B3.04 có thể bắt đầu sau nghiệm thu. Dùng `Thực hiện B3.01.04` khi có thiết bị để thu bằng chứng còn thiếu.
+**B3.03 đang chờ nghiệm thu** bằng lệnh `Nghiệm thu B3.03`. Audit và thiết kế R2 đã được chuẩn bị. Người dùng khởi động phần kỹ thuật bằng `Thực hiện B3.03.EXT`. B3.04 giữ dependency Auth riêng, B3.05 và B3.10 cần EXT đã nghiệm thu. Dùng `Thực hiện B3.01.04` khi có thiết bị để thu bằng chứng còn thiếu trước các task camera/editor phụ thuộc.

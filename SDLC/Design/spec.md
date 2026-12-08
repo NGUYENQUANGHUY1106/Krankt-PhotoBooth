@@ -80,9 +80,11 @@ State Zustand session (RAM): sessionId, layoutId, frameVersion snapshot, countdo
 
 ## 5. System architecture
 
-Expo React Native + TypeScript + Expo Router + StyleSheet. Zustand local capture/editor; TanStack Query cho catalog/admin server cache. Supabase JS SDK, Auth, PostgreSQL Data API, Storage, Edge Functions cho privileged operations; không thêm Express/Prisma. React Native Skia (CanvasKit Web) render; platform adapter HTML Canvas nếu spike thất bại. expo-image-manipulator cho transform cần thiết, expo-image preview, expo-camera, expo-media-library native, Blob web. Zod parse config/input; DB constraints/RLS vẫn bắt buộc. GitHub Actions lint/typecheck/unit/web build; Jest, Playwright, Maestro. Vercel web personal/noncommercial, EAS mobile. Chọn SDK stable tương thích và pin lockfile tại BUILD; không tự chọn package version không kiểm chứng. Development Build cho deep link thực tế, native OAuth V2/unsupported modules. Supabase Auth callback allowlist chính xác, scheme đề xuất `kranktphotobooth://auth/callback`; web callback origin allowlisted; verify recovery state, không log URL token; sử dụng SDK flow phù hợp nền tảng. Session adapter theo nền tảng, native secure storage có kiểm tra kích thước và lifecycle; web hạn chế XSS/CSP, không ghi token vào logs. SMTP riêng trước public email signup.
+Expo React Native + TypeScript + Expo Router + StyleSheet. Zustand local capture/editor, TanStack Query cho catalog/admin server cache, Zod parse config/input. Supabase JS SDK dùng Data API và Auth. React Native Skia (CanvasKit Web) render, xem cổng spike trước khi cân nhắc fallback. `expo-image-manipulator` xử lý transform, `expo-image` hiển thị, `expo-camera` chụp, `expo-media-library` lưu native, Blob tải Web. Dùng Jest, Playwright, Maestro và GitHub Actions. Vercel web personal/noncommercial và EAS mobile. Chọn SDK stable tương thích và pin lockfile tại BUILD. Dùng Development Build cho kiểm thử deep link thực tế, native OAuth V2 hoặc module ngoài Expo Go. Supabase Auth callback allowlist chính xác, scheme đề xuất `kranktphotobooth://auth/callback`. Web callback dùng origin đã duyệt và kiểm recovery state. Session adapter theo nền tảng, native secure storage kiểm kích thước và lifecycle, Web hạn chế XSS/CSP. Giữ token và callback URL ngoài log. SMTP riêng trước public email signup.
 
-## 6. ERD và data model (logical, chưa viết migration)
+**Thay đổi kiến trúc 08/12/2026.** Supabase giữ Auth, PostgreSQL/RLS, Data API và Edge Functions. Cloudflare R2 Standard giữ ảnh trực tuyến mới. Custom domain Cloudflare phục vụ asset public sau phê duyệt. Supabase Storage trong B3.03 được giữ cho legacy khi chuyển đổi. Zustand, TanStack Query, Zod, `expo-image`, Skia và luồng camera/export local giữ contract hiện hành. [Thiết kế và audit lưu trữ](../../docs/storage-architecture.md)
+
+## 6. ERD và data model
 
 ```mermaid
 erDiagram
@@ -92,6 +94,7 @@ erDiagram
   CATEGORIES ||--o{ FRAMES : classifies
   FRAMES ||--o{ FRAME_VERSIONS : versions
   FRAME_VERSIONS ||--|{ FRAME_SLOTS : contains
+  FRAME_VERSIONS ||--o{ FRAME_VERSION_ASSETS : has_R2_manifest
   FRAMES ||--o| FRAME_VERSIONS : published_pointer
 ```
 
@@ -104,8 +107,10 @@ MVP: không tạo photo_sessions/photos/gallery tables để lưu dữ liệu ch
 | layouts | id text PK; photo_count smallint CHECK IN(2,3,4,6); aspect_w/h positive int; enabled bool; seed 4 layout cố định |
 | categories | id uuid PK; slug text UNIQUE; name text not null; sort_order int >=0; is_active bool; created_at,updated_at |
 | frames | id uuid PK; category_id FK restrict; layout_id FK restrict; name text; slug text UNIQUE; status draft/published/archived; published_version_id nullable FK; created_by uuid FK auth.users ON DELETE SET NULL; timestamps; status published yêu cầu pointer không null |
-| frame_versions | id uuid PK; frame_id FK restrict; version_no int positive UNIQUE(frame_id,version_no); width,height positive ints; background_color text hex; overlay_path text nullable; thumbnail_path text; license_source text not null; created_at; immutable sau publish |
+| frame_versions | id uuid PK; frame_id FK restrict; version_no int positive UNIQUE(frame_id,version_no); width,height positive ints; background_color text hex; `overlay_path` và `thumbnail_path` phục vụ Supabase legacy, `thumbnail_path` bắt buộc với legacy; `license_source` text not null; timestamps; immutable sau publish |
 | frame_slots | id uuid PK; frame_version_id FK; slot_index int >=0 UNIQUE(frame_version_id,slot_index); x,y,w,h numeric normalized [0,1]; w,h >0; x+w<=1,y+h<=1; slot order chính xác; MVP chỉ hình chữ nhật |
+| frame_version_assets (B3.03.EXT) | FK frame_version_id, kind thumbnail/overlay, object key bất biến, MIME, file_size, width/height, SHA-256, created_at. Manifest ghi bằng RPC tin cậy. Một lần publish dùng manifest đầy đủ và thumbnail bắt buộc. |
+| frame_upload_intents, frame_r2_publish_attempts, frame_publish_requests (private, B3.03.EXT) | Intent giữ actor/target, TTL và quota. Lần publish đang chạy giữ trạng thái và lease. Ledger hiện có chỉ giữ kết quả đã commit và bổ sung provider. Credential, binary, Base64 và presigned URL nằm ngoài metadata nghiệp vụ. |
 
 Published pointer phải thuộc đúng frame (composite FK hoặc validation transaction); publish kiểm tra category/layout active, đủ N slot đúng index 0..N-1, không overlap ở MVP, asset hợp lệ, version đúng kích thước/layout, không có draft path. Chỉ publish qua trusted transaction/RPC. Sửa published frame tạo version mới; session snapshot giữ version cũ; archive không xóa assets đã được phiên chụp tải; cleanup assets cũ theo retention đã kiểm tra references. Để không mất tính nhất quán, thay layout/category làm ảnh hưởng published phải validate cùng transaction hoặc tạo frame mới. Index: frames(category_id,layout_id,status), categories(is_active,sort_order), frame_versions(frame_id,version_no), frame_slots(frame_version_id,slot_index); timestamps UTC. Catalog query chỉ select metadata published và category/layout active, không lộ draft versions. Seed >=1 mẫu mỗi category (6) và đủ 4 layout; số lượng mẫu tăng sau; chỉ sử dụng tài nguyên có license rõ ràng.
 
@@ -114,8 +119,8 @@ V2 đề xuất mở rộng riêng: photo_sessions(id,user_id,frame_version_id,c
 ## 7. Data access / RLS / Storage
 
 - Bật RLS trên mọi bảng exposed. Anonymous không đọc catalog trong thiết kế này (landing dùng demo assets); authenticated chỉ đọc active layouts/categories và published frames/current versions/slots; admin đọc drafts. Profile own select; không cho client tự sửa role; profile edit V2. Layout seed read-only từ app. Admin CRUD categories/frames/draft versions/slots theo trusted role; publish là RPC trusted, không cho update trực tiếp published pointer/status hoặc sửa version immutable. Dùng grants column-level hoặc revoke write và RPC nếu cần. Private admin membership không cấp quyền đọc/ghi cho client; helper is_admin() kiểm tra auth.uid(), SECURITY DEFINER với search_path cố định/schema-qualified, cấp execute tối thiểu; mọi privileged RPC validate role độc lập.
-- Storage: `frame-drafts` private, admin upload/read/delete theo policy; `frame-public` public read chỉ chứa assets đã publish/đã duyệt (public URL không kiểm tra RLS khi đọc); writes chỉ server publish. Dùng immutable UUID/version path, kiểm tra MIME thực, decode ảnh, giới hạn kích thước và dimensions, cấm SVG/HTML cho upload MVP; đề xuất PNG overlay <= 5 MB, thumbnail <= 500 KB, dimension <= 4096px. Không lưu ảnh cá nhân trong public bucket. Khi unpublish catalog bị ẩn nhưng URL public cũ có thể vẫn tồn tại, không dùng cho nội dung bí mật.
-- Publish workflow: upload draft -> validate -> copy approved assets to public version path -> transactional publish metadata -> nếu lỗi rollback metadata và dọn orphan asset an toàn; retry idempotent, không ghi đè published assets. V2 `user-photos` private path `{uid}/{uuid}`; signed downloads ngắn hạn, QR token hash + expiry/revoke server kiểm tra mỗi request, không dùng URL public cho ảnh riêng tư. Không upload raw mặc định. Xóa tài khoản yêu cầu recent auth, xác nhận rõ; Edge Function xác minh caller, xóa owned private assets và profile/auth account theo thứ tự an toàn; admin metadata không mất (created_by null). V2 cần kiểm tra cleanup/retry và share revoke.
+- R2 tách `krankt-private` và `krankt-public`. Edge xác minh Supabase JWT, kiểm role/ownership, cấp object key và URL PUT/GET ngắn hạn. R2 private tắt public access. Bucket public chỉ chứa tài nguyên đã duyệt và URL có thể tiếp tục dùng sau unpublish. `frame-drafts`/`frame-public` giữ policy B3.03 trong giai đoạn legacy. Validate byte, MIME, decode và dimensions. Overlay PNG ≤ 5 MiB, thumbnail PNG/JPEG/WebP ≤ 500 KiB, kích thước tối đa 4096 px. Chặn SVG/HTML và executable.
+- Publish R2 chuẩn bị và xác minh asset, ghi public theo key version/hash với điều kiện không ghi đè, rồi commit manifest và pointer trong một transaction PostgreSQL. Retry cùng request UUID và dùng lease, kiểm references trước cleanup. V2 QR kiểm token hash + expiry/revoke ở server, ảnh riêng ở private. Xóa tài khoản yêu cầu recent auth, explicit confirmation và dọn owned data thuộc phiên bản đã duyệt. Ảnh camera V1 giữ local. [Migration và rollback](../../docs/storage-migration-plan.md)
 
 ## 8. API specification (logical contracts)
 
@@ -127,11 +132,13 @@ Không tự dựng REST server trùng Supabase Data API. Dùng SDK/Auth methods 
 | resendVerification/resetPasswordForEmail | Auth SDK | email,allowlisted redirect -> neutral result | guest |
 | callback/updatePassword | Auth SDK | SDK callback/recovery session,newPassword -> result | valid flow |
 | getCatalog | Data API SELECT | layoutId,categoryId,search,page -> frame summaries | user/admin |
-| getFrame | Data API SELECT | frameId -> current version + slots + asset URLs | user/admin |
+| getFrame | Data API SELECT + Image Service | frameId -> current version + slots + manifest hoặc legacy refs; resolver tạo URL public | user/admin |
 | listAdminFrames/categories | Data API | filters/page -> items | admin |
 | saveCategory | Data API/RPC | name,slug,order,active -> category | admin |
 | saveFrameDraft | trusted RPC | frame info/version/slots -> ids | admin |
-| uploadDraft | Storage | image/path -> draft object ref | admin |
+| requestDraftUpload | Edge Function | versionId,kind,expectedBytes,contentType -> uploadId, signed PUT, headers, expiresAt | admin |
+| finalizeDraftUpload | Edge Function | uploadId -> metadata server xác minh | admin |
+| previewDraft | Edge Function | uploadId -> signed GET, expiresAt | admin |
 | publishFrame | Edge Function + RPC | frameId,versionId,idempotencyKey -> published pointer | admin |
 | archiveFrame | trusted RPC | frameId -> archived | admin |
 | adminSummary | scoped RPC/query | none -> counts by status/category | admin |
@@ -184,7 +191,7 @@ krankt-photobooth/
   README.md
 ```
 
-Single Expo project, not duplicate web/mobile app. `EXPO_PUBLIC_SUPABASE_URL` and publishable key only (public by design, RLS mandatory); secrets/service-role only server environment. No committed `.env`, use dev/test/prod separation. DB migrations versioned, generate types from schema, no unreviewed production mutations. Route names shown logical; validate physical route layout at BUILD. Admin desktop web only, guard role and platform.
+Một dự án Expo. Client nhận `EXPO_PUBLIC_SUPABASE_URL`, publishable key và origin R2 public khi Image Service cần. RLS bắt buộc. Credential server qua Edge Function secrets, môi trường local/test/prod tách riêng. Giữ migration đã apply và sinh types từ schema khi bổ sung. Production migration qua phê duyệt. Route trong đặc tả là logical. Admin desktop Web kiểm role và platform.
 
 ## 11. Nonfunctional requirements and acceptance gates
 
@@ -201,6 +208,8 @@ Single Expo project, not duplicate web/mobile app. `EXPO_PUBLIC_SUPABASE_URL` an
 | NFR09 | Account verification/reset/deletion and privacy notice; SMTP configured before public launch; no unvalidated redirect |
 
 Acceptance test plan (B4 expands into evals): AT01 auth signup/verify/login/logout + invalid data; AT02 recovery valid/expired and deep link; AT03 permission denial/no camera/flip; AT04 each 2/3/4/6 layout and 3/5/10 countdown; AT05 cancel/background/rapid taps/retake failure; AT06 six categories and filter compatibility; AT07 pixel tests for cover/orientation/filter/flip/overlay; AT08 PNG/JPG actual dimensions, MIME, mobile save and browser download; AT09 privacy network/no upload, temp cleanup; AT10 admin draft/publish/archive/category restrictions; AT11 direct REST/storage user denied writes and draft read, role escalation blocked; AT12 low memory/export retry/network outage; AT13 accessibility/responsive; AT14 deletion and auth redirect restrictions. Jest for state/geometry, integration local/test Supabase RLS, Playwright browser mocked camera plus manual real camera, Maestro mobile dev build plus manual permissions/real camera. CI lint/typecheck/unit/web build; integration/E2E where environment supports. Report untested iOS/device matrix; no claim pass without evidence. Deployment gate: core acceptance tests pass on declared platforms, no privacy/security critical issue, public SMTP and HTTPS, reviewed migrations and rollback notes. B5 may release web alone while mobile remains test build.
+
+AT06/10/11 mở rộng ở B4 với fixture R2, URL hết hạn, private deny, user thường, file lỗi, retry, DB fail, orphan cleanup, CORS/cache, PNG alpha, thumbnail và kiểm bundle. Chạy Web, Android/iOS thật và giữ hồi quy camera/export local. B5 yêu cầu R2 custom domain/TLS đã duyệt, role/quota/CORS đã kiểm, dry-run migration và rollback staging, checksum canary và smoke trước khi chuyển đọc/ghi Cloud. [Ma trận B3.03.EXT](../Build/tasks/B3.03.EXT-cloudflare-r2.md)
 
 ## 12. Traceability and future releases
 

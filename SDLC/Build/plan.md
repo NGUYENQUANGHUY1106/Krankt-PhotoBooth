@@ -23,14 +23,15 @@ Các dependency và phạm vi trong bảng là nguồn tham chiếu kỹ thuật
 | B3.01 Setup & prototype | none | Expo scaffold, strict TS, lint/Jest, scripts, .gitignore, .env.example; platform camera/renderer/save spike; docs/spike-report.md | expo doctor, lint, typecheck, unit, web build; report camera/render/save matrix, blockers; no bulk camera/editor implementation until spike decision | BLOCKED — cần xác minh thiết bị |
 | B3.02 UI foundation | 01 scaffold | Compare Stitch exports if available; tokens, Button/Input/Card, layout, feedback/error/permission states; routes/skeletons; accessibility | Web/mobile responsive, no broken routes; design differences documented; approve unresolved visual choices before final screens | VERIFIED — Web responsive và bundle dev, chờ duyệt thiết kế |
 | B3.03 Database & backend | 01 scaffold | Supabase local/test; migrations, seed, generated types, client, env validation, RLS/grants/storage/RPC; publish function contract | Repeatable migrations/seed in disposable test DB, RLS negative tests, schema constraints and version invariants | TODO |
+| B3.03.EXT Cloudflare R2 | 03 backend milestone | R2 metadata migration, adapter, Edge signing, delivery, fixture migration and tests | Legacy upgrade, staged R2 verification, rollback and review | [TASKS](TASKS.md) |
 | B3.04 Authentication | 02,03 | Signup/login/verify/recovery/logout, callback, route guards, privacy/settings, deletion endpoint | FR01/02, AT01/02/14, expired recovery, no enumeration, self-only deletion, session cleanup | TODO |
-| B3.05 Home & catalog | 02,03,04 | Home, layout picker, frame library, catalog queries/cache; six categories/four layouts | FR11–17, AT06; >=1 licensed usable frame per category and layout; published-only data | TODO |
+| B3.05 Home & catalog | 02,03,03.EXT,04 | Home, layout picker, frame library, catalog queries/cache and image resolver | FR11–17, AT06; licensed assets, six categories/four layouts, published-only data | TODO |
 | B3.06 Camera studio | 01 spike,05 | Camera adapter, Zustand state machine, permissions, facing, countdown, serial capture/cancel | FR03–06; AT03–05; no duplicate captures/stale timers; background/blur cleanup | TODO |
 | B3.07 Review | 06 | Slot preview, target retake, confirm/change layout | FR07/08; old photo preserved on retry/cancel, missing slots prevent export | TODO |
 | B3.08 Editor | 01 spike,07 | Geometry/filter/flip/overlay pipeline, original refs, preview parity | FR09/10; AT07 pixel tests; no distorted crop, no double mirror | TODO |
 | B3.09 Export | 08 | Offscreen encode PNG/JPEG, actual dimensions, native save/web download, low resolution warning, retry/cleanup | FR18/19; AT08/09/12, no default network upload, validate MIME and dimensions | TODO |
-| B3.10 Admin | 02,03,04,05 | Web dashboard, category/frame drafts, validate assets, versioned publish/archive, role checks | FR20–22; AT10/11; non-admin direct API forbidden, immutable published version, retry safe | TODO |
-| B3.11 Integration | 04–10 | Full route/session integration, failure states, privacy, cleanup, regression and accessibility smoke, handoff | trace all FR01–22; record actual platform coverage, known issues and B4 test backlog | TODO |
+| B3.10 Admin | 02,03,03.EXT,04,05 | Web dashboard, category/frame drafts, Edge/R2 versioned publish/archive, role checks | FR20–22; AT10/11; non-admin direct API forbidden, immutable published version, retry safe | TODO |
+| B3.11 Integration | 03.EXT,04–10 | Full route/session integration, Storage failure states, privacy, cleanup, regression and handoff | trace all FR01–22, platform coverage and B4 test backlog | TODO |
 
 B3.02 and B3.03 may progress independently after scaffold. Admin can progress alongside camera once auth/catalog contracts stable. Solo developer should keep one task in progress. Any blocker in spike blocks affected implementation, not unrelated work. Timebox prototype and defer optional PNG upload, AI, advanced filters/editor, gallery, QR, Google OAuth and advanced admin. Do not remove MVP items without approval.
 
@@ -62,9 +63,11 @@ B3.02 and B3.03 may progress independently after scaffold. Admin can progress al
 
 **B3.03:** implement spec §6–8: auth.users managed; profiles; private admin_memberships; layouts, categories, frames, frame_versions, frame_slots. Constraints, indexes, composite version/frame consistency; published version immutable; validate exact slot counts and normalized geometry; seed six categories and four layouts. Separate private frame-drafts and public approved frame-public buckets; public read URLs not revocable by RLS, avoid private content. Trusted publish copies validated immutable assets, atomically updates metadata, handles safe retry/orphan cleanup. Draft/role/status not writable by untrusted user; least privilege helper/RPC with fixed search_path. Test anon/user/admin direct API and Storage. Admin grant through trusted local/test process, never client. No photo gallery tables in MVP. No migration to production. Record user actions needed for project config/SMTP.
 
+**B3.03.EXT:** cửa sổ triển khai bắt đầu bằng lệnh task của người dùng. Giữ hai migration B3.03 đã có và hỗ trợ đường đọc legacy. Tạo migration bổ sung, metadata/RLS, adapter R2 server và mock, primitive Edge signed URL/quota/validation, CDN resolver và copy fixture có checksum. B3.10 tích hợp luồng publish hoàn chỉnh. [Task](tasks/B3.03.EXT-cloudflare-r2.md) · [Migration và rollback](../../docs/storage-migration-plan.md)
+
 **B3.04:** Supabase Auth email/password, verify email, password recovery and callback allowlist, generic errors, cooldown, logout clears user/query/session state; test web and native deep links with dev build where required. Delete account via trusted endpoint with recent auth + explicit confirm and ownership cleanup, never expose service credentials. Production SMTP required before launch. Google OAuth stays V2.
 
-**B3.05:** query active catalog only, pagination per spec, frame version snapshot, licensed seed samples. Confirm layout change resets session. Cache frame assets for local session; failure states and retry. Home → layout → frames → camera.
+**B3.05:** query active catalog only, pagination per spec, versioned snapshot and licensed fixtures. Resolve R2 and legacy via Image Service, lazy thumbnail, bounded prefetch, error/retry. Home → layout → frames → camera.
 
 **B3.06–07:** use state machine idle/permission_pending/ready/countdown/capturing/review; monotonic deadline, runId invalidation, one in-flight capture, await sequentially. Countdown 3/5/10 per photo, exactly N slots (2/3/4/6). Cancel/blur/background release camera/timers; preserve good shots when error; retake targetSlot replaces only successful capture. No persisted photo payloads or base64 logs. Real camera testing separate from mocked tests.
 
@@ -74,6 +77,8 @@ B3.02 and B3.03 may progress independently after scaffold. Admin can progress al
 
 **B3.11:** error mapping, privacy notice, route guards, focus/keyboard, end-to-end capture with all layouts, verify local/no upload, smoke tests and build. B4 creates full evals + CI; no deployment here.
 
+Storage dependencies across modules. B3.08 prepares the exact versioned overlay from Image Service and retains alpha/bytes for renderer. B3.09 exports from local references and the already resolved overlay. B3.10 checks the caller, stages private R2 upload and commits approved asset manifest after public write. B3.11 exercises R2/legacy resolution, outage, retry, orphan cleanup and camera network privacy.
+
 ## 5. Traceability and evidence
 
 FR01–02 → B3.04; FR03–06 → B3.06; FR07–08 → B3.07; FR09–10 → B3.08; FR11–17 → B3.05 + B3.03; FR18–19 → B3.09; FR20–22 → B3.10. AT01–14 and NFR01–09 follow spec §11. Each task log: date, task ID, files changed, acceptance IDs, commands/exit status, actual/manual/not-run checks, risks, pending actions, review status. Keep platform matrix (desktop Chrome, mobile web, Android, iOS; record actual device and OS) and no false passes. Unit tests with Jest, Playwright Web, Maestro native dev build as applicable. Real device, camera, email, deep links and storage permissions require evidence. No secrets, private screenshots or images in logs.
@@ -81,6 +86,10 @@ FR01–02 → B3.04; FR03–06 → B3.06; FR07–08 → B3.07; FR09–10 → B3.
 ## 6. Suggested schedule and completion criteria
 
 Week 1: foundation, prototype, UI tokens, schema/auth. Week 2: catalog, camera/review/editor/export. Week 3: admin, integration, B4 testing and B5 deployment if gates met. Timebox and revisit based on evidence. B3 done only when implemented MVP requirements have evidence, builds reproducible, unresolved blockers recorded and code reviewed; B4 remains necessary. No automatic production deployment or store publication; protect budget and user photos.
+
+**B4 TEST** giữ PostgreSQL/RLS/legacy và bổ sung upload/download, signed URL hết hạn, private deny, MIME/byte/dimensions, quota, interrupted upload, DB fail, cleanup, CORS/cache, PNG alpha, thumbnail, checksum và bundle secret scan. Ghi kết quả mock, local, staging và thiết bị thật riêng. Hồi quy B3.01 Web và native theo phạm vi được kiểm có bằng chứng.
+
+**B5 DEPLOY** review schema additive và rehearsed rollback, xác minh inventory/checksum, budget, secrets, domain/CDN TLS/CORS và quyền bucket. Chỉ thử canary/production sau phê duyệt. Bảo toàn đọc legacy trong cửa sổ rollback. Smoke test public, private deny, pointer và cả đường Supabase fallback trước khi tăng rollout.
 
 ## 7. References for implementation
 

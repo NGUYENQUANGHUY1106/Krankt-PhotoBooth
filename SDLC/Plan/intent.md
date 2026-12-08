@@ -94,10 +94,10 @@ Thanh toán, quảng cáo, premium, mạng xã hội, chat, chụp từ xa, máy
 | Backend | Supabase (BaaS), Edge Functions cho nghiệp vụ cần môi trường tin cậy |
 | Database / access | PostgreSQL, Supabase JS SDK, SQL migrations, RLS; không cần Prisma/Express ở MVP |
 | Authentication | Supabase Auth, email/password, session storage phù hợp nền tảng, custom SMTP trước khi mở đăng ký công khai; Google OAuth V2 |
-| Storage | Supabase Storage; khung công khai đã duyệt, ảnh cá nhân private nếu có lưu cloud |
+| Object storage / delivery | Cloudflare R2 Standard cho ảnh trực tuyến mới, Cloudflare CDN qua custom domain sau phê duyệt. Supabase Storage phục vụ dữ liệu legacy khi chuyển đổi. |
 | Camera | expo-camera |
 | Photo rendering | @shopify/react-native-skia; CanvasKit trên Web; thử nghiệm export sớm, fallback HTML Canvas trên Web nếu cần |
-| Image transforms | expo-image-manipulator |
+| Image display / transforms | expo-image, expo-image-manipulator |
 | Save | expo-media-library trên mobile; Blob/download trên Web |
 | Validation | Zod + kiểm tra phía server và database constraints |
 | Testing | Jest, Playwright (Web), Maestro (mobile development build) |
@@ -110,12 +110,12 @@ Chọn Expo SDK stable tương thích tại thời điểm khởi tạo, cài pa
 
 ## 6. Kiến trúc và nguyên tắc dữ liệu
 
-Web/Android/iOS → Expo frontend → Supabase API/Auth/Storage/Edge Functions → PostgreSQL. AI service là thành phần độc lập ở V3, không cản luồng chụp.
+Web/Android/iOS dùng Expo → Supabase Auth/Data API/Edge Functions → PostgreSQL. Edge cấp quyền ghi hoặc đọc private ngắn hạn trên R2. Ảnh công khai đã duyệt dùng R2 và CDN qua custom domain. Dữ liệu B3.03 có đường đọc Supabase Storage legacy trong giai đoạn chuyển đổi. [Kiến trúc lưu trữ](../../docs/storage-architecture.md)
 
 - Chụp, filter, ghép ảnh và xuất ảnh ưu tiên xử lý tại thiết bị từ ảnh gốc; không gửi ảnh gốc lên server mặc định. Ảnh phiên chụp tạm thời được dọn khi kết thúc/hủy phù hợp nền tảng.
-- PostgreSQL lưu metadata, tài khoản tham chiếu, khung, danh mục và dữ liệu nghiệp vụ; không lưu ảnh base64 lớn.
+- PostgreSQL lưu metadata, object keys, tài khoản tham chiếu, khung, danh mục và dữ liệu nghiệp vụ. File ảnh nằm ở object storage hoặc trên thiết bị theo quyền và phạm vi.
 - Chỉ tải ảnh lên cloud khi người dùng chọn lưu bộ sưu tập hoặc tạo QR (V2); ảnh riêng tư, kiểm soát theo chủ sở hữu, có chức năng xóa, QR dùng quyền tải giới hạn thời gian và có thể thu hồi theo cơ chế token server.
-- Bật RLS cho các bảng exposed và chính sách Storage; quyền Admin xác thực phía server/database. Không đưa secret/service-role key vào client, Git hoặc biến EXPO_PUBLIC_. Không ghi ảnh, token, mật khẩu vào log.
+- Bật RLS cho metadata exposed. Xác thực role Admin ở server/database và giữ bucket ảnh riêng tư ở chế độ private. Secret/service-role và R2 credential ở server. Log loại bỏ ảnh, token, mật khẩu và signed URL.
 - Áp dụng giới hạn kích thước, loại tệp, quota, rate limit; chỉ dùng tài nguyên ảnh có quyền sử dụng.
 
 ## 7. Tiêu chí thành công MVP (đề xuất)
@@ -133,7 +133,7 @@ Web/Android/iOS → Expo frontend → Supabase API/Auth/Storage/Edge Functions �
 
 - Expo Go không hỗ trợ mọi native library/OAuth: dùng Development Build theo nhu cầu.
 - Rendering và camera khác nhau giữa nền tảng: prototype ngay đầu BUILD; test chất lượng xuất từ ảnh gốc; tách adapter nền tảng khi cần.
-- Ngân sách: gói Supabase Free có giới hạn (500 MB DB, 1 GB file storage tại thời điểm lập kế hoạch); email xác thực công khai cần SMTP riêng; Vercel Hobby chỉ cho personal/non-commercial; EAS, AI hosting và store có thể phát sinh phí. Không tự bật dịch vụ trả phí.
+- Ngân sách ưu tiên Supabase Free và R2 Standard trong hạn mức. Theo dõi dung lượng, request, cache và các phí tài khoản trước khi phê duyệt phát hành. Email xác thực công khai cần SMTP riêng. EAS, domain và store có thể phát sinh chi phí. [Hạn mức và cấu hình R2](../../docs/cloudflare-r2-setup.md)
 - Khối lượng MVP lớn: ưu tiên camera/export/auth và bảo mật; giảm số mẫu khung và hoãn chức năng không thiết yếu nếu vượt tiến độ, cập nhật intent trước khi đổi phạm vi.
 - AI có thể sai, tốn tài nguyên hoặc có giấy phép hạn chế: không đưa vào đường găng MVP.
 - Chưa kiểm tra trực tiếp mã nguồn hay màn hình Stitch; chưa xác nhận thiết bị iOS để kiểm thử. Không xem kế hoạch là kết quả đã thực hiện.
@@ -150,8 +150,8 @@ Web/Android/iOS → Expo frontend → Supabase API/Auth/Storage/Edge Functions �
 1. PLAN: intent.md — nguồn định hướng và phạm vi.
 2. DESIGN: spec.md — yêu cầu chức năng/phi chức năng, UI flows, schema, RLS, API, rendering spec, acceptance tests.
 3. BUILD: plan + code — chia module, triển khai theo task và acceptance criteria.
-4. TEST: evals + CI — test tự động và thủ công theo nền tảng, regression/security.
-5. DEPLOY: PR review — review, migration, release, rollback, smoke test.
+4. TEST: evals + CI — regression/security theo nền tảng, gồm PostgreSQL/RLS, R2 staging, CORS/cache và hồi quy xuất ảnh local.
+5. DEPLOY: PR review — phê duyệt, migration theo batch, canary, rollback và smoke test CDN/private access.
 6. MAINTAIN: theo dõi lỗi/chi phí, cập nhật intent.md khi có yêu cầu mới, quay lại vòng lặp.
 
 AI phải đọc intent.md và spec.md trước khi sửa code, không tự mở rộng phạm vi, không bỏ qua test hay làm yếu RLS để chạy được demo, không commit secrets. Thay đổi quan trọng cần ghi lý do, tác động, cập nhật tài liệu và test. Không xóa hoặc ghi đè dữ liệu thật khi chưa được phép. Báo rõ những test chưa thực hiện, lỗi còn tồn tại và giả định.

@@ -1,5 +1,7 @@
 # Backend local · B3.03
 
+Tài liệu này mô tả baseline Supabase Storage đã được kiểm chứng. B3.03.EXT bổ sung R2 và giữ lệnh/test Supabase legacy trong thời gian chuyển đổi. [Thiết kế R2](storage-architecture.md) · [Kế hoạch migration](storage-migration-plan.md)
+
 Supabase CLI trong lockfile chạy PostgreSQL 17, Auth, Data API và Storage qua Docker. ID local là `krankt-photobooth-b303`. API ở `http://127.0.0.1:56321`, PostgreSQL ở cổng 56322, Studio ở 56323 và Mailpit ở 56324 khi chạy đủ dịch vụ. [Cách dùng Supabase CLI local](https://supabase.com/docs/guides/local-development)
 
 ## Chạy và kiểm tra
@@ -11,6 +13,8 @@ npx supabase test db supabase/migrations/tests/catalog.test.sql
 ```
 
 Trong PowerShell có thể dùng `npm.cmd` và `npx.cmd`. Chạy Docker trên máy phát triển ở mạng tin cậy và dùng `npx supabase stop` khi xong. Nếu dùng network Docker tùy chỉnh, thêm cùng cờ `--network-id` cho `start` và `test db`.
+
+Audit 08/12/2026 tìm thấy pgTAP ở `supabase/migrations/tests/catalog.test.sql`. Truyền đường dẫn rõ ràng khi chạy suite này. Kiểm lại vị trí test trước khi mở rộng suite ở B3.03.EXT.
 
 Chỉ chạy `npx supabase db reset` khi database local đúng ID ở trên có thể xóa và dựng lại. CLI 3.5 dùng local theo mặc định, còn `--remote` chọn database hosted. SQL seed chứa sáu khung mẫu, phủ bốn layout. Supabase Storage nạp PNG từ `supabase/fixtures/frame-public/` khi start và reset.
 

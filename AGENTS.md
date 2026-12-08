@@ -14,6 +14,7 @@ Krankt-PhotoBooth là một ứng dụng Web, Android và iOS để chọn bố 
 | Trạng thái, dependencies và thứ tự BUILD | [SDLC/Build/TASKS.md](SDLC/Build/TASKS.md) |
 | Chỉ dẫn và checkbox subtask | [SDLC/Build/tasks/](SDLC/Build/tasks/) |
 | Bằng chứng theo lượt thực hiện | [docs/build-log.md](docs/build-log.md), [spike B3.01](docs/spike-report.md) |
+| Lưu trữ ảnh và chuyển đổi | [Kiến trúc](docs/storage-architecture.md), [Thiết lập R2](docs/cloudflare-r2-setup.md), [Migration và rollback](docs/storage-migration-plan.md) |
 | Giao diện | [Stitch](https://stitch.google.com/projects/3436699672499069556), [Design System](design/stitch/DESIGN.md), [Screen ID](design/stitch/screen-index.json), [đối chiếu thiết kế](docs/design-audit.md) |
 
 Đọc tệp này, bảng TASKS, task đích và các nguồn trong Required Context trước khi thực hiện mỗi yêu cầu. Ba bản Intent/Spec/Plan ở root lưu nội dung mốc cũ để tra cứu. Chỉnh tài liệu tại bản chính khi có thay đổi được duyệt. Trạng thái task nằm trong TASKS, checkbox chi tiết nằm trong tệp task, bằng chứng nằm trong build log. Nếu tài liệu mâu thuẫn, ghi rõ điều khoản và tác động, ưu tiên chỉ dẫn hiện tại của người dùng cùng phạm vi đã duyệt, rồi xin quyết định cho phần cần thay đổi.
@@ -32,7 +33,7 @@ Các bước triển khai thực tế do người dùng phê duyệt. Giữ ph�
 ## Technology Stack và kiến trúc
 
 - Một dự án Expo hiện có dùng React Native, TypeScript strict, Expo Router, React Native Web, StyleSheet và token Stitch. SDK hiện khóa tại 58. Tra phiên bản thực tế từ `package.json` và `package-lock.json` trước khi thêm gói. Dùng `expo install` khi phù hợp, giữ npm lockfile. Expo Go phục vụ smoke test phù hợp SDK. Dùng Development Build khi cần xác minh deep link, quyền hoặc native module riêng.
-- Dùng Zustand cho phiên chụp/editor trong RAM, TanStack Query cho dữ liệu server và Zod cho input/config. Supabase cung cấp Auth email/mật khẩu, PostgreSQL, RLS, Data API, Storage và Edge Functions cho thao tác đặc quyền. SQL migrations có phiên bản, tenant/quyền được kiểm tra ở server/database. Giữ kiến trúc BaaS và luồng local-first.
+- Dùng Zustand cho phiên chụp/editor trong RAM, TanStack Query cho dữ liệu server và Zod cho input/config. Supabase cung cấp Auth email/mật khẩu, PostgreSQL, RLS, Data API và Edge Functions. Cloudflare R2 Standard lưu ảnh trực tuyến mới, custom domain Cloudflare phục vụ ảnh public sau phê duyệt. Supabase Storage hỗ trợ tài nguyên legacy trong thời gian chuyển đổi. Giữ kiến trúc BaaS và luồng local-first.
 - Giữ `expo-camera`, `expo-image`, `expo-image-manipulator`, Skia/CanvasKit, `expo-media-library` và Blob download cho luồng ảnh. Render từ nguồn gốc qua adapter. Mọi fallback renderer cần bằng chứng và quyết định đã duyệt theo Spec.
 - Dùng Jest, Playwright và Maestro theo nền tảng. GitHub Actions, Vercel và EAS thuộc các cổng tương ứng trong kế hoạch. Việc tạo dịch vụ trả phí, push, deploy hoặc áp dụng migration remote cần quyền rõ ràng.
 - `app/` chứa route mỏng. Nghiệp vụ nằm trong `src/features/`. Tái sử dụng `src/components/` và `src/theme/`. Giữ state tại `src/stores/`, IO tại `src/adapters/`, client/config chung tại `src/lib/`, validation tại `src/schemas/`, kiểu chia sẻ tại `src/types/`. Tạo thư mục khi task có mã sử dụng. Giữ prototype B3.01 dev-only và bản duyệt B3.02 hiện có.
@@ -47,7 +48,8 @@ Nếu màn hình cần thiết thiếu hoặc MCP không đọc được, ghi Sc
 
 ## Bảo mật, lỗi và thay đổi
 
-- Client chỉ nhận URL và publishable key Supabase qua `EXPO_PUBLIC_`. Giữ credential DB, service role và secret trong môi trường server. Loại token, link auth chứa token, email thật, ảnh thật và secret khỏi log/test fixture.
+- Client nhận URL và publishable key Supabase qua `EXPO_PUBLIC_`, cùng origin public R2 khi resolver cần. Giữ credential DB, service role và key S3 trong secrets phía server. Loại token, presigned URL, link auth chứa token, email thật, ảnh thật và secret khỏi log/test fixture.
+- R2 private giữ tắt public access. Backend xác minh JWT và role, giới hạn key/method/thời hạn, kiểm byte thật, quota và CORS allowlist. Giữ migration đã áp dụng, thêm migration mới khi cần và nghiệm thu dry-run, compatibility, rollback trước thao tác Cloud được duyệt.
 - Bật RLS và grants tối thiểu cho dữ liệu exposed. Xác minh role và ownership phía server trước privileged RPC/Edge Function. Giữ auth redirect trong allowlist. Validate dữ liệu theo schema và constraints. Dùng Supabase local/test và dữ liệu tổng hợp khi chạy test.
 - Giữ ảnh trong bộ nhớ hoặc file tạm của phiên, xoá đúng tài nguyên do app tạo khi kết thúc theo lifecycle. Xác nhận trước khi phá hủy dữ liệu. Giữ file đã tải hoặc lưu vào thư viện người dùng.
 - Tái hiện lỗi bằng đầu vào an toàn, xác định nguyên nhân, sửa trong task và chạy hồi quy. Dùng mã lỗi/message phù hợp, bảo toàn dữ liệu khi retry và báo blocker có khả năng tái hiện. Nếu spec, UX hoặc kiến trúc cần đổi, nêu lý do, tác động, lựa chọn và tiêu chí rồi chờ phê duyệt thay đổi trước khi áp dụng phần phụ thuộc.
