@@ -27,6 +27,10 @@ port = 56324
 [auth]
 enabled = true
 site_url = "http://localhost:8081"
+additional_redirect_urls = ["http://localhost:8081/auth/callback?flow=verify", "http://localhost:8081/auth/callback?flow=recovery", "http://127.0.0.1:8081/auth/callback?flow=verify", "http://127.0.0.1:8081/auth/callback?flow=recovery", "kranktphotobooth://auth/callback?flow=verify", "kranktphotobooth://auth/callback?flow=recovery"]
+
+[auth.email]
+enable_confirmations = true
 
 [storage]
 enabled = true
@@ -46,4 +50,8 @@ enabled = false
 
 [functions.frame-storage]
 # The handler validates the caller's user JWT with Supabase Auth before any privileged operation.
+verify_jwt = false
+
+[functions.delete-account]
+# The handler verifies the caller with Auth, then requires the caller's current password.
 verify_jwt = false

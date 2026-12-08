@@ -158,3 +158,27 @@ R2 staging trả 403 cho ba ca khác số byte hoặc MIME, Chromium gửi Blob 
 ### 08/12/2026 · Local Acceptance B3.03.EXT
 
 Người dùng chấp nhận bằng chứng R2 staging, CORS, lifecycle 7 ngày, Signed PUT Web, quota, MIME, checksum, cache và ca đọc/lưu đã báo trên iPhone. `node tests/integration/r2-rollback.cjs` kiểm R2 → Supabase Storage legacy local → R2, 12/12 ảnh khớp MIME, số byte và SHA-256 ở mỗi lượt. Postgres local giữ nguyên manifest. Đọc trực tiếp manifest bằng Postgres của container thử nghiệm vì service role qua Data API không có quyền đọc bảng trong cấu hình này. Lượt rollback dùng fixture hiện hữu, không tạo object mới cần dọn. Native PUT, Android thật, cutover và rollback production `DEFERRED`. B3.03.EXT `DONE` 9/9 Local/R2 staging. [Checklist](../SDLC/Build/tasks/B3.03.EXT-cloudflare-r2.md)
+
+## 08/12/2026 · B3.04 kiểm tra điều kiện bắt đầu
+
+B3.02 đã nghiệm thu. B3.03 có 6/6 subtask có bằng chứng local và đang ở `READY_FOR_REVIEW`. B3.04 ở `BLOCKED` 0/8 theo dependency yêu cầu cả hai task đạt `DONE`. Đã yêu cầu nghiệm thu B3.03 và duyệt phương án dùng Design System B3.02 cho các thiết kế còn thiếu. [TASKS](../SDLC/Build/TASKS.md) · [Checklist B3.04](../SDLC/Build/tasks/B3.04-authentication.md)
+
+Đọc HTML qua Stitch MCP của Login Desktop/Mobile và Register, Verify, Forgot, Reset Mobile. Các màn có tham chiếu hỗ trợ form email/mật khẩu và xác minh/khôi phục. Spec giới hạn phạm vi ở email/mật khẩu. Stitch còn thiếu Desktop cho bốn form Mobile và thiếu Callback, Settings, Forbidden. Lint, TypeScript và Jest 17/17 đạt trên mã nguồn hiện hành. Docker local phản hồi, danh sách ADB trống. Chưa triển khai hoặc chạy kiểm thử các luồng B3.04. [Đối chiếu thiết kế](design-audit.md)
+
+### 08/12/2026 · B3.04 triển khai và xác minh local
+
+Thêm màn Auth trong Expo Router và các màn Callback, Settings, Forbidden. Dùng mẫu form và token B3.02, bố cục Desktop hai cột với hero tĩnh đã có. Thêm PKCE, adapter Web và SecureStore native, lifecycle refresh, guard theo hydration và phục hồi mật khẩu. Home chỉ cung cấp điểm đến xác thực và đường dẫn cài đặt cho B3.04. Catalog thuộc B3.05. Migration `20261208000400_account_auth.sql` thêm RPC role và rate limit xóa tài khoản. Edge kiểm JWT, mật khẩu và thao tác đúng caller, dùng Supabase Auth xóa hồ sơ theo FK và giữ dữ liệu khung nghiệp vụ.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `node tests/integration/auth-local.cjs` | Chromium, Supabase local và Mailpit. Đạt đăng ký, gửi lại sau 60 giây, xác minh, phiên reload/logout, guard, recovery, link sai/đã dùng và thông báo trung tính. Direct HTTP đến handler Deno local đạt xóa đúng tài khoản, từ chối anonymous, sai mật khẩu, chỉ định ID khác và yêu cầu lặp. |
+| PostgreSQL local | Transaction rollback xác minh role người dùng, admin và sau thu hồi. Giới hạn xóa tài khoản chấp nhận năm lần và từ chối lần thứ sáu. Hồi quy pgTAP 76/76. |
+| Quality gates | Lint và typecheck exit 0, Jest 19/19, Expo Doctor 20/20. Expo export Web/Android/iOS và cổng ảnh production đạt. |
+| Hồi quy Web | Playwright giao diện 320/390/768/1280 px đạt. Camera giả lập và CanvasKit xuất PNG/JPG đạt. |
+| Cloud và thiết bị | Auth settings trên Cloud trả 200, bật email và yêu cầu xác minh. Chưa gửi email Cloud, chưa áp dụng migration hay deploy. Chưa kiểm timestamp hết hạn thật của link, SMTP công khai, deep link và SecureStore trên Development Build Android/iOS. |
+
+B3.04 `BLOCKED` 6/8, giữ .05 và .06 mở. Bằng chứng iPhone của B3.01/B3.03.EXT không xác nhận luồng Auth. [B3.04](../SDLC/Build/tasks/B3.04-authentication.md) · [TASKS](../SDLC/Build/TASKS.md)
+
+### 08/12/2026 · Local Acceptance B3.04
+
+Người dùng chấp nhận Web Auth và mail sandbox. `node tests/integration/auth-expiry-session.cjs` trên stack Supabase local kiểm link xác minh hết hạn theo timestamp của tài khoản tổng hợp, link mới xác minh thành công, refresh token được xoay, logout dọn session và refresh sau logout bị từ chối. Tài khoản thử được xóa cuối test. Jest mock SecureStore kiểm lỗi đọc, dữ liệu chia chunk bị thiếu và xóa dữ liệu. B3.04 `DONE` 8/8 Local. Cấu hình Cloud chỉ kiểm đọc Auth settings HTTP 200, email bật và tự xác minh tắt. API công khai không trả SMTP. Android Gradle prebuild đã tạo project local, assembleDebug dừng do ổ C hết chỗ khi cài NDK 27.1.12297006. APK, iOS Development Build, deep link, SecureStore thiết bị, SMTP/HTTPS và allowlist public đều `DEFERRED`. Không thay đổi config Cloud. [Checklist](../SDLC/Build/tasks/B3.04-authentication.md) · [Kế hoạch TEST/DEPLOY](../SDLC/Build/tasks/B3.11-integration.md)

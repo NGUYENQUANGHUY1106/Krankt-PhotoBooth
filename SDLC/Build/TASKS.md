@@ -2,7 +2,7 @@
 
 Bảng chính thức của trạng thái và thứ tự triển khai kể từ 08/12/2026. [AGENTS](../../AGENTS.md) quy định thực thi. [Build plan](plan.md) giữ phạm vi và cổng kỹ thuật. Tệp riêng chứa checklist và yêu cầu chi tiết.
 
-**Hiện trạng** gồm 12 task, 65 subtask và 24/65 checkbox đã đóng trong phạm vi được duyệt. Tra bảng bên dưới để xem trạng thái từng task.
+**Hiện trạng** gồm 12 task, 65 subtask và 32/65 checkbox đã đóng trong phạm vi được duyệt. Tra bảng bên dưới để xem trạng thái từng task.
 
 ## Bảng nhiệm vụ
 
@@ -10,9 +10,9 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 |---|---|---|---|---|---:|---|---|
 | B3.01 | Thiết lập dự án và technical spike | [Tệp task](tasks/B3.01-project-setup.md) | — | DONE | 5/5 | Local Acceptance ngày 08/12/2026. Web Local và iPhone 15 Plus. Ca thiết bị/Web HTTPS chưa chạy chuyển TEST. | Scaffold, Web spike và ma trận camera/render/save đạt phạm vi đã duyệt |
 | B3.02 | Nền tảng UI và Design System | [Tệp task](tasks/B3.02-ui-foundation.md) | B3.01.01 scaffold | DONE | 4/4 | Người dùng nghiệm thu ngày 08/12/2026. Phạm vi kiểm chứng gồm Web và bundle JS dev. | Token, component, route và responsive có bằng chứng, quyết định giao diện được duyệt |
-| B3.03 | Cơ sở dữ liệu và nền tảng backend | [Tệp task](tasks/B3.03-database-backend.md) | B3.01.01 scaffold | READY_FOR_REVIEW | 6/6 | Reset/reseed, 43 pgTAP và 3 HTTP smoke test đạt trên Supabase local. Chờ nghiệm thu. | Tái tạo local/test, seed, RLS/Storage negative tests, publish contract, DB types |
+| B3.03 | Cơ sở dữ liệu và nền tảng backend | [Tệp task](tasks/B3.03-database-backend.md) | B3.01.01 scaffold | DONE | 6/6 | Người dùng nghiệm thu phạm vi DB & Backend đã kiểm chứng ngày 08/12/2026. | Tái tạo local/test, seed, RLS/Storage negative tests, publish contract, DB types |
 | B3.03.EXT | Cloudflare R2 cho tài nguyên ảnh | [Tệp task](tasks/B3.03.EXT-cloudflare-r2.md) | B3.03 backend milestone | DONE | 9/9 | Local Acceptance ngày 08/12/2026. Web, iPhone đã báo và R2 staging, gồm rollback đọc. Native PUT và ca phát hành chuyển TEST/DEPLOY. | R2 là nguồn chính, xác minh chuyển đổi, fixture test-only, rollback và kiểm thử |
-| B3.04 | Xác thực, phiên và quyền truy cập | [Tệp task](tasks/B3.04-authentication.md) | B3.02, B3.03 | TODO | 0/8 | Deep link native và môi trường email cần xác minh | FR01–02, AT01/02/14, guard, session và xóa tài khoản self-only |
+| B3.04 | Xác thực, phiên và quyền truy cập | [Tệp task](tasks/B3.04-authentication.md) | B3.02, B3.03 | DONE | 8/8 | Local Acceptance ngày 08/12/2026. Mailpit, link hết hạn, refresh và logout đạt. Development Build/SMTP/redirect công khai chuyển TEST/DEPLOY. | FR01–02, AT01/02/14, guard, session và xóa tài khoản self-only |
 | B3.05 | Trang chủ, bố cục và thư viện khung | [Tệp task](tasks/B3.05-home-frame-library.md) | B3.02, B3.03, B3.03.EXT, B3.04 | TODO | 0/5 | Cần asset có quyền dùng và Image Service R2/legacy | FR11–17, AT06, đủ sáu nhóm/bốn layout, snapshot published |
 | B3.06 | Camera Studio và phiên chụp | [Tệp task](tasks/B3.06-camera-studio.md) | B3.01 spike Local, B3.05 | TODO | 0/5 | Cổng B3.01 Local đã nghiệm thu. B3.05 chờ nghiệm thu. | FR03–06, AT03–05, chụp tuần tự, quyền và lifecycle |
 | B3.07 | Xem lại và chụp lại ảnh | [Tệp task](tasks/B3.07-photo-review.md) | B3.06 | TODO | 0/4 | Dùng contract theo slot | FR07–08, giữ ảnh khi retake lỗi/hủy, guard thiếu slot |
@@ -42,4 +42,4 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 3. Với `Task tiếp theo`, nếu có task `READY_FOR_REVIEW`, báo cổng nghiệm thu đang chờ và dừng ở đó. Khi đã qua cổng, tiếp tục task `IN_PROGRESS` hợp lệ nếu có. Nếu cần chọn task, lấy `TODO` hoặc task vừa gỡ `BLOCKED` có đủ phụ thuộc theo thứ tự bảng. Ghi lý do nếu phải bỏ qua task đang bị chặn. Lệnh chỉ định trực tiếp là yêu cầu riêng, luôn phải kiểm các dependency và cổng của chính task đó.
 4. Giữ một task thi công chính ở một thời điểm. Sau test, báo cáo và chờ người dùng nghiệm thu tại task hiện tại. Ghi người phê duyệt và ngày trước khi đặt `DONE`.
 
-**B3.03 đang chờ nghiệm thu** bằng lệnh `Nghiệm thu B3.03`. `Thực hiện B3.03.EXT` tiếp tục ở cổng Android thật theo [hướng dẫn test thiết bị](../../docs/cloudflare-r2-setup.md#kiểm-thử-android-và-ios-trên-thiết-bị-thật). B3.04 giữ dependency Auth riêng, B3.05 và B3.10 cần EXT đã nghiệm thu. Dùng `Thực hiện B3.01.04` khi có thiết bị để thu bằng chứng còn thiếu trước các task camera/editor phụ thuộc.
+B3.01, B3.03.EXT và B3.04 đã được nghiệm thu Local. Các ca `DEFERRED` còn theo dõi tại [B3.11](tasks/B3.11-integration.md). B3.05 tiếp tục theo kế hoạch.

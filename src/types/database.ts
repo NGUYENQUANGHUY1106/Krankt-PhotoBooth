@@ -277,6 +277,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      claim_account_delete_attempt: {
+        Args: { p_user_id: string };
+        Returns: boolean;
+      };
+      current_user_is_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       publish_frame: {
         Args: {
           p_actor_id: string;

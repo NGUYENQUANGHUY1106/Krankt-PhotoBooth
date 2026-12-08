@@ -43,6 +43,8 @@ Với Metro Web đang lắng nghe trên cổng 8081 và Chrome đã cài, chạy
 
 Sau khi export bản production Web hoặc native, chạy `npm run check:production-images -- <expo-export-dir>`. Cổng này kiểm file ảnh và hash fixture trong bundle. Ảnh nghiệp vụ tải qua R2 tại runtime. Bộ PNG ở `supabase/fixtures/` chỉ dùng cho test local/staging.
 
+Để kiểm Auth, dùng stack Supabase local có Mailpit và bật xác minh email. Web dùng URL loopback đã allowlist. Native dùng Development Build đã đăng ký scheme `kranktphotobooth`. Mở email trên trình duyệt hoặc app đã gửi yêu cầu để dùng đúng PKCE verifier. Origin HTTPS của Web cần khớp `EXPO_PUBLIC_AUTH_WEB_ORIGIN`. Phát hành cần áp dụng migration Auth, triển khai Edge Function `delete-account` với `AUTH_ALLOWED_ORIGINS` chính xác, cấu hình allowlist callback và xác minh SMTP theo quy trình DEPLOY.
+
 ## Tài liệu
 
 - [Intent](SDLC/Plan/intent.md), [Specification](SDLC/Design/spec.md), [Implementation plan](SDLC/Build/plan.md).

@@ -30,7 +30,9 @@ const steps = [
 
 type Section = 'intro' | 'frames' | 'guide';
 
-export default function LandingScreen({ onPrototype, onReview }: { onPrototype?: () => void; onReview?: () => void }) {
+export default function LandingScreen({ onPrototype, onReview, onAccount, accountLabel }: {
+  onPrototype?: () => void; onReview?: () => void; onAccount: () => void; accountLabel: string;
+}) {
   const { tablet, desktop } = useLayout();
   const reduced = useReducedMotion();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -62,6 +64,7 @@ export default function LandingScreen({ onPrototype, onReview }: { onPrototype?:
             <View style={styles.actions}>
               <Button label="Khám phá khung" icon="filter_frames" onPress={() => openSection('frames')} />
               <Button label="Xem cách chụp" variant="secondary" onPress={() => openSection('guide')} />
+              <Button label={accountLabel} variant="tertiary" onPress={onAccount} />
             </View>
           </View>
           <Image
