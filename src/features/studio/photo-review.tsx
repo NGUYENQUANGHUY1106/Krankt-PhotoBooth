@@ -14,22 +14,17 @@ import { layouts } from '../catalog/catalog-data';
 import type { FrameSnapshot, LayoutId } from '../catalog/catalog-data';
 import { useStudio } from '../catalog/catalog-provider';
 import { StudioFrameOverlay } from './studio-frame-overlay';
+import { studioComposition } from './studio-composition';
 
 function ReviewComposition({ layout, frame, photos }: {
   layout: LayoutId; frame?: FrameSnapshot; photos: readonly (SlotPhoto | undefined)[];
 }) {
-  const { count, width, height } = layouts[layout];
-  const columns = count === 6 ? 2 : 1;
-  const rows = count / columns;
-  const slots = frame?.slots ?? Array.from({ length: count }, (_, slot_index) => ({
-    slot_index, x: 0.05 + (slot_index % columns) * 0.46, y: 0.04 + Math.floor(slot_index / columns) * 0.92 / rows,
-    w: columns === 2 ? 0.44 : 0.9, h: 0.92 / rows - 0.02,
-  }));
+  const { width, height, slots, backgroundColor } = studioComposition(layout, frame);
   return <Card style={styles.compositionCard}>
     <Text accessibilityRole="header" style={styles.subtitle}>Xem trước bố cục</Text>
     <View testID="review-composition" style={[styles.composition, {
       width: Math.min(200, 420 * width / height), aspectRatio: width / height,
-      backgroundColor: frame?.backgroundColor ?? palette.paper,
+      backgroundColor,
     }]}>
       {slots.map(({ slot_index: index, x, y, w, h }) => {
         const photo = photos[index];
@@ -115,22 +110,6 @@ export function PhotoReview() {
       }} />
       <Button label="Giữ ảnh hiện tại" variant="secondary" onPress={() => setReset(false)} />
     </Modal>}
-  </SafeAreaView>;
-}
-
-export function EditorHandoff() {
-  const router = useRouter();
-  const { layout, captures, confirmedPhotos, retakeSlot } = useStudio((state) => state);
-  if (!layout || retakeSlot !== undefined || captures !== confirmedPhotos ||
-    !hasCompletePhotos(layout, captures)) return <Redirect href="/studio/review" />;
-  return <SafeAreaView style={styles.screen}>
-    <ResponsiveContainer style={styles.scroll}>
-      <Card>
-        <Text accessibilityRole="header" aria-level={1} style={styles.subtitle}>Đã xác nhận ảnh</Text>
-        <Text style={styles.copy}>Đã giữ đủ {captures.length} ảnh trong phiên. Tính năng chỉnh sửa đang được chuẩn bị.</Text>
-        <Button label="Về xem lại ảnh" variant="secondary" onPress={() => router.dismissTo('/studio/review')} />
-      </Card>
-    </ResponsiveContainer>
   </SafeAreaView>;
 }
 

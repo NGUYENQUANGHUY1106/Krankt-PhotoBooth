@@ -160,3 +160,28 @@ test('retake commits exactly one slot only for the current run, and requires a f
   expect(get().confirmReview(original)).toBe(false);
   expect(get().confirmReview(get().captures)).toBe(true);
 });
+
+test('editor keeps originals when changing the compatible frame and resets only the new retake slot', async () => {
+  const { get, release } = readyFrame('two');
+  await ready(get);
+  get().start(0);
+  await get().captureDue(() => 3000, async () => photo(1));
+  await get().captureDue(() => 6000, async () => photo(2));
+  const captured = get().captures;
+  expect(get().selectEditorFrame(captured)).toBe(false);
+  expect(get().confirmReview(captured)).toBe(true);
+  get().updateEdit(0, { filter: 'warm' });
+  get().updateEdit(1, { flip: true });
+  expect(get().selectEditorFrame(captured, makeFrame('three'))).toBe(false);
+  expect(get().selectEditorFrame(captured)).toBe(true);
+  expect(get().captures).toBe(captured);
+  expect(release).not.toHaveBeenCalled();
+
+  expect(get().prepareRetake(1)).toBe(true);
+  await ready(get);
+  get().start(0);
+  await get().captureDue(() => 3000, async () => photo(3));
+  expect(get().edits).toEqual({ 0: { filter: 'warm', flip: false } });
+  expect(get().selectEditorFrame(captured, makeFrame('two'))).toBe(false);
+  expect(release).toHaveBeenCalledWith(photo(2).uri);
+});

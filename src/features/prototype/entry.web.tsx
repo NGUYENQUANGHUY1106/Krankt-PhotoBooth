@@ -1,7 +1,7 @@
-import { LoadSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Button, Text } from 'react-native';
 import type { ComponentType } from 'react';
+import { loadSkia } from '../../adapters/skia-loader';
 
 export default function WebPrototype({ onClose }: { onClose: () => void }) {
   const [Screen, setScreen] = useState<ComponentType<{ onClose: () => void }>>();
@@ -11,7 +11,7 @@ export default function WebPrototype({ onClose }: { onClose: () => void }) {
     let active = true;
     async function load() {
       try {
-        await LoadSkiaWeb({ locateFile: () => '/canvaskit.wasm' });
+        await loadSkia();
         const screen = await import('./prototype-screen');
         if (active) setScreen(() => screen.default);
       } catch {

@@ -283,3 +283,20 @@ B3.07 `READY_FOR_REVIEW` 4/4. Bằng chứng iPhone của lượt này thuộc B
 Chạy lại lint, TypeScript, Jest 34/34, hai bài tích hợp catalog/Camera Studio–Photo Review và prototype renderer trên Web Local. Tất cả exit 0. Kiểm bundle iOS mới nhất qua Metro LAN cổng 8083 từ máy phát triển, có Photo Review. iPhone thật còn chờ kết quả hoặc phê duyệt chuyển ca sang TEST. `origin/master` trùng HEAD, đã kiểm TypeScript trên bản tách B3.05 trong worktree riêng để chuẩn bị commit theo task. B3.08 `BLOCKED` theo cổng nghiệm thu B3.07 và thứ tự push người dùng yêu cầu. [TASKS](../SDLC/Build/TASKS.md)
 
 09/12/2026 · Người dùng xác nhận B3.07 đã kiểm thử thành công và yêu cầu tiếp tục. Chốt B3.07 Local. Nhận luồng tích hợp B3.05 trong phạm vi đã kiểm chứng.
+
+### 09/12/2026 · B3.08 Photo Editor
+
+Đọc Stitch Mobile S13 và áp dụng bố cục responsive đã được người dùng duyệt. Editor thay điểm bàn giao B3.07, lưu bộ lọc/lật từng ô trong phiên, giữ ảnh gốc khi đổi khung, quay lại Review hoặc reload bản preview. Tái sử dụng crop, clip, lọc và encode Skia của prototype. Scene preview 25% và scene export đủ kích thước dùng cùng pipeline. Đọc ảnh gốc tuần tự, hủy job cũ và dispose Skia data, image, filter, paint và surface. Camera route nhường preview/timer khi mất focus, sau khi lượt đầu phát hiện timeout khi chạy nhiều phiên trên một stack.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Lint, TypeScript, Jest | Exit 0, 35/35. Unit kiểm giữ ảnh gốc khi sửa, chặn khung lệch layout và xóa hiệu ứng đúng ô đã chụp lại. |
+| `node tests/integration/studio-renderer-pixels.cjs` | Exit 0 bằng CanvasKit. Pixel cover/clip, năm preset, lật, nền opaque, alpha overlay, EXIF 6, parity preview/PNG, PNG/JPG 800/1600 × 2400, overlay lỗi và hủy. |
+| `node tests/integration/camera-studio-local.cjs` | Exit 0 trên Chromium camera giả lập sau khi khóa camera theo focus. Kiểm login → Camera → Review → Editor, bộ lọc/lật, chọn khung phù hợp, lỗi lấy overlay R2/legacy, giữ ảnh và hiệu ứng khi điều hướng, không upload. Regresion phiên 2/3/4/6. |
+| `npm run test:web`, Web/iOS export và audit ảnh | Exit 0. Prototype tải WASM, render PNG/JPG đúng kích thước, kiểm quyền/thiếu camera. Export iOS ở mức bundle. |
+
+`READY_FOR_REVIEW` 4/4. Expo Go trên cổng 8083 trả manifest và bundle có Editor qua IP Wi‑Fi từ máy phát triển. Chờ kiểm Editor trên iPhone thật. Màn lưu/xuất cho người dùng thuộc B3.09. [Checklist B3.08](../SDLC/Build/tasks/B3.08-photo-editor.md)
+
+### 09/12/2026 · Nghiệm thu Local B3.08
+
+Người dùng xác nhận kiểm thử B3.08 trên iPhone thành công và yêu cầu tiếp tục. Chốt `DONE` Local với bằng chứng Web, CanvasKit và xác nhận thiết bị. Phiên bản iOS và kết quả chi tiết từng ca chưa được báo riêng.

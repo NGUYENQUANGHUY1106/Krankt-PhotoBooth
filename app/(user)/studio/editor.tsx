@@ -1,1 +1,1 @@
-export { EditorHandoff as default } from '../../../src/features/studio/photo-review';
+export { default } from '../../../src/features/studio/photo-editor';

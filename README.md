@@ -34,7 +34,9 @@ Nếu terminal báo `Docker Engine is unavailable`, mở Docker Desktop và ch�
 4. Chụp với khung từ **Trang đầu → Khám phá khung → mở thumbnail → Dùng khung này**. Nếu đang giữ ảnh của phiên trước, xác nhận bắt đầu phiên mới. Bật camera và kiểm tra overlay, **Đổi camera** nếu thiết bị hỗ trợ, bộ đếm và tiến độ đến khi đủ ảnh.
 5. Thử từ chối quyền camera, kiểm tra thông báo rồi cấp lại và nhấn **Thử lại camera**. Vào **Cài đặt → Đăng xuất** và kiểm tra app về đăng nhập.
 
-Sau khi chụp đủ ảnh, mở **Xem ảnh 2** để kiểm tra ảnh lớn và so với bản ghép. Nhấn **Chụp lại ảnh 2**, bật camera rồi thử hủy khi đang đếm ngược. Ảnh cũ phải giữ nguyên. Thử chụp lại lần nữa và kiểm tra chỉ ô thứ hai đổi. **Xác nhận ảnh** mở màn hình bàn giao khi mọi ô đã có ảnh đọc được.
+Sau khi chụp đủ ảnh, mở **Xem ảnh 2** để kiểm tra ảnh lớn và so với bản ghép. Nhấn **Chụp lại ảnh 2**, bật camera rồi thử hủy khi đang đếm ngược. Ảnh cũ phải giữ nguyên. Thử chụp lại lần nữa và kiểm tra chỉ ô thứ hai đổi. **Xác nhận ảnh** mở **Chỉnh sửa ảnh** khi mọi ô có ảnh đọc được.
+
+Trong **Chỉnh sửa ảnh**, chọn **Ảnh 2**, chọn bộ lọc **Đen trắng** và nhấn **Lật ngang ảnh 2**. Chỉ ô thứ hai thay đổi. Thử **Đổi khung** rồi quay lại màn xem ảnh và vào Editor lần nữa. Bộ lọc, hướng ảnh và khung đang chọn phải còn trong phiên.
 
 ## Công cụ development
 
@@ -65,6 +67,8 @@ Với Metro Web đang lắng nghe trên cổng 8081 và Chrome đã cài, chạy
 `npm run test:ui` kiểm tra bố cục responsive, phím tắt hộp thoại, biểu mẫu, lựa chọn layout/filter và trạng thái trên Chrome. Ảnh chụp kiểm thử nằm trong `.expo/b302-screenshots/`.
 
 Với `npm run local:web` đang chạy, dùng `node tests/integration/camera-studio-local.cjs` để kiểm hai luồng từ đăng nhập tới khi chụp đủ ảnh qua camera giả lập. Trên máy có webcam, có thể đặt `PHOTOBOOTH_REAL_CAMERA=1` cho bài kiểm tra phần cứng.
+
+`node tests/integration/studio-renderer-pixels.cjs` kiểm pixel của adapter bằng CanvasKit, gồm crop, bộ lọc, lật, EXIF, lớp phủ và kết quả preview so với PNG/JPG.
 
 Sau khi export bản production Web hoặc native, chạy `npm run check:production-images -- <expo-export-dir>`. Cổng này kiểm file ảnh và hash fixture trong bundle. Ảnh nghiệp vụ tải qua R2 tại runtime. Bộ PNG ở `supabase/fixtures/` chỉ dùng cho test local/staging.
 

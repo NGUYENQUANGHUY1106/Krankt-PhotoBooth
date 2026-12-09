@@ -1,6 +1,8 @@
 import { createStore } from 'zustand/vanilla';
 import { layouts } from '../features/catalog/catalog-data';
 import type { FrameSnapshot, LayoutId } from '../features/catalog/catalog-data';
+import { defaultPhotoEdit } from '../types/studio-edit';
+import type { PhotoEdit } from '../types/studio-edit';
 
 export type Facing = 'front' | 'back';
 export type TimerSeconds = 3 | 5 | 10;
@@ -33,6 +35,7 @@ export type StudioSession = {
   captures: readonly SlotPhoto[];
   retakeSlot?: number;
   confirmedPhotos?: readonly SlotPhoto[];
+  edits: Readonly<Partial<Record<number, PhotoEdit>>>;
   phase: Phase;
   message: string;
   cameraId: number;
@@ -46,6 +49,8 @@ export type StudioSession = {
   prepareRetake(slot: number): boolean;
   cancelRetake(): void;
   confirmReview(captures: readonly SlotPhoto[]): boolean;
+  updateEdit(slot: number, change: Partial<PhotoEdit>): void;
+  selectEditorFrame(captures: readonly SlotPhoto[], frame?: FrameSnapshot): boolean;
   openCamera(prepare: () => Promise<boolean>): Promise<void>;
   cameraReady(id: number): void;
   cameraFailed(id: number, tryRear?: boolean): void;
@@ -75,7 +80,7 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
     }
 
     return {
-      captures: [], phase: 'idle', message: '', cameraId: 0, cameraPending: false,
+      captures: [], edits: {}, phase: 'idle', message: '', cameraId: 0, cameraPending: false,
       canSwitch: false, facing: 'front', seconds: 3, deadline: null,
       chooseLayout(layout, confirmed) {
         return get().layout === layout || get().chooseSetup(layout, undefined, confirmed);
@@ -85,7 +90,7 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
           frame.slots.some((slot, index) => slot.slot_index !== index))) return false;
         if (get().captures.length && !confirmed) return false;
         releaseAll();
-        set({ ...resetCamera(), layout, frame, captures: [], retakeSlot: undefined, confirmedPhotos: undefined });
+        set({ ...resetCamera(), layout, frame, captures: [], edits: {}, retakeSlot: undefined, confirmedPhotos: undefined });
         return true;
       },
       prepareRetake(slot) {
@@ -102,6 +107,18 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
         if (!current.layout || current.retakeSlot !== undefined || current.captures !== captures ||
           !hasCompletePhotos(current.layout, captures)) return false;
         set({ confirmedPhotos: captures });
+        return true;
+      },
+      updateEdit(slot, change) {
+        const { confirmedPhotos, captures, retakeSlot, edits } = get();
+        if (captures !== confirmedPhotos || retakeSlot !== undefined || captures[slot]?.slotIndex !== slot) return;
+        set({ edits: { ...edits, [slot]: { ...(edits[slot] ?? defaultPhotoEdit), ...change } } });
+      },
+      selectEditorFrame(captures, frame) {
+        const current = get();
+        if (!current.layout || current.retakeSlot !== undefined || current.captures !== captures ||
+          current.confirmedPhotos !== captures || (frame && frame.layout !== current.layout)) return false;
+        set({ frame });
         return true;
       },
       async openCamera(prepare) {
@@ -172,7 +189,9 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
           const captures = [...state.captures.filter((capture) => capture.slotIndex !== slotIndex), replacement]
             .sort((a, b) => a.slotIndex - b.slotIndex);
           const finish = retaking || hasCompletePhotos(state.layout, captures);
-          set({ captures, confirmedPhotos: undefined, retakeSlot: undefined, phase: finish ? 'review' : 'countdown',
+          const edits = { ...state.edits };
+          delete edits[slotIndex];
+          set({ captures, edits, confirmedPhotos: undefined, retakeSlot: undefined, phase: finish ? 'review' : 'countdown',
             deadline: finish ? null : now() + state.seconds * 1000 });
           discard(oldPhoto);
         } catch {
@@ -191,12 +210,12 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
       restart() {
         releaseAll();
         switchingFrom = undefined;
-        set({ ...resetCamera(), captures: [], retakeSlot: undefined, confirmedPhotos: undefined });
+        set({ ...resetCamera(), captures: [], edits: {}, retakeSlot: undefined, confirmedPhotos: undefined });
       },
       dispose() {
         releaseAll();
         switchingFrom = undefined;
-        set({ ...resetCamera(), captures: [], retakeSlot: undefined, confirmedPhotos: undefined, frame: undefined, layout: undefined });
+        set({ ...resetCamera(), captures: [], edits: {}, retakeSlot: undefined, confirmedPhotos: undefined, frame: undefined, layout: undefined });
       },
     };
   });

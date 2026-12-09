@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,6 +30,7 @@ function PortraitGrid() {
 
 export function CameraStudio() {
   const router = useRouter();
+  const focused = useIsFocused();
   const { retake } = useLocalSearchParams<{ retake?: string }>();
   const retaking = retake === '1';
   const { desktop } = useLayout();
@@ -63,13 +64,13 @@ export function CameraStudio() {
   }, [layout, retakeSlot, retaking, router]));
 
   useEffect(() => {
-    if (phase !== 'starting') return;
+    if (!focused || phase !== 'starting') return;
     const timeout = setTimeout(() => cameraFailed(cameraId), 12_000);
     return () => clearTimeout(timeout);
-  }, [cameraFailed, cameraId, phase]);
+  }, [cameraFailed, cameraId, focused, phase]);
 
   useEffect(() => {
-    if (deadline === null) return;
+    if (!focused || deadline === null) return;
     const update = () => {
       setRemaining(Math.max(1, Math.ceil((deadline - clock()) / 1000)));
       void captureDue(clock, async () => {
@@ -88,8 +89,9 @@ export function CameraStudio() {
     const timer = setInterval(update, 80);
     update();
     return () => clearInterval(timer);
-  }, [captureDue, deadline, retaking]);
+  }, [captureDue, deadline, focused, retaking]);
 
+  if (!focused) return null;
   if (!layout || (frame && layout !== frame.layout)) return <Redirect href="/studio/layout" />;
   const { count, label } = layouts[layout];
   if (!retaking && hasCompletePhotos(layout, captures)) return <Redirect href="/studio/review" />;

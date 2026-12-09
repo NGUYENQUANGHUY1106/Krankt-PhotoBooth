@@ -2,7 +2,7 @@
 
 Bảng chính thức của trạng thái và thứ tự triển khai kể từ 08/12/2026. [AGENTS](../../AGENTS.md) quy định thực thi. [Build plan](plan.md) giữ phạm vi và cổng kỹ thuật. Tệp riêng chứa checklist và yêu cầu chi tiết.
 
-**Hiện trạng** gồm 12 task, 65 subtask và 46/65 checkbox có bằng chứng Local. B3.01–B3.07 gồm B3.03.EXT ở `DONE` và B3.08–B3.11 ở `TODO`.
+**Hiện trạng** gồm 12 task, 65 subtask và 50/65 checkbox có bằng chứng Local. B3.01–B3.08 gồm B3.03.EXT ở `DONE` và B3.09–B3.11 ở `TODO`.
 
 ## Bảng nhiệm vụ
 
@@ -16,7 +16,7 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 | B3.05 | Trang chủ, bố cục và thư viện khung | [Tệp task](tasks/B3.05-home-frame-library.md) | B3.02, B3.03, B3.03.EXT read, B3.04 session/guard | DONE | 5/5 | Web Local đọc đủ 6 nhóm/6 khung, xác minh 12 asset R2. Nghiệm thu Local theo luồng tích hợp. | FR11–17, AT06, đủ sáu nhóm/bốn layout, snapshot published và từng tab mở đúng route |
 | B3.06 | Camera Studio và phiên chụp | [Tệp task](tasks/B3.06-camera-studio.md) | B3.01 spike Local, B3.05 catalog Local đã kiểm chứng | DONE | 5/5 | Người dùng xác nhận Camera Studio đạt trên iPhone Expo Go. Local có thêm webcam thật 2/2 và giả lập 2/3/4/6. | FR03–06, AT03–05, chụp có/không khung, quyền, lifecycle và bàn giao slot |
 | B3.07 | Xem lại và chụp lại ảnh | [Tệp task](tasks/B3.07-photo-review.md) | B3.06 | DONE | 4/4 | Web qua review 2/3/4/6, chụp lại, giữ ảnh khi lỗi/hủy và guard. Người dùng xác nhận đã kiểm thử thành công. | FR07–08, giữ ảnh khi retake lỗi/hủy, guard thiếu slot |
-| B3.08 | Chỉnh ảnh và renderer dùng chung | [Tệp task](tasks/B3.08-photo-editor.md) | B3.01 spike Local, B3.07 | TODO | 0/4 | Cổng B3.01 Local đã nghiệm thu. | FR09–10, AT07, pixel parity, filter/flip local |
+| B3.08 | Chỉnh ảnh và renderer dùng chung | [Tệp task](tasks/B3.08-photo-editor.md) | B3.01 spike Local, B3.07 | DONE | 4/4 | Editor đạt Web Local và kiểm pixel CanvasKit. Người dùng xác nhận kiểm thử trên iPhone thành công. | FR09–10, AT07, pixel parity, filter/flip local |
 | B3.09 | Xuất PNG/JPG và lưu ảnh | [Tệp task](tasks/B3.09-export-download.md) | B3.08 | TODO | 0/5 | Cần kiểm file thực tế trong Gallery/Photos | FR18–19, AT08/09/12, kích thước/MIME/lưu và cleanup |
 | B3.10 | Quản trị khung và danh mục | [Tệp task](tasks/B3.10-admin-system.md) | B3.02, B3.03, B3.03.EXT, B3.04, B3.05 | TODO | 0/6 | Stitch còn thiếu bản thiết kế Admin. Thao tác ảnh qua backend xác thực. | FR20–22, AT10/11, role server, publish idempotent, app đọc khung mới tại runtime |
 | B3.11 | Tích hợp và hồi quy toàn bộ MVP | [Tệp task](tasks/B3.11-integration.md) | B3.03.EXT, B3.04–B3.10 | TODO | 0/4 | Bàn giao B4 sau nghiệm thu | Trace FR01–22, R2/legacy, ma trận thiết bị, privacy, regression và handoff |
