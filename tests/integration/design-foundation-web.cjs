@@ -9,7 +9,7 @@ const widths = [320, 390, 768, 1280];
 
 async function checkLanding(page, width) {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto(origin);
+  await page.goto(origin + '/debug/landing');
   const title = page.getByRole('heading', { name: heading });
   const image = page.getByAltText(hero);
   await title.waitFor({ timeout: 90_000 });
@@ -50,7 +50,7 @@ async function checkInteractions(page) {
   await dialog.waitFor({ state: 'hidden' });
   assert.ok(await frame.evaluate((element) => document.activeElement === element));
 
-  await page.getByRole('button', { name: 'Xem UI B3.02' }).click();
+  await page.goto(origin + '/debug/design');
   await page.getByRole('heading', { name: 'Chào mừng bạn trở lại' }).waitFor();
   const password = page.getByLabel('Mật khẩu', { exact: true });
   await password.fill('demo-password');
@@ -93,12 +93,12 @@ async function checkInteractions(page) {
   await page.getByText('Chưa có khung phù hợp').waitFor();
   await page.screenshot({ path: '.expo/b302-screenshots/states-mobile.png' });
   await page.getByRole('button', { name: 'Thoát bản duyệt UI' }).click();
-  await page.getByRole('heading', { name: heading }).waitFor();
+  await page.waitForURL('**/login');
 
   await page.goto(new URL('/b302-route-khong-ton-tai', origin).href);
   await page.getByRole('alert').filter({ hasText: 'Không tìm thấy trang' }).waitFor();
   await page.getByRole('button', { name: 'Về trang đầu' }).click();
-  await page.getByRole('heading', { name: heading }).waitFor();
+  await page.waitForURL('**/login');
   console.log('Frame dialog keyboard focus, field states, layout/filter selection, feedback and 404 navigation.');
 }
 

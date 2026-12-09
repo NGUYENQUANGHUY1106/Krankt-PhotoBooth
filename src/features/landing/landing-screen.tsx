@@ -30,8 +30,8 @@ const steps = [
 
 type Section = 'intro' | 'frames' | 'guide';
 
-export default function LandingScreen({ onPrototype, onReview, onAccount, accountLabel }: {
-  onPrototype?: () => void; onReview?: () => void; onAccount: () => void; accountLabel: string;
+export default function LandingScreen({ onAccount, accountLabel }: {
+  onAccount: () => void; accountLabel: string;
 }) {
   const { tablet, desktop } = useLayout();
   const reduced = useReducedMotion();
@@ -106,14 +106,7 @@ export default function LandingScreen({ onPrototype, onReview, onAccount, accoun
           </View>
         </ResponsiveContainer>
 
-        <Footer>
-          {__DEV__ && onPrototype && onReview && (
-            <View style={styles.actions}>
-              <Button label="Mở prototype B3.01" variant="secondary" onPress={onPrototype} />
-              <Button label="Xem UI B3.02" variant="secondary" onPress={onReview} />
-            </View>
-          )}
-        </Footer>
+        <Footer />
       </ScrollView>
       {!tablet && <MobileNavigation items={items} />}
       {frame && (

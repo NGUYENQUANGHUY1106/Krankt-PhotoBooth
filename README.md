@@ -4,18 +4,38 @@ Một dự án Expo dùng chung mã React Native và TypeScript cho Web, Android
 
 ## Chạy dự án
 
-Yêu cầu Node.js 22.13+ hoặc 24.3+, npm và trình duyệt hiện đại. Chạy tại thư mục chứa `package.json`.
+Yêu cầu Node.js 22.13+ hoặc 24.3+, npm, Docker Desktop đang chạy và trình duyệt hiện đại. Chạy tại thư mục chứa `package.json`.
 
 ```sh
 npm ci
-npm run web
+npm run local:web
 ```
 
-Mở địa chỉ localhost mà Metro in ra. Ở cuối trang, chọn **Mở prototype B3.01** để thử camera và xuất ảnh hoặc **Xem UI B3.02** để duyệt biểu mẫu, bố cục studio và các trạng thái. Camera Web yêu cầu localhost hoặc HTTPS. `npm ci` dùng CanvasKit từ phiên bản Skia trong lockfile và tự chuẩn bị WASM cục bộ. Nếu bỏ qua lifecycle script của npm, chạy `npm run postinstall` trước khi mở Web.
+Mở `http://localhost:8081`. Lệnh Local dùng Supabase sandbox cổng 56521, bổ sung catalog còn thiếu rồi xác minh 12 ảnh R2 đã có và ghi metadata. Camera Web yêu cầu localhost hoặc HTTPS. Nếu bỏ qua lifecycle script của npm khi cài, chạy `npm run postinstall` để chuẩn bị CanvasKit.
 
-Để chạy trên điện thoại, dùng `npm start -- --go` và quét QR bằng Expo Go tương thích SDK 58. Điện thoại và máy chạy Metro cần cùng mạng hoặc có đường kết nối tới nhau. Trên Windows, nếu PowerShell chặn npm script shim, dùng `npm.cmd` và `npx.cmd`.
+Supabase Local đưa thư xác nhận vào Mailpit tại `http://127.0.0.1:56524`. Với tài khoản dùng để thử Expo Go, đăng ký ở `http://localhost:8081/register`, mở liên kết trong Mailpit bằng cùng trình duyệt đã đăng ký, rồi dùng tài khoản đó đăng nhập trên iPhone. Nút gửi lại mở sau 60 giây.
 
-Prototype chạy ngay sau cài đặt. Dùng `.env.example` để thiết lập biến môi trường công khai khi tích hợp Supabase.
+Để chạy trên iPhone cùng Wi‑Fi, chạy từ PowerShell rồi quét QR bằng Expo Go tương thích SDK 58. Điện thoại phải truy cập được máy chạy Metro cổng 8083 và Supabase Local cổng 56521. Dùng lại tài khoản thử đã xác minh trên Web.
+
+```powershell
+$DevLanIp = (Get-NetIPConfiguration -InterfaceAlias 'Wi-Fi').IPv4Address.IPAddress
+npm.cmd run local:iphone -- $DevLanIp
+```
+
+Nếu máy chạy Metro dùng Ethernet, chọn IPv4 của giao diện Ethernet trên cùng mạng. Cả hai lệnh Local bỏ qua URL Supabase hosted trong `.env.local`. `npm run web` và `npm start` tiếp tục dùng cấu hình môi trường thông thường.
+
+Nếu terminal báo `Docker Engine is unavailable`, mở Docker Desktop và chờ Engine chạy. Trên PowerShell, `docker info --format '{{.OSType}}'` trả về `linux` khi có thể chạy lại lệnh Local.
+
+## Kiểm tra luồng người dùng
+
+1. Mở app khi chưa đăng nhập. Màn hình đăng nhập mở tại `/login`.
+2. Đăng nhập rồi chuyển qua **Trang đầu**, **Khung ảnh**, **Cách chụp** và **Cài đặt**. Mỗi mục hiển thị nội dung riêng và có trạng thái đang chọn theo route. Trên iPhone, kiểm tra tên ứng dụng, nhãn nút và thanh dưới khi cuộn.
+3. Chọn bố cục rồi chọn khung tương thích. Kiểm tra tên khung và kích thước trên màn xác nhận.
+4. Vào **Cài đặt → Đăng xuất** và kiểm tra app về đăng nhập.
+
+## Công cụ development
+
+Mở trực tiếp `/debug/camera` để thử camera và xuất ảnh hoặc `/debug/design` để duyệt UI. `/debug/landing` lưu bản Landing minh họa đã duyệt và `/debug/session` kiểm tra làm mới phiên sau khi đăng nhập. Trong Expo Go có thể mở địa chỉ `exp://<địa-chỉ-Metro>/--/debug/camera`. Các route công cụ chuyển về luồng thường trong bản phát hành.
 
 ## Kiểm tra thủ công
 

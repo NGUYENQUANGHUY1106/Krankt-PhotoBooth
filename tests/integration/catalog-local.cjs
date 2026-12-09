@@ -9,15 +9,29 @@ const args = ['--no-install', 'supabase', 'status', '--workdir', workdir, '-o', 
 const command = process.platform === 'win32' ? ['cmd.exe', ['/d', '/c', 'npx.cmd', ...args]] : ['npx', args];
 const local = JSON.parse(execFileSync(...command, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
 const api = local.API_URL;
-const app = 'http://localhost:8081';
+const app = process.env.PHOTOBOOTH_WEB_URL ?? 'http://localhost:8081';
 assert.match(api, /^http:\/\/127\.0\.0\.1:(56321|56521)$/);
 const secret = local.SERVICE_ROLE_KEY;
 assert.ok(secret);
 const headers = { apikey: secret, Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json' };
 
 async function browserViewport(page, width) {
-  await page.setViewportSize({ width, height: 840 });
+  await page.setViewportSize({ width, height: width === 430 ? 932 : 840 });
   await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth);
+}
+
+async function checkLabels(page, scope) {
+  await page.evaluate(() => document.fonts.ready);
+  const clipped = await scope.evaluateAll((elements) => elements.flatMap((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const bounds = element.getBoundingClientRect();
+    const text = [...range.getClientRects()];
+    return text.some((line) => line.left < Math.max(bounds.left, 0) - 1 ||
+      line.right > Math.min(bounds.right, window.innerWidth) + 1 ||
+      line.top < bounds.top - 1 || line.bottom > bounds.bottom + 1) ? [element.textContent] : [];
+  }));
+  assert.deepEqual(clipped, []);
 }
 
 async function run() {
@@ -51,8 +65,12 @@ async function run() {
     assert.equal(second.length, 2);
     assert.equal(new Set([...first, ...second].map((frame) => frame.id)).size, 4);
     browser = await chromium.launch({ channel: 'chrome' });
-    const context = await browser.newContext({ viewport: { width: 390, height: 840 } });
+    const context = await browser.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true, deviceScaleFactor: 3 });
     const page = await context.newPage();
+    const renderErrors = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error' && message.text().includes('Unexpected text node')) renderErrors.push(message.text());
+    });
     const button = (name) => page.getByRole('button', { name, exact: typeof name === 'string' });
     const field = (name) => page.getByLabel(name, { exact: true }).filter({ visible: true });
     const text = (name) => page.getByText(name, { exact: true }).filter({ visible: true });
@@ -63,14 +81,55 @@ async function run() {
       const url = new URL(response.url());
       if (url.hostname === r2 && url.pathname.startsWith('/thumbnails/') && response.ok()) images.add(url.pathname);
     });
+    const pathIs = (path) => page.waitForFunction((expected) => location.pathname === expected, path);
+    const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
+    const tab = (name) => nav.getByRole('button', { name, exact: true });
+    const noDebug = async () => {
+      assert.equal(await page.getByRole('button', { name: /B3\.0[12]|kiểm thử/i }).count(), 0);
+    };
+    await page.goto(app);
+    await pathIs('/login');
+    await noDebug();
+    assert.deepEqual(renderErrors, []);
     await page.goto(app + '/studio/frames');
     await page.waitForFunction(() => location.pathname === '/login');
     await field('Email').fill(email);
     await field('Mật khẩu').fill(password);
     await button('Đăng nhập').click();
     await button('Bắt đầu chụp').waitFor();
+    await pathIs('/home');
+    await noDebug();
+    await page.goto(app);
+    await pathIs('/home');
+    await button('Bắt đầu chụp').waitFor();
+    assert.equal(await tab('Trang đầu').getAttribute('aria-current'), 'location');
+    assert.ok((await nav.boundingBox()).y > 820, 'Navigation must be at the bottom at 430 × 932');
+    await checkLabels(page, nav.getByRole('button'));
+    await checkLabels(page, page.getByText('Krankt-PhotoBooth', { exact: true }));
+    await checkLabels(page, button('Bắt đầu chụp').or(button('Khám phá khung')));
+
+    await page.goto(app + '/debug/session');
+    await button('Làm mới phiên (kiểm thử)').click();
+    await text('Làm mới phiên thành công.').waitFor();
+    await page.goto(app);
+    await pathIs('/home');
+
+    for (const [label, path, heading] of [
+      ['Cách chụp', '/guide', 'Cách chụp Photobooth'],
+      ['Cài đặt', '/settings', 'Cài đặt tài khoản'],
+      ['Trang đầu', '/home', 'Mỗi khoảnh khắc nhỏ đều đáng giữ lại.'],
+    ]) {
+      await tab(label).click();
+      await pathIs(path);
+      await page.getByRole('heading', { name: heading, exact: true }).waitFor();
+      assert.equal(await tab(label).getAttribute('aria-current'), 'location');
+      assert.equal(await nav.locator('[aria-current="location"]').count(), 1);
+      await noDebug();
+    }
     const catalogStart = Date.now();
-    await button('Khám phá khung').click();
+    await tab('Khung ảnh').click();
+    await pathIs('/studio/frames');
+    assert.equal(await tab('Khung ảnh').getAttribute('aria-current'), 'location');
     await text('Khám phá khung ảnh').waitFor();
     await button(/Seoul Paper, Hàn Quốc/).waitFor();
     console.log('Initial catalog render with seeded local data:', Date.now() - catalogStart, 'ms');
@@ -97,20 +156,37 @@ async function run() {
     await field('Tìm khung').fill('seoul-no-result');
     await text('Không tìm thấy khung').waitFor();
     await button('Xóa bộ lọc').click();
-    for (const width of [320, 390, 768, 1280]) await browserViewport(page, width);
+    for (const width of [320, 390, 430, 768, 1280]) {
+      await browserViewport(page, width);
+      await checkLabels(page, nav.getByRole('button'));
+      await checkLabels(page, page.getByText('Krankt-PhotoBooth', { exact: true }));
+      await checkLabels(page, button('Làm mới thư viện'));
+    }
     assert.ok(images.size > 0, 'R2 thumbnails must load in Chromium');
 
-    const overlay = page.waitForResponse((response) => {
-      const url = new URL(response.url());
-      return url.hostname === r2 && url.pathname.startsWith('/frames/') && response.ok();
-    });
-    await button('Bố cục').click();
+    await tab('Trang đầu').click();
+    await button('Bắt đầu chụp').click();
+    await page.getByRole('heading', { name: 'Chọn bố cục ảnh' }).waitFor();
+    assert.equal(await page.getByRole('button', { name: / · [2346] ảnh$/ }).count(), 4);
     await button('Dải 4 ảnh · 4 ảnh').click();
     await button('Tiếp tục chọn khung').click();
     await button(/Seoul Paper,/).click();
-    await button('Dùng khung này').click();
-    await overlay;
+    await Promise.all([
+      page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return url.hostname === r2 && url.pathname.startsWith('/frames/') && response.ok();
+      }),
+      button('Dùng khung này').click(),
+    ]);
     await text('Đã chọn khung').waitFor();
+    assert.equal(await button('Vào camera').count(), 0);
+    await tab('Cài đặt').click();
+    await pathIs('/settings');
+    await page.goBack();
+    await text('Seoul Paper · Dải 4 ảnh · 800 × 2400 px').waitFor();
+    await tab('Trang đầu').click();
+    await button('Tiếp tục với khung đã chọn').click();
+    await text('Seoul Paper · Dải 4 ảnh · 800 × 2400 px').waitFor();
     await context.setOffline(true);
     await text('Seoul Paper · Dải 4 ảnh · 800 × 2400 px').waitFor();
     await context.setOffline(false);
@@ -118,6 +194,7 @@ async function run() {
     assert.ok(hide.ok, 'Could not archive local fixture');
     archived = true;
     await button('Đổi khung').click();
+    await pathIs('/studio/frames');
     await button('Làm mới thư viện').click();
     await button(/Seoul Paper,/).waitFor({ state: 'hidden' });
     await page.goBack();
@@ -127,16 +204,23 @@ async function run() {
     await button('Đổi khung').click();
     await button('Làm mới thư viện').click();
     await button(/Seoul Paper,/).waitFor();
-    const legacy = page.waitForResponse((response) => {
-      const url = new URL(response.url());
-      return url.origin === api && url.pathname.includes('/object/public/frame-public/') &&
-        url.pathname.endsWith('/thumbnail.png') && response.ok();
-    });
     await page.route(`https://${r2}/thumbnails/**`, (route) => route.abort());
-    await page.goto(app + '/studio/frames');
-    await legacy;
+    await Promise.all([
+      page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return url.origin === api && url.pathname.includes('/object/public/frame-public/') &&
+          url.pathname.endsWith('/thumbnail.png') && response.ok();
+      }),
+      page.goto(app + '/studio/frames'),
+    ]);
+    await tab('Cài đặt').click();
+    await button('Đăng xuất').click();
+    await pathIs('/login');
+    await page.goto(app + '/guide');
+    await pathIs('/login');
+    await noDebug();
     console.log('PASS failed R2 request falls back to same-version legacy thumbnail');
-    console.log('PASS guard, 6 categories, 4 layouts, combined filters, search, R2 thumbnail/overlay, offline snapshot, live archive/restore and 4 viewport widths.');
+    console.log('PASS Login → Home → Frames/Guide/Settings, active route, logout, protected routes, no debug actions, 6 categories, 4 layouts, R2, snapshot, and 5 widths including 430 × 932.');
     console.log('Elapsed for entire interactive smoke:', Date.now() - startedAt, 'ms');
   } finally {
     await browser?.close();
@@ -147,5 +231,6 @@ async function run() {
 }
 run().catch((error) => {
   console.error(error.name, error.stack?.split('\n').find((line) => line.includes('catalog-local.cjs'))?.trim() ?? '');
+  if (error instanceof assert.AssertionError) console.error(error.message);
   process.exitCode = 1;
 });

@@ -1,7 +1,8 @@
 -- Local-only synthetic catalog. Storage uploads the paired PNG files from config.toml.
 insert into public.categories (slug, name, sort_order) values
   ('korean', 'Hàn Quốc', 0), ('vintage', 'Vintage', 1), ('minimalist', 'Minimalist', 2),
-  ('polaroid', 'Polaroid', 3), ('seasonal', 'Theo mùa và lễ hội', 4), ('couple', 'Cặp đôi', 5);
+  ('polaroid', 'Polaroid', 3), ('seasonal', 'Theo mùa và lễ hội', 4), ('couple', 'Cặp đôi', 5)
+on conflict (slug) do nothing;
 
 do $$
 declare
@@ -26,7 +27,9 @@ begin
     version_id := ('20000000-0000-4000-8000-' || lpad(fixture.n::text, 12, '0'))::uuid;
     insert into public.frames (id, category_id, layout_id, name, slug)
       select frame_id, id, fixture.layout, fixture.title, fixture.category || '-fixture'
-      from public.categories where slug = fixture.category;
+      from public.categories where slug = fixture.category
+      on conflict (id) do nothing;
+    if not found then continue; end if;
     insert into public.frame_versions (id, frame_id, version_no, width, height,
       background_color, overlay_path, thumbnail_path, license_source)
     values (version_id, frame_id, 1, 800 * fixture.aspect_w, 2400, fixture.color,

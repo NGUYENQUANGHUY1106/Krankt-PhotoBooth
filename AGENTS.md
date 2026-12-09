@@ -2,7 +2,7 @@
 
 ## Dự án và phạm vi
 
-Krankt-PhotoBooth là một ứng dụng Web, Android và iOS để chọn bố cục/khung, chụp, xem lại, chỉnh sửa và lưu ảnh trên thiết bị. V1 gồm 22 chức năng theo Intent. Guest có Landing và luồng tài khoản. Người dùng đã xác thực dùng studio. Admin qua Web quản lý danh mục và khung bằng quyền được xác minh phía server. V2 và V3 cần phê duyệt phạm vi riêng.
+Krankt-PhotoBooth là một ứng dụng Web, Android và iOS để chọn bố cục/khung, chụp, xem lại, chỉnh sửa và lưu ảnh trên thiết bị. V1 gồm 22 chức năng theo Intent. Khi mở ứng dụng, guest vào luồng tài khoản và người dùng đã xác thực vào Home. Admin qua Web quản lý danh mục và khung bằng quyền được xác minh phía server. V2 và V3 cần phê duyệt phạm vi riêng.
 
 ## Nguồn tài liệu
 
@@ -38,6 +38,7 @@ Các bước triển khai thực tế do người dùng phê duyệt. Giữ ph�
 - Dùng Jest, Playwright và Maestro theo nền tảng. GitHub Actions, Vercel và EAS thuộc các cổng tương ứng trong kế hoạch. Push task đã nghiệm thu theo quy trình Git bên dưới. Dịch vụ trả phí, deploy production và migration remote cần phê duyệt riêng.
 - `app/` chứa route mỏng. Nghiệp vụ nằm trong `src/features/`. Tái sử dụng `src/components/` và `src/theme/`. Giữ state tại `src/stores/`, IO tại `src/adapters/`, client/config chung tại `src/lib/`, validation tại `src/schemas/`, kiểu chia sẻ tại `src/types/`. Tạo thư mục khi task có mã sử dụng. Giữ prototype B3.01 dev-only và bản duyệt B3.02 hiện có.
 - Chia sẻ màn hình và logic cho Web/Android/iOS. Tách khác biệt platform tại adapter `.web` / `.native` hoặc lớp có sẵn. Dùng React Native primitives cho UI chung. Giữ safe area, responsive, keyboard/focus, reduced motion và tên trợ năng.
+- Mỗi task mới nối trực tiếp vào app Expo hiện có qua Expo Router, guard xác thực, state theo phiên và dữ liệu thực. Các màn hình thử nghiệm chỉ mở qua route development riêng. Giao diện người dùng, kể cả khi chạy Expo Go, dùng nhãn sản phẩm và chỉ cung cấp hành động có chức năng đã tích hợp.
 - Theo quy ước file, imports và format trong repo. Viết hàm có trách nhiệm rõ, kiểu đầu vào/kết quả chặt, ưu tiên logic có sẵn và thay đổi nhỏ theo task. Xử lý dữ liệu cũ, async completion, retry và đồng thời khi luồng bị ảnh hưởng. Giữ thay đổi ngoài phạm vi và code hiện có của người dùng.
 
 ## Tài nguyên ảnh động
@@ -103,4 +104,5 @@ Nếu màn hình cần thiết thiếu hoặc MCP không đọc được, ghi Sc
 
 - Tất cả subtask bắt buộc và tiêu chí nghiệm thu có bằng chứng trên nền tảng được công bố, hoặc có điều chỉnh phạm vi đã được duyệt và lưu lại.
 - Tất cả test bắt buộc đã đạt, hồi quy ngoài phạm vi được xử lý, rủi ro còn lại được mô tả rõ. Release paths giữ giới hạn quyền, riêng tư và dữ liệu.
+- Có bằng chứng từ entry point của app đến chức năng mới và các bước liên quan đã có. Kiểm tra route active, guard, state và dữ liệu qua các màn hình bị ảnh hưởng khi bàn giao luồng người dùng.
 - Báo cáo ghi file/luồng thay đổi, kết quả, môi trường, quyết định, vấn đề mở và việc tiếp theo. TASKS khớp checklist. Người dùng đã nghiệm thu rõ ràng trước khi ghi `DONE`.

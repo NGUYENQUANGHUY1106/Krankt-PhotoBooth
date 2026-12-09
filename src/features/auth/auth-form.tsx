@@ -133,7 +133,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const disabled = busy || !auth.ready || auth.unavailable;
   return <AuthLayout title={titles[mode]} subtitle={instructions[mode]}
     icon={mode === 'verify' ? 'mail' : mode === 'forgot' || mode === 'reset' ? 'lock' : 'photo_camera'}
-    onBack={mode === 'reset' ? undefined : () => router.replace(mode === 'login' ? '/' : '/login')}>
+    onBack={mode === 'reset' || mode === 'login' ? undefined : () => router.replace('/login')}>
     {mode !== 'reset' && <Input label="Email" value={email} onChangeText={setEmail} editable={!disabled}
       keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoCorrect={false} />}
     {(mode === 'login' || mode === 'register' || mode === 'reset') &&

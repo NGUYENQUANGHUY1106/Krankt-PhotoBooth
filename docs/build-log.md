@@ -205,3 +205,28 @@ B3.05 `READY_FOR_REVIEW` 5/5 trong phạm vi Web, R2 staging và native bundle. 
 ### 08/12/2026 · Local Acceptance B3.05
 
 Người dùng duyệt commit và push riêng B3.05 sau kiểm thử báo cáo. Chuyển `DONE` 5/5 với phạm vi Web Local và R2 staging cùng evidence bundle Android/iOS. Thiết bị thật và đo catalog trước phát hành giữ `DEFERRED`. [TASKS](../SDLC/Build/TASKS.md) · [B3.11](../SDLC/Build/tasks/B3.11-integration.md)
+
+### 08/12/2026 · Reopen/Fix B3.05 sau phản hồi iPhone
+
+Route gốc trước đây mở Landing minh họa. Các mục trên Landing chỉ đổi active và cuộn nội dung. Expo Go bật `__DEV__` nên các nút thử nghiệm cũng hiện ở đó. `app/index.tsx` nay chuyển theo trạng thái Supabase và giữ luồng reset mật khẩu. Cùng guard trong nhóm `(user)`, Home, thư viện, hướng dẫn và Settings có đường dẫn riêng và chung điều hướng theo pathname. Các công cụ camera, duyệt UI, Landing và refresh session có route development riêng. Luồng chọn khung giữ snapshot theo account và Home có nút tiếp tục phiên đã chọn.
+
+Đọc HTML từ Stitch MCP cho sáu màn hình S08–S10 đã ghi trong task. Giữ các vùng MVP của Stitch, dùng How It Works làm tham chiếu cho Cách chụp. Sửa co giãn chữ và cột điều hướng trong component chung, giữ Safe Area và token. Giữ B3.06 chưa nghiệm thu trong worktree local `.expo/b306-paused`, đã đối chiếu hash tệp trước khi tách khỏi ứng dụng chạy bản sửa. Bằng chứng B3.06 ở mục trên là của lượt trước, trạng thái hiện tại là tạm dừng.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `npm test` | Exit 0. Jest 24/24 cho phạm vi đang chạy. |
+| `node tests/integration/catalog-local.cjs` | Exit 0. Chromium 158, Supabase local, fixture tổng hợp và R2 staging. Guest/guard, login, từng tab/active, refresh session debug, logout, sáu nhóm, bốn bố cục, R2 thumbnail/overlay, fallback, snapshot và dọn tài khoản thử đều đạt. Kiểm chữ ở 320/390/430/768/1280 px, gồm 430 × 932. Tile đầu tiên hiển thị sau 183 ms từ tab thư viện trong lượt đạt. |
+| `npm run test:ui`, `npm run test:web` | Exit 0. Công cụ UI và prototype mở bằng route dev trực tiếp. Camera giả lập, quyền, thiếu camera, PNG/JPG, hai kích thước và pixel đều qua. |
+| `npx expo export --platform web` và kiểm ảnh production | Exit 0. Bundle Web không chứa mã các công cụ dev, kiểm ảnh production đạt. |
+
+Lượt kiểm overlay trên cổng 8082 bị CORS vì staging chỉ cho phép origin localhost:8081. Chạy lại đúng origin đã duyệt và đạt. Không sửa thiết lập Cloud. Chưa chạy lại Expo Go bản sửa trên iPhone. Giữ commit cũ `c0e28ea` và trạng thái `READY_FOR_REVIEW` cho bản sửa. [Checklist B3.05](../SDLC/Build/tasks/B3.05-home-frame-library.md)
+
+### 09/12/2026 · Khởi động Local cho iPhone
+
+`local:iphone` dừng trước Metro vì Docker Engine Linux chưa chạy. Đã mở Docker Desktop và bổ sung kiểm tra Docker trước khi khởi động Supabase trong `scripts/start-local.cjs`. Kiểm lỗi Engine giả lập cho đúng thông báo và exit 1. Chạy lại lệnh iPhone thật, xác minh Supabase sandbox cổng 56521 qua IP Wi‑Fi, manifest Expo Go và bundle iOS tại cổng 8083. Lint đạt. Vẫn chờ chạy ứng dụng trên iPhone thật.
+
+### 09/12/2026 · Kiểm tra thư xác nhận Local
+
+Mailpit cổng 56524 đã nhận thư xác nhận từ sandbox trước lượt kiểm tra. Chạy Chromium trên `localhost:8081` với tài khoản tổng hợp. Đăng ký nhận thư, gửi lại sau 60 giây nhận thư mới, bấm liên kết trong cùng trình duyệt vào Home và đăng nhập được từ ngữ cảnh trình duyệt mới. Test exit 0 và đã dọn tài khoản tổng hợp. README ghi cách lấy thư trong Mailpit và dùng tài khoản đã xác minh để đăng nhập Expo Go. SMTP bên ngoài và deep link Expo Go chưa được kiểm trong lượt này.
+
+Nghiệm thu B3.05 Local dựa trên Web catalog/navigation và luồng tích hợp đã xác nhận. Giữ ca thiết bị chi tiết trong B3.11.

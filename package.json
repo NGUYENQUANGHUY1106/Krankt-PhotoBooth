@@ -6,6 +6,8 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
+    "local:web": "node scripts/start-local.cjs web",
+    "local:iphone": "node scripts/start-local.cjs iphone",
     "postinstall": "setup-skia-web public",
     "lint": "eslint app src tests",
     "typecheck": "tsc --noEmit",

@@ -1,17 +1,13 @@
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
 import { Button } from '../../components/actions';
+import { Card } from '../../components/cards';
 import { PasswordInput } from '../../components/fields';
+import { palette, spacing, type } from '../../theme/tokens';
+import { CatalogPage } from '../catalog/catalog-page';
 import { AuthLayout, AuthMessage } from './auth-layout';
 import { useAuth } from './session';
-
-export function AccountHome() {
-  const router = useRouter();
-  return <AuthLayout title="Studio Photobooth" subtitle="Bạn đã đăng nhập vào Krankt-PhotoBooth.">
-    <Button label="Cài đặt tài khoản" onPress={() => router.push('/settings')} />
-  </AuthLayout>;
-}
 
 export function AccountSettings() {
   const router = useRouter();
@@ -20,7 +16,6 @@ export function AccountSettings() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [refreshResult, setRefreshResult] = useState('');
   const locked = useRef(false);
 
   async function finish(remove: boolean) {
@@ -35,7 +30,7 @@ export function AccountSettings() {
         setPassword('');
       }
       await auth.signOut();
-      router.replace('/');
+      router.replace('/login');
     } catch {
       setError(remove ? 'Chưa thể xóa tài khoản. Kiểm tra mật khẩu hoặc thử lại sau.' : 'Chưa thể đăng xuất. Vui lòng thử lại.');
     } finally {
@@ -44,38 +39,27 @@ export function AccountSettings() {
     }
   }
 
-  return <AuthLayout title="Cài đặt" subtitle="Camera chỉ được dùng khi bạn cho phép. Ảnh phiên chụp được xử lý trên thiết bị, và ảnh bạn đã lưu vẫn thuộc thư viện của bạn."
-    onBack={() => router.replace('/home')}>
-    {__DEV__ && <>
-      <Button label="Làm mới phiên (kiểm thử)" variant="secondary" disabled={busy}
-        onPress={async () => {
-          if (locked.current || !auth.client) return;
-          locked.current = true;
-          setBusy(true);
-          setRefreshResult('');
-          try {
-            const { data, error: refreshError } = await auth.client.auth.refreshSession();
-            setRefreshResult(!refreshError && data.session?.user.id === auth.session?.user.id
-              ? 'Làm mới phiên thành công.' : 'Không làm mới được phiên.');
-          } catch {
-            setRefreshResult('Không làm mới được phiên.');
-          } finally {
-            locked.current = false;
-            setBusy(false);
-          }
-        }} />
-      <AuthMessage text={refreshResult} />
-    </>}
-    <Button label="Đăng xuất" variant="secondary" disabled={busy} onPress={() => finish(false)} />
-    {!confirm ? <Button label="Xóa tài khoản" variant="tertiary" disabled={busy} onPress={() => setConfirm(true)} /> : <>
-      <AuthMessage text="Thao tác này xóa tài khoản và hồ sơ gắn với tài khoản. Bạn cần nhập mật khẩu để xác nhận." />
-      <PasswordInput label="Mật khẩu hiện tại" value={password} onChangeText={setPassword} editable={!busy} />
-      <Button label="Xác nhận xóa tài khoản" onPress={() => finish(true)} disabled={!password} loading={busy} />
-      <Button label="Hủy" variant="secondary" disabled={busy} onPress={() => { setPassword(''); setConfirm(false); setError(''); }} />
-    </>}
-    <AuthMessage text={error} error />
-  </AuthLayout>;
+  return <CatalogPage>
+    <Text accessibilityRole="header" aria-level={1} style={styles.title}>Cài đặt tài khoản</Text>
+    <Card style={styles.settings}>
+      <Text style={styles.copy}>Camera chỉ được dùng khi bạn cho phép. Ảnh phiên chụp được xử lý trên thiết bị, và ảnh bạn đã lưu vẫn thuộc thư viện của bạn.</Text>
+      <Button label="Đăng xuất" variant="secondary" disabled={busy} onPress={() => finish(false)} />
+      {!confirm ? <Button label="Xóa tài khoản" variant="tertiary" disabled={busy} onPress={() => setConfirm(true)} /> : <>
+        <AuthMessage text="Thao tác này xóa tài khoản và hồ sơ gắn với tài khoản. Bạn cần nhập mật khẩu để xác nhận." />
+        <PasswordInput label="Mật khẩu hiện tại" value={password} onChangeText={setPassword} editable={!busy} />
+        <Button label="Xác nhận xóa tài khoản" onPress={() => finish(true)} disabled={!password} loading={busy} />
+        <Button label="Hủy" variant="secondary" disabled={busy} onPress={() => { setPassword(''); setConfirm(false); setError(''); }} />
+      </>}
+      <AuthMessage text={error} error />
+    </Card>
+  </CatalogPage>;
 }
+
+const styles = StyleSheet.create({
+  title: { ...type.headline, color: palette.ink },
+  copy: { ...type.body, color: palette.muted },
+  settings: { gap: spacing.md, width: '100%', maxWidth: 540 },
+});
 
 export function RequireAccount({ children }: { children: React.ReactNode }) {
   const auth = useAuth();

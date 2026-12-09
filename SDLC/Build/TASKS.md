@@ -2,7 +2,7 @@
 
 Bảng chính thức của trạng thái và thứ tự triển khai kể từ 08/12/2026. [AGENTS](../../AGENTS.md) quy định thực thi. [Build plan](plan.md) giữ phạm vi và cổng kỹ thuật. Tệp riêng chứa checklist và yêu cầu chi tiết.
 
-**Hiện trạng** gồm 12 task, 65 subtask và 37/65 checkbox đã đóng trong phạm vi được duyệt. B3.01–B3.05 (gồm B3.03.EXT) ở `DONE`. B3.06–B3.11 ở `TODO`. Các ca `DEFERRED` được ghi tại kế hoạch TEST/DEPLOY của B3.11.
+**Hiện trạng** gồm 12 task, 65 subtask và 37/65 checkbox có bằng chứng Local. B3.01–B3.05 gồm B3.03.EXT ở `DONE` và B3.06–B3.11 ở `TODO`.
 
 ## Bảng nhiệm vụ
 
@@ -13,9 +13,9 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 | B3.03 | Cơ sở dữ liệu và nền tảng backend | [Tệp task](tasks/B3.03-database-backend.md) | B3.01.01 scaffold | DONE | 6/6 | Người dùng nghiệm thu phạm vi DB & Backend đã kiểm chứng ngày 08/12/2026. | Tái tạo local/test, seed, RLS/Storage negative tests, publish contract, DB types |
 | B3.03.EXT | Cloudflare R2 cho tài nguyên ảnh | [Tệp task](tasks/B3.03.EXT-cloudflare-r2.md) | B3.03 backend milestone | DONE | 9/9 | Local Acceptance ngày 08/12/2026. Web, iPhone đã báo và R2 staging, gồm rollback đọc. Native PUT và ca phát hành chuyển TEST/DEPLOY. | R2 là nguồn chính, xác minh chuyển đổi, fixture test-only, rollback và kiểm thử |
 | B3.04 | Xác thực, phiên và quyền truy cập | [Tệp task](tasks/B3.04-authentication.md) | B3.02, B3.03 | DONE | 8/8 | Local Acceptance ngày 08/12/2026. Mailpit, link hết hạn, refresh và logout đạt. Development Build/SMTP/redirect công khai chuyển TEST/DEPLOY. | FR01–02, AT01/02/14, guard, session và xóa tài khoản self-only |
-| B3.05 | Trang chủ, bố cục và thư viện khung | [Tệp task](tasks/B3.05-home-frame-library.md) | B3.02, B3.03, B3.03.EXT read, B3.04 session/guard | DONE | 5/5 | Người dùng duyệt commit/push sau Local Acceptance. AT06 trên Web với Supabase local/R2 staging. Smoke thiết bị thật `DEFERRED` tại B3.11. | FR11–17, AT06, đủ sáu nhóm/bốn layout, snapshot published |
-| B3.06 | Camera Studio và phiên chụp | [Tệp task](tasks/B3.06-camera-studio.md) | B3.01 spike Local, B3.05 | TODO | 0/5 | Cổng phụ thuộc Local của B3.01 và B3.05 đã đạt. | FR03–06, AT03–05, chụp tuần tự, quyền và lifecycle |
-| B3.07 | Xem lại và chụp lại ảnh | [Tệp task](tasks/B3.07-photo-review.md) | B3.06 | TODO | 0/4 | Dùng contract theo slot | FR07–08, giữ ảnh khi retake lỗi/hủy, guard thiếu slot |
+| B3.05 | Trang chủ, bố cục và thư viện khung | [Tệp task](tasks/B3.05-home-frame-library.md) | B3.02, B3.03, B3.03.EXT read, B3.04 session/guard | DONE | 5/5 | Web Local đọc đủ 6 nhóm/6 khung, xác minh 12 asset R2. Nghiệm thu Local theo luồng tích hợp. | FR11–17, AT06, đủ sáu nhóm/bốn layout, snapshot published và từng tab mở đúng route |
+| B3.06 | Camera Studio và phiên chụp | [Tệp task](tasks/B3.06-camera-studio.md) | B3.01 spike Local, B3.05 catalog Local đã kiểm chứng | TODO | 0/5 | Tích hợp Camera Studio ở task tiếp theo. | FR03–06, AT03–05, chụp có/không khung, quyền, lifecycle và bàn giao slot |
+| B3.07 | Xem lại và chụp lại ảnh | [Tệp task](tasks/B3.07-photo-review.md) | B3.06 | TODO | 0/4 | Sau B3.06. | FR07–08, giữ ảnh khi retake lỗi/hủy, guard thiếu slot |
 | B3.08 | Chỉnh ảnh và renderer dùng chung | [Tệp task](tasks/B3.08-photo-editor.md) | B3.01 spike Local, B3.07 | TODO | 0/4 | Cổng B3.01 Local đã nghiệm thu. | FR09–10, AT07, pixel parity, filter/flip local |
 | B3.09 | Xuất PNG/JPG và lưu ảnh | [Tệp task](tasks/B3.09-export-download.md) | B3.08 | TODO | 0/5 | Cần kiểm file thực tế trong Gallery/Photos | FR18–19, AT08/09/12, kích thước/MIME/lưu và cleanup |
 | B3.10 | Quản trị khung và danh mục | [Tệp task](tasks/B3.10-admin-system.md) | B3.02, B3.03, B3.03.EXT, B3.04, B3.05 | TODO | 0/6 | Stitch còn thiếu bản thiết kế Admin. Thao tác ảnh qua backend xác thực. | FR20–22, AT10/11, role server, publish idempotent, app đọc khung mới tại runtime |
@@ -42,4 +42,4 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 3. Với `Task tiếp theo`, nếu có task `READY_FOR_REVIEW`, báo cổng nghiệm thu đang chờ và dừng ở đó. Khi đã qua cổng, tiếp tục task `IN_PROGRESS` hợp lệ nếu có. Nếu cần chọn task, lấy `TODO` hoặc task vừa gỡ `BLOCKED` có đủ phụ thuộc theo thứ tự bảng. Ghi lý do nếu phải bỏ qua task đang bị chặn. Lệnh chỉ định trực tiếp là yêu cầu riêng, luôn phải kiểm các dependency và cổng của chính task đó.
 4. Giữ một task thi công chính ở một thời điểm. Sau test, báo cáo và chờ người dùng nghiệm thu tại task hiện tại. Ghi người phê duyệt và ngày trước khi đặt `DONE`.
 
-B3.01, B3.03.EXT, B3.04 và B3.05 đã được nghiệm thu Local. Các ca `DEFERRED` còn theo dõi tại [B3.11](tasks/B3.11-integration.md).
+Các task DONE đã nghiệm thu theo phạm vi Local. Các ca thiết bị còn thiếu được theo dõi tại [B3.11](tasks/B3.11-integration.md).

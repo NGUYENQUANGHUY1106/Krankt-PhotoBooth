@@ -30,7 +30,7 @@ Guest: landing, đăng ký, đăng nhập, xác minh email, khôi phục mật k
 | FR14 | 21 | Khung Polaroid | >= 1 mẫu published sử dụng được |
 | FR15 | 22 | Khung lễ hội | >= 1 mẫu published sử dụng được |
 | FR16 | 23 | Khung cặp đôi | >= 1 mẫu published sử dụng được |
-| FR17 | 25 | Layout 2/3/4/6 | Lọc khung tương thích; mỗi layout có >= 1 mẫu; đổi layout sau chụp phải xác nhận reset |
+| FR17 | 25 | Layout 2/3/4/6 | Chụp không khung với bố cục đã chọn hoặc dùng khung published tương thích. Mỗi layout có >= 1 mẫu. Bắt đầu phiên khác khi đã chụp phải xác nhận reset. |
 | FR18 | 26 | PNG/JPG | Xuất hai định dạng; extension/MIME đúng; web tải file, mobile lưu ảnh theo quyền; lỗi cho retry |
 | FR19 | 27 | Chất lượng cao | Render từ ảnh gốc, target cạnh dài 2400px khi nguồn đủ; không crop méo; báo nếu chất lượng nguồn thấp |
 | FR20 | 31 | Dashboard Admin | Hiện số danh mục/khung/draft/published, không thống kê hành vi người dùng V2 |
@@ -45,7 +45,7 @@ Stitch tham khảo: https://stitch.google.com/projects/3436699672499069556 . Kh�
 
 | Screen | Route (URL, route group không nằm trong URL) | Actor | Nội dung/trạng thái |
 |---|---|---|---|
-| S01 Landing | `/` | all | Hero, ví dụ khung, giới thiệu, CTA |
+| S01 Điểm vào | `/` | all | Kiểm tra phiên. Guest đến Login, user đến Home, phiên khôi phục đến đặt lại mật khẩu. Landing minh họa được giữ trong khu vực dev. |
 | S02 Login | `/login` | guest | Email/password, lỗi, link đăng ký/quên mật khẩu |
 | S03 Register | `/register` | guest | Email, password/confirm, consent, validation |
 | S04 Verify | `/verify-email` | guest | Hướng dẫn, resend cooldown |
@@ -60,6 +60,9 @@ Stitch tham khảo: https://stitch.google.com/projects/3436699672499069556 . Kh�
 | S13 Editor | `/studio/editor` | user | Filter, flip từng ảnh, frame tương thích, preview |
 | S14 Export | `/studio/export` | user | PNG/JPG, kích thước, render/loading, retry, download, new session |
 | S15 Settings | `/settings` | user | Quyền riêng tư, đăng xuất, xóa tài khoản; profile editor V2 |
+| Hướng dẫn chụp | `/guide` | user | Hướng dẫn bố cục, khung và chuẩn bị quyền camera. Dùng điều hướng chung của Home, thư viện và Cài đặt. |
+
+Luồng chụp nhanh đi từ Home → Layout → Chụp không khung → Camera Studio. Luồng với khung đi từ Home → Thư viện → Dùng khung này → Camera Studio, với layout lấy từ khung đã xác minh. Sau khi chọn layout, người dùng cũng có thể chọn một khung tương thích. Catalog trống hoặc mất kết nối vẫn có đường về Layout để chụp không khung. Khi đủ ảnh, bàn giao layout, snapshot khung nếu có và ảnh tạm theo thứ tự slot cho Photo Review.
 | S16 Admin Dashboard | `/admin` | admin/web | Tổng khung, trạng thái, danh mục |
 | S17 Admin Frames | `/admin/frames` | admin/web | Search/filter/status/list, add/edit |
 | S18 Admin Frame Form | `/admin/frames/new`, `/admin/frames/[id]` | admin/web | Asset upload, layout, slot config/preview, save/publish |
@@ -118,7 +121,7 @@ V2 đề xuất mở rộng riêng: photo_sessions(id,user_id,frame_version_id,c
 
 ## 7. Data access / RLS / Storage
 
-- Bật RLS trên mọi bảng exposed. Guest xem minh họa bố cục trên Landing. Authenticated chỉ đọc active layouts/categories và published frames/current versions/slots, admin đọc drafts. Profile own select, role do server kiểm cùng private membership. Layout seed read-only từ app. Publish dùng RPC service-only. Giữ published pointer/status và version immutable khỏi ghi trực tiếp của client. Privileged RPC xác minh role với `search_path` cố định và cấp quyền execute tối thiểu.
+- Bật RLS trên mọi bảng exposed. Guest vào Authentication. Authenticated chỉ đọc active layouts/categories và published frames/current versions/slots, admin đọc drafts. Profile own select, role do server kiểm cùng private membership. Layout seed read-only từ app. Publish dùng RPC service-only. Giữ published pointer/status và version immutable khỏi ghi trực tiếp của client. Privileged RPC xác minh role với `search_path` cố định và cấp quyền execute tối thiểu.
 - R2 tách `krankt-private` và `krankt-public`. Edge xác minh Supabase JWT, kiểm role/ownership, cấp object key và URL PUT/GET ngắn hạn. R2 private tắt public access. Bucket public chỉ chứa tài nguyên đã duyệt và URL có thể tiếp tục dùng sau unpublish. `frame-drafts`/`frame-public` giữ policy B3.03 trong giai đoạn legacy. Validate byte, MIME, decode và dimensions. Overlay PNG ≤ 5 MiB, thumbnail PNG/JPEG/WebP ≤ 500 KiB, kích thước tối đa 4096 px. Chặn SVG/HTML và executable.
 - Publish R2 chuẩn bị và xác minh asset, ghi public theo key version/hash với điều kiện không ghi đè, rồi commit manifest và pointer trong một transaction PostgreSQL. Retry cùng request UUID và dùng lease, kiểm references trước cleanup. V2 QR kiểm token hash + expiry/revoke ở server, ảnh riêng ở private. Xóa tài khoản yêu cầu recent auth, explicit confirmation và dọn owned data thuộc phiên bản đã duyệt. Ảnh camera V1 giữ local. [Migration và rollback](../../docs/storage-migration-plan.md)
 - PostgreSQL giữ object key, checksum, MIME, byte size, dimensions và metadata nghiệp vụ. Byte ảnh, Base64 và signed URL hết hạn được xử lý ngoài DB. Web/Mobile dùng Image Service từ catalog metadata ở runtime. Dùng thumbnail cho danh sách, lazy loading, cache theo key bất biến và prefetch giới hạn. Asset private qua quyền ngắn hạn và cache theo chính sách riêng tư.

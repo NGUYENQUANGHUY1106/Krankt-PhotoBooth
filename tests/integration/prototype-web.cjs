@@ -6,8 +6,7 @@ const origin = process.env.PHOTOBOOTH_WEB_URL ?? 'http://localhost:8081';
 const points = [[80, 80], [220, 300], [540, 300], [24, 24], [110, 2280]];
 
 async function openPrototype(page) {
-  await page.goto(origin);
-  await page.getByRole('button', { name: 'Mở prototype B3.01' }).click();
+  await page.goto(origin + '/debug/camera');
   await page.getByRole('button', { name: 'Bật camera' }).waitFor({ timeout: 90_000 });
   const preview = page.getByAltText('Xem trước bố cục').first();
   await preview.or(page.getByText('Không tạo được bản xem trước.')).first().waitFor();

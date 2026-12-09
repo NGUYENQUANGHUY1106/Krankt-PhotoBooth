@@ -13,7 +13,7 @@ export function getSupabaseClient() {
     EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
     EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
       ?? process.env.EXPO_PUBLIC_SUPABASE_KEY,
-  });
+  }, __DEV__ && Platform.OS === 'ios' && process.env.EXPO_PUBLIC_LOCAL_LAN === '1');
   prepareAuthCrypto();
   client = createClient<Database>(url, publishableKey, { auth: {
     storage: authStorage, persistSession: true, autoRefreshToken: Platform.OS === 'web',

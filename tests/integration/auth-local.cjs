@@ -77,15 +77,16 @@ async function main() {
     await page.goto(verify);
     await checkPage(page, '/home');
     await page.reload();
-    await button('Cài đặt tài khoản').click();
+    await button('Cài đặt').click();
     await checkPage(page, '/settings');
+    await page.goto(origin + '/debug/session');
     await button('Làm mới phiên (kiểm thử)').click();
     await page.getByText('Làm mới phiên thành công.', { exact: true }).waitFor();
     await page.goto(origin + '/admin');
     await checkPage(page, '/forbidden');
     await page.goto(origin + '/settings');
     await button('Đăng xuất').click();
-    await checkPage(page, '/');
+    await checkPage(page, '/login');
     console.log('PASS register, verification mail, cooldown, unverified login, session reload, logout and route guards');
 
     await page.goto(origin + '/auth/callback?flow=recovery&code=invalid');

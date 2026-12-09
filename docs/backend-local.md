@@ -1,5 +1,7 @@
 # Backend local · B3.03
 
+Để chạy luồng Home, R2 và Camera Studio trên Web Local hoặc iPhone Expo Go, dùng các lệnh `local:web` và `local:iphone` trong [README](../README.md). Sandbox của hai lệnh ở cổng API 56521 và Mailpit 56524. Nó giữ riêng cấu hình liên kết Supabase Cloud và xác minh 12 ảnh R2 đã có trước khi ghi metadata vào Local.
+
 Tài liệu này mô tả baseline Supabase Storage đã được kiểm chứng. B3.03.EXT bổ sung R2 và giữ lệnh/test Supabase legacy trong thời gian chuyển đổi. [Thiết kế R2](storage-architecture.md) · [Kế hoạch migration](storage-migration-plan.md)
 
 Supabase CLI trong lockfile chạy PostgreSQL 17, Auth, Data API và Storage qua Docker. ID local là `krankt-photobooth-b303`. API ở `http://127.0.0.1:56321`, PostgreSQL ở cổng 56322, Studio ở 56323 và Mailpit ở 56324 khi chạy đủ dịch vụ. [Cách dùng Supabase CLI local](https://supabase.com/docs/guides/local-development)

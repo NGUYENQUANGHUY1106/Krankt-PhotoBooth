@@ -21,6 +21,14 @@ test('rejects invalid public configuration without including supplied values in 
   })).toThrow(/^Missing or invalid Supabase configuration \(EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY\)\. See \.env\.example\.$/);
 });
 
+test('only allows a private LAN origin for the opted-in Local sandbox', () => {
+  const values = { EXPO_PUBLIC_SUPABASE_URL: 'http://192.168.1.42:56521', EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishable };
+  expect(readSupabaseEnv(values, true).url).toBe(values.EXPO_PUBLIC_SUPABASE_URL);
+  expect(() => readSupabaseEnv(values)).toThrow();
+  expect(() => readSupabaseEnv({ ...values, EXPO_PUBLIC_SUPABASE_URL: 'http://192.168.1.42:1234' }, true)).toThrow();
+  expect(() => readSupabaseEnv({ ...values, EXPO_PUBLIC_SUPABASE_URL: 'http://203.0.113.42:56521' }, true)).toThrow();
+});
+
 test.each([
   [{ status: 401 }, 'AUTH_REQUIRED', false],
   [{ status: 401, code: 'PGRST301' }, 'AUTH_INVALID', false],

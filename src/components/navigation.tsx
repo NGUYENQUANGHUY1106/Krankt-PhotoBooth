@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   header: { minHeight: 72, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1, minWidth: 0 },
   logo: {
-    width: 40, height: 40, alignItems: 'center', justifyContent: 'center',
+    width: 40, height: 40, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
     borderRadius: radius.pill, backgroundColor: palette.primary,
   },
   brandText: { color: palette.ink, flexShrink: 1 },
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   },
   navAction: { minHeight: touchTarget, minWidth: touchTarget, justifyContent: 'center', alignItems: 'center',
     gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill },
-  compactAction: { flex: 1, paddingHorizontal: spacing.xs, borderRadius: radius.base, minHeight: 56 },
+  compactAction: { flex: 1, minWidth: 0, paddingHorizontal: spacing.xs, borderRadius: radius.base, minHeight: 56 },
   navLabel: { textAlign: 'center' },
   current: { backgroundColor: palette.rose },
   pressed: { backgroundColor: palette.cream },

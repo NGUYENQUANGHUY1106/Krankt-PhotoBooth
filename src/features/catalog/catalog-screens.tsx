@@ -3,42 +3,22 @@ import { Image } from 'expo-image';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/actions';
 import { FrameCard, LayoutCard } from '../../components/cards';
 import { EmptyState, ErrorState, Loading, Modal } from '../../components/feedback';
 import { Input } from '../../components/fields';
-import { ResponsiveContainer, useLayout } from '../../components/layout';
-import { Header, MobileNavigation } from '../../components/navigation';
-import type { NavigationItem } from '../../components/navigation';
+import { useLayout } from '../../components/layout';
 import { prefetchFrameThumbnails } from '../../lib/frame-images';
 import { palette, radius, spacing, type } from '../../theme/tokens';
 import { useAuth } from '../auth/session';
+import { CatalogPage } from './catalog-page';
 import { useStudio } from './catalog-provider';
 import { catalogFilters, layoutIds, layoutIdSchema, layouts, readCategories, readFrames, readSnapshot } from './catalog-data';
 import type { CatalogFrame, LayoutId } from './catalog-data';
 
 const desktopHero = require('../../../design/stitch/media/hero-desktop.jpg');
 const mobileHero = require('../../../design/stitch/media/hero-mobile.jpg');
-
-function CatalogPage({ active, children }: { active: 'home' | 'frames' | 'studio'; children: ReactNode }) {
-  const router = useRouter();
-  const { tablet } = useLayout();
-  const items: NavigationItem[] = [
-    { label: 'Trang chủ', icon: 'home', active: active === 'home', onPress: () => router.push('/home') },
-    { label: 'Khung ảnh', icon: 'filter_frames', active: active === 'frames', onPress: () => router.push('/studio/frames') },
-    { label: 'Bố cục', icon: 'grid_view', active: active === 'studio', onPress: () => router.push('/studio/layout') },
-    { label: 'Cài đặt tài khoản', icon: 'info', onPress: () => router.push('/settings') },
-  ];
-  return <SafeAreaView style={styles.page}>
-    <Header items={tablet ? items : undefined} />
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
-      <ResponsiveContainer style={styles.stack}>{children}</ResponsiveContainer>
-    </ScrollView>
-    {!tablet && <MobileNavigation items={items} />}
-  </SafeAreaView>;
-}
 
 function Heading({ children }: { children: ReactNode }) {
   return <Text accessibilityRole="header" aria-level={1} style={styles.title}>{children}</Text>;
@@ -84,20 +64,25 @@ function FrameTiles({ frames, onPick, selected }: {
 export function CatalogHome() {
   const router = useRouter();
   const { desktop } = useLayout();
+  const selectedFrame = useStudio((state) => state.frame);
   const featured = useCatalog({ page: 0, size: 4 });
-  return <CatalogPage active="home">
+  return <CatalogPage>
     <View style={[styles.hero, desktop && styles.heroDesktop]}>
       <View style={styles.heroCopy}>
-        <Heading>Mỗi khoảnh khắc nhỏ đều đáng giữ lại.</Heading>
+        <Text accessibilityRole="header" aria-level={1} style={[desktop ? type.display : type.displaySmall, styles.ink]}>
+          Mỗi khoảnh khắc nhỏ đều đáng giữ lại.
+        </Text>
         <Text style={styles.copy}>Chọn bố cục, tìm khung yêu thích và chụp ảnh cùng bạn bè.</Text>
         <Button label="Bắt đầu chụp" icon="photo_camera" onPress={() => router.push('/studio/layout')} />
+        {selectedFrame && <Button label="Tiếp tục với khung đã chọn" variant="secondary"
+          onPress={() => router.push('/studio/ready')} />}
         <Button label="Khám phá khung" variant="secondary" onPress={() => router.push('/studio/frames')} />
       </View>
       <Image source={desktop ? desktopHero : mobileHero} style={[styles.heroImage, desktop && styles.heroImageDesktop]}
         contentFit="cover" accessible={false} />
     </View>
     <Text accessibilityRole="header" style={styles.sectionTitle}>Bắt đầu nhanh</Text>
-    <View style={styles.grid}>{(['four', 'six', 'two'] as const).map((id) => <View style={styles.tile} key={id}>
+    <View style={styles.grid}>{(['four', 'six', 'two'] as const).map((id) => <View style={styles.quickTile} key={id}>
       <LayoutCard count={layouts[id].count} title={layouts[id].label} selected={false}
         onPress={() => router.push({ pathname: '/studio/layout', params: { layout: id } })} />
     </View>)}</View>
@@ -107,6 +92,7 @@ export function CatalogHome() {
     {featured.data && (featured.data.rows.length ? <FrameTiles frames={featured.data.rows}
       onPick={(frame) => router.push({ pathname: '/studio/frames', params: { frame: frame.id } })} /> :
       <EmptyState title="Chưa có khung nổi bật" />)}
+    <Button label="Xem cách chụp" variant="tertiary" onPress={() => router.push('/guide')} />
   </CatalogPage>;
 }
 
@@ -125,7 +111,7 @@ export function LayoutPicker() {
     router.push({ pathname: '/studio/frames', params: params.frame ? { mode: 'select', frame: params.frame } : { mode: 'select' } });
   };
 
-  return <CatalogPage active="studio">
+  return <CatalogPage>
     <Heading>Chọn bố cục ảnh</Heading>
     <Text style={styles.copy}>Chọn số ảnh và kiểu ghép cho phiên Photobooth.</Text>
     <View style={styles.grid}>{layoutIds.map((id) => <View key={id} style={[styles.tile, tablet && styles.wideTile]}>
@@ -189,9 +175,12 @@ function FrameDetail({ frame, onClose, selecting, layout }: {
 }
 
 export function FrameLibrary() {
+  const { mode, frame } = useLocalSearchParams<{ mode?: string; frame?: string }>();
+  return <FrameLibraryContent key={`${mode ?? ''}/${frame ?? ''}`} selecting={mode === 'select'} frameParam={frame} />;
+}
+
+function FrameLibraryContent({ selecting, frameParam }: { selecting: boolean; frameParam?: string }) {
   const router = useRouter();
-  const params = useLocalSearchParams<{ mode?: string; frame?: string }>();
-  const selecting = params.mode === 'select';
   const current = useStudio((state) => state.layout);
   const selected = useStudio((state) => state.frame?.frameVersionId);
   const auth = useAuth();
@@ -216,7 +205,7 @@ export function FrameLibrary() {
     },
   });
   const frames = useCatalog({ layout, category, search, page });
-  const frameId = typeof params.frame === 'string' && /^[0-9a-f-]{36}$/i.test(params.frame) ? params.frame : undefined;
+  const frameId = typeof frameParam === 'string' && /^[0-9a-f-]{36}$/i.test(frameParam) ? frameParam : undefined;
   const link = useCatalog({ id: frameId, layout, page: 0, size: 1 }, Boolean(frameId && !dismissed));
   const linked = frameId && !dismissed ? link.data?.rows[0] : undefined;
   const detail = open ?? linked;
@@ -228,7 +217,7 @@ export function FrameLibrary() {
 
   function clear() { setText(''); setSearch(''); setCategory(undefined); setFilterLayout(undefined); setPage(0); }
 
-  return <CatalogPage active="frames">
+  return <CatalogPage>
     <Heading>{selecting ? 'Chọn khung ảnh' : 'Khám phá khung ảnh'}</Heading>
     {selecting && current && <Button label={`Đổi bố cục · ${layouts[current].label}`}
       variant="secondary" onPress={() => router.push('/studio/layout')} />}
@@ -249,7 +238,10 @@ export function FrameLibrary() {
     {frames.isPending ? <Loading label="Đang tải thư viện" /> : frames.isError ? (
       <ErrorState title="Chưa tải được thư viện" actionLabel="Thử lại" onAction={() => void frames.refetch()} />
     ) : rows?.length ? <FrameTiles frames={rows} selected={selected} onPick={(frame) => { setDismissed(true); setOpen(frame); }} /> :
-      <EmptyState title="Không tìm thấy khung" actionLabel={page ? 'Về trang đầu' : 'Xóa bộ lọc'} onAction={clear} />}
+      category || search || filterLayout || page ? <EmptyState title="Không tìm thấy khung"
+        actionLabel={page ? 'Về trang đầu thư viện' : 'Xóa bộ lọc'} onAction={clear} /> :
+        <EmptyState title="Chưa có khung phù hợp đã phát hành" actionLabel="Chọn bố cục"
+          onAction={() => router.push('/studio/layout')} />}
     <View style={styles.actions}>
       {page > 0 && <Button label="Trang trước" variant="secondary" onPress={() => setPage(page - 1)} />}
       {frames.data?.hasMore && <Button label="Trang sau" variant="secondary" onPress={() => setPage(page + 1)} />}
@@ -265,7 +257,7 @@ export function StudioReady() {
   const router = useRouter();
   const frame = useStudio((state) => state.frame);
   if (!frame) return <Redirect href="/studio/layout" />;
-  return <CatalogPage active="studio">
+  return <CatalogPage>
     <Heading>Đã chọn khung</Heading>
     <Text style={styles.copy}>{frame.name} · {layouts[frame.layout].label} · {frame.width} × {frame.height} px</Text>
     <Button label="Đổi khung" onPress={() => router.push({ pathname: '/studio/frames', params: { mode: 'select' } })} />
@@ -273,18 +265,17 @@ export function StudioReady() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: palette.canvas },
-  scroll: { paddingVertical: spacing.lg },
-  stack: { gap: spacing.lg },
   hero: { gap: spacing.lg },
   heroDesktop: { flexDirection: 'row', alignItems: 'center' },
   heroCopy: { flex: 1, gap: spacing.md, minWidth: 0 },
   heroImage: { width: '100%', aspectRatio: 1.6, borderRadius: radius.lg, backgroundColor: palette.linen },
   heroImageDesktop: { width: '52%' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  quickTile: { flexBasis: 108, flexGrow: 1, minWidth: 0 },
   tile: { flexBasis: '42%', flexGrow: 1, maxWidth: 460, minWidth: 0 },
   wideTile: { flexBasis: '21%', maxWidth: 360 },
   title: { ...type.headline, color: palette.ink },
+  ink: { color: palette.ink },
   sectionTitle: { ...type.headlineSmall, color: palette.ink },
   copy: { ...type.body, color: palette.muted },
   warning: { ...type.bodySmall, color: palette.error },
