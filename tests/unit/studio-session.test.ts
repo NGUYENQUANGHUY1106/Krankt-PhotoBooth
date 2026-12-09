@@ -118,3 +118,45 @@ test('layout reset releases owned images only after confirmation', async () => {
   expect(release).toHaveBeenCalledWith(photo(1).uri);
   expect(get()).toMatchObject({ layout: 'six', captures: [], phase: 'idle' });
 });
+
+test('retake commits exactly one slot only for the current run, and requires a fresh review confirmation', async () => {
+  const { get, release } = readyFrame('two');
+  expect(get().confirmReview([])).toBe(false);
+  await ready(get);
+  get().start(0);
+  await get().captureDue(() => 3000, async () => photo(1));
+  expect(get().confirmReview(get().captures)).toBe(false);
+  await get().captureDue(() => 6000, async () => photo(2));
+  const original = get().captures;
+  expect(get().confirmReview(original)).toBe(true);
+  expect(get().prepareRetake(2)).toBe(false);
+  expect(get().prepareRetake(1)).toBe(true);
+  expect(get().prepareRetake(0)).toBe(false);
+  expect(get().confirmReview(original)).toBe(false);
+  await ready(get);
+  get().start(0);
+  let done!: (result: ReturnType<typeof photo>) => void;
+  const late = get().captureDue(() => 3000, () => new Promise((resolve) => { done = resolve; }));
+  get().cancelRetake();
+  done(photo(3));
+  await late;
+  expect(get().captures).toBe(original);
+  expect(release.mock.calls).toEqual([[photo(3).uri]]);
+
+  expect(get().prepareRetake(1)).toBe(true);
+  await ready(get);
+  get().start(0);
+  await get().captureDue(() => 3000, async () => ({ ...photo(4), width: 0 }));
+  expect(get()).toMatchObject({ captures: original, phase: 'error', retakeSlot: 1 });
+  expect(release.mock.calls).toEqual([[photo(3).uri], [photo(4).uri]]);
+
+  await ready(get);
+  get().start(0);
+  await get().captureDue(() => 3000, async () => photo(5));
+  expect(get().captures[0]).toBe(original[0]);
+  expect(get().captures[1]).toMatchObject({ ...photo(5), slotIndex: 1 });
+  expect(get()).toMatchObject({ phase: 'review', retakeSlot: undefined, confirmedPhotos: undefined });
+  expect(release.mock.calls).toEqual([[photo(3).uri], [photo(4).uri], [photo(2).uri]]);
+  expect(get().confirmReview(original)).toBe(false);
+  expect(get().confirmReview(get().captures)).toBe(true);
+});

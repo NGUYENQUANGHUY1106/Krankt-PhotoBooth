@@ -125,10 +125,70 @@ async function main() {
     await button('Tiếp tục chụp').click();
     await status('Đã chụp đủ 2/2 ảnh').waitFor();
     await page.waitForFunction(() => location.pathname === '/studio/review' && !document.querySelector('video'));
+    const image = (slot) => page.getByAltText(`Ảnh ${slot}`, { exact: true });
+    const sources = () => Promise.all([image(1).getAttribute('src'), image(2).getAttribute('src')]);
+    const original = await sources();
+    assert.ok(original.every((source) => source?.startsWith('blob:')));
+    await page.getByTestId('review-composition').getByAltText('Lớp phủ khung ảnh').waitFor();
+    await button('Xem ảnh 2').click();
+    await page.getByRole('dialog').getByRole('heading', { name: 'Ảnh 2', exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await button('Chụp lại tất cả').click();
+    await button('Giữ ảnh hiện tại').click();
+    assert.deepEqual(await sources(), original);
+
+    await button('Chụp lại ảnh 2').click();
+    await page.getByRole('heading', { name: 'Chụp lại ảnh 2' }).waitFor();
+    await button('Bật camera').click();
+    await button('Chụp lại ảnh').click();
+    await page.getByRole('timer').waitFor();
+    await button('Hủy chụp lại').click();
+    await page.waitForURL('**/studio/review');
+    assert.deepEqual(await sources(), original);
+
+    await button('Chụp lại ảnh 2').click();
+    await button('Bật camera').click();
+    await page.evaluate(() => {
+      window.__studioOriginalToBlob = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = (callback) => callback(new Blob(['invalid'], { type: 'image/jpeg' }));
+    });
+    await button('Chụp lại ảnh').click();
+    await page.getByRole('alert').filter({ hasText: 'Không chụp được ảnh' }).waitFor();
+    await page.evaluate(() => {
+      HTMLCanvasElement.prototype.toBlob = window.__studioOriginalToBlob;
+      delete window.__studioOriginalToBlob;
+    });
+    await button('Thử lại camera').click();
+    await button('Chụp lại ảnh').click();
+    await page.waitForURL('**/studio/review');
+    await button('Xem ảnh 2').waitFor();
+    const [first, second] = await sources();
+    assert.equal(first, original[0]);
+    assert.ok(second?.startsWith('blob:'));
+    assert.notEqual(second, original[1]);
+    assert.equal(await page.evaluate(async (uri) => {
+      try { return (await fetch(uri)).ok; } catch { return false; }
+    }, original[1]), false);
+
+    await button('Đổi bố cục').click();
+    await button('Dải 3 ảnh · 3 ảnh').click();
+    await button('Chụp không khung').click();
+    await button('Giữ phiên hiện tại').click();
+    await page.goBack();
+    await page.waitForURL('**/studio/review');
+    assert.deepEqual(await sources(), [first, second]);
+    await button('Xác nhận ảnh').click();
+    await page.waitForURL('**/studio/editor');
+    await page.getByRole('heading', { name: 'Đã xác nhận ảnh' }).waitFor();
+    await button('Về xem lại ảnh').click();
+    await page.waitForURL('**/studio/review');
+    console.log('PASS Review overlay/preview, cancel, invalid replacement, retake exactly one slot, original cleanup, layout cancel and guarded editor handoff.');
+
     assert.deepEqual(writes, []);
     console.log('PASS Studio guard, denied/missing/busy camera, retry, background and late stream release, duplicate start, retained slot and Review handoff; no network writes.');
 
     for (const [label, count] of [['Dải 3 ảnh', 3], ['Dải 4 ảnh', 4], ['Lưới 6 ảnh', 6]]) {
+      await page.setViewportSize(count === 3 ? { width: 320, height: 800 } : { width: 430, height: 932 });
       await button('Về trang chủ').click();
       await button('Bắt đầu chụp').click();
       await button(`${label} · ${count} ảnh`).click();
@@ -141,10 +201,36 @@ async function main() {
       await page.getByRole('timer').waitFor();
       await status(`Đã chụp đủ ${count}/${count} ảnh`).waitFor();
       await page.waitForFunction(() => location.pathname === '/studio/review' && !document.querySelector('video'));
+      assert.equal(await page.getByRole('button', { name: /Chụp lại ảnh \d/ }).count(), count);
+      await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth);
+      const composition = await page.getByTestId('review-composition').boundingBox();
+      assert.ok(composition && Math.abs(composition.width / composition.height - (count === 6 ? 2 / 3 : 1 / 3)) < 0.02);
       console.log(`PASS quick/frameless flow and Review handoff for ${count}/${count} photos.`);
     }
     assert.deepEqual(writes, []);
     console.log('PASS quick/frameless flow from Home and Review handoff for 3/4/6 photos.');
+    await button('Về trang chủ').click();
+    await button('Bắt đầu chụp').click();
+    await button('Duo · 2 ảnh').click();
+    await button('Chụp không khung').click();
+    await button('Đặt lại và tiếp tục').click();
+    await button('Bật camera').click();
+    await page.evaluate(() => {
+      const originalToBlob = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = (callback) => {
+        HTMLCanvasElement.prototype.toBlob = originalToBlob;
+        callback(new Blob(['invalid'], { type: 'image/jpeg' }));
+      };
+    });
+    await button('Bắt đầu chụp').click();
+    await page.waitForURL('**/studio/review');
+    await status('Không mở được ảnh này').waitFor();
+    assert.equal(await button('Xác nhận ảnh').isDisabled(), true);
+    assert.equal(await button('Chụp lại ảnh 1').isEnabled(), true);
+    console.log('PASS damaged original shows slot recovery and blocks editor confirmation.');
+    await page.goto(origin + '/studio/editor');
+    await page.waitForURL('**/studio/layout');
+    console.log('PASS direct Editor visit without session photos is redirected to layout.');
   } finally {
     await browser?.close();
     assert.ok((await fetch(api + '/auth/v1/admin/users/' + id, { method: 'DELETE', headers })).ok);

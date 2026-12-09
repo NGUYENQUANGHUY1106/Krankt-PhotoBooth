@@ -264,3 +264,22 @@ B3.05 và B3.06 `READY_FOR_REVIEW`. Chờ một lượt kiểm hai luồng trên
 ### 09/12/2026 · Local Acceptance B3.06
 
 Người dùng xác nhận “Tôi đã kiểm thử iPhone, đạt” cho Camera Studio trên Expo Go. Chốt B3.06 `DONE` trong phạm vi Local với bằng chứng Web và xác nhận thiết bị trên. Không suy diễn phiên bản iOS hay kết quả riêng từng ca. Cổng B3.07 được mở. [Checklist B3.06](../SDLC/Build/tasks/B3.06-camera-studio.md)
+
+### 09/12/2026 · B3.07 Photo Review
+
+`photo-review.tsx` thay màn xác nhận Camera Studio bằng lưới ảnh và bản xem trước theo snapshot. Đọc HTML hai màn Stitch S12 và giữ thiết kế hai cột trên Desktop, lưới hai ô ngang và bản xem trước bên dưới trên Mobile. Giữ ảnh tạm được dùng trên thiết bị và dùng overlay hiện có của khung. Store gắn đích retake với camera run hiện tại. Decode ảnh thay thế trước khi đổi ô, loại kết quả quá hạn và thu hồi URL ảnh đã thay. Route `/studio/editor` chỉ nhận tập ảnh đủ slot đã xác nhận và có thể quay lại Review.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `npm run lint`, `npm run typecheck`, Jest | Exit 0, 34/34 test. Test store kiểm thay đúng ô, ảnh cũ còn nguyên khi lỗi/hủy, dọn kết quả cũ và xác nhận lại. |
+| `node tests/integration/camera-studio-local.cjs` | Lượt đầy đủ exit 0. Chromium với camera giả lập, Supabase Local và R2. Kiểm Review 2/3/4/6, tỉ lệ preview, overlay, xem lớn, giữ ảnh khi hủy retake hoặc đổi layout, lỗi decode, thay đúng ô, thu hồi URL cũ, guard bàn giao và không upload ảnh. Lượt trước timeout ở màn Review 4 ảnh, lượt chạy lại đầy đủ đạt. |
+| `npm run test:ui` | Exit 0. Component dùng chung và các trạng thái dev đi qua hồi quy ở bốn kích thước. |
+| `expo export --platform web`, `expo export --platform ios` | Exit 0 và audit ảnh production đạt cho cả hai output. iOS ở mức bundle. |
+
+B3.07 `READY_FOR_REVIEW` 4/4. Bằng chứng iPhone của lượt này thuộc B3.06. Chờ người dùng thử B3.07 trên Expo Go. Giữ B3.06 trong working tree vì cùng phụ thuộc vào bản sửa tích hợp B3.05 đang chờ nghiệm thu riêng. [Checklist B3.07](../SDLC/Build/tasks/B3.07-photo-review.md)
+
+### 09/12/2026 · Kiểm lại trước push và cổng B3.08
+
+Chạy lại lint, TypeScript, Jest 34/34, hai bài tích hợp catalog/Camera Studio–Photo Review và prototype renderer trên Web Local. Tất cả exit 0. Kiểm bundle iOS mới nhất qua Metro LAN cổng 8083 từ máy phát triển, có Photo Review. iPhone thật còn chờ kết quả hoặc phê duyệt chuyển ca sang TEST. `origin/master` trùng HEAD, đã kiểm TypeScript trên bản tách B3.05 trong worktree riêng để chuẩn bị commit theo task. B3.08 `BLOCKED` theo cổng nghiệm thu B3.07 và thứ tự push người dùng yêu cầu. [TASKS](../SDLC/Build/TASKS.md)
+
+09/12/2026 · Người dùng xác nhận B3.07 đã kiểm thử thành công và yêu cầu tiếp tục. Chốt B3.07 Local. Nhận luồng tích hợp B3.05 trong phạm vi đã kiểm chứng.

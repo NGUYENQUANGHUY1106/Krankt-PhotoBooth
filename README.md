@@ -34,6 +34,8 @@ Nếu terminal báo `Docker Engine is unavailable`, mở Docker Desktop và ch�
 4. Chụp với khung từ **Trang đầu → Khám phá khung → mở thumbnail → Dùng khung này**. Nếu đang giữ ảnh của phiên trước, xác nhận bắt đầu phiên mới. Bật camera và kiểm tra overlay, **Đổi camera** nếu thiết bị hỗ trợ, bộ đếm và tiến độ đến khi đủ ảnh.
 5. Thử từ chối quyền camera, kiểm tra thông báo rồi cấp lại và nhấn **Thử lại camera**. Vào **Cài đặt → Đăng xuất** và kiểm tra app về đăng nhập.
 
+Sau khi chụp đủ ảnh, mở **Xem ảnh 2** để kiểm tra ảnh lớn và so với bản ghép. Nhấn **Chụp lại ảnh 2**, bật camera rồi thử hủy khi đang đếm ngược. Ảnh cũ phải giữ nguyên. Thử chụp lại lần nữa và kiểm tra chỉ ô thứ hai đổi. **Xác nhận ảnh** mở màn hình bàn giao khi mọi ô đã có ảnh đọc được.
+
 ## Công cụ development
 
 Mở trực tiếp `/debug/camera` để thử camera và xuất ảnh hoặc `/debug/design` để duyệt UI. `/debug/landing` lưu bản Landing minh họa đã duyệt và `/debug/session` kiểm tra làm mới phiên sau khi đăng nhập. Trong Expo Go có thể mở địa chỉ `exp://<địa-chỉ-Metro>/--/debug/camera`. Các route công cụ chuyển về luồng thường trong bản phát hành.

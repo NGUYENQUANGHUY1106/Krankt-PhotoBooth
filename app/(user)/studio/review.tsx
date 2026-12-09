@@ -1,1 +1,1 @@
-export { StudioReviewHandoff as default } from '../../../src/features/studio/camera-studio';
+export { PhotoReview as default } from '../../../src/features/studio/photo-review';

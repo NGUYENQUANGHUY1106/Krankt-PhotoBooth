@@ -1,19 +1,20 @@
 import { Image } from 'expo-image';
-import { Redirect, useFocusEffect, useRouter } from 'expo-router';
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { prepareCamera } from '../../adapters/camera';
+import { removeTemporaryImage } from '../../adapters/local-image';
 import { StudioCameraPreview } from '../../adapters/studio-camera-preview';
 import type { StudioCameraHandle } from '../../adapters/studio-camera-preview';
 import { Button } from '../../components/actions';
 import { Card } from '../../components/cards';
-import { Modal } from '../../components/feedback';
 import { ResponsiveContainer, useLayout } from '../../components/layout';
+import { hasCompletePhotos } from '../../stores/studio-session';
 import { palette, radius, spacing, type } from '../../theme/tokens';
 import { layouts } from '../catalog/catalog-data';
-import type { FrameSnapshot } from '../catalog/catalog-data';
 import { useStudio } from '../catalog/catalog-provider';
+import { StudioFrameOverlay } from './studio-frame-overlay';
 
 const timers = [3, 5, 10] as const;
 const clock = () => performance.now();
@@ -27,22 +28,14 @@ function PortraitGrid() {
   </View>;
 }
 
-function LiveOverlay({ frame }: { frame: FrameSnapshot }) {
-  const [useFallback, setUseFallback] = useState(false);
-  const source = useFallback ? frame.images.fallback?.overlay : frame.images.primary.overlay;
-  if (!source) return null;
-  return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-    <Image source={source} style={StyleSheet.absoluteFill} contentFit="contain" cachePolicy="memory-disk"
-      accessibilityLabel="Lớp phủ khung ảnh" onError={() => setUseFallback(true)} />
-  </View>;
-}
-
 export function CameraStudio() {
   const router = useRouter();
+  const { retake } = useLocalSearchParams<{ retake?: string }>();
+  const retaking = retake === '1';
   const { desktop } = useLayout();
   const session = useStudio((state) => state);
   const { cameraId, cameraPending, captures, deadline, facing, frame, layout, message, phase, seconds,
-    cameraFailed, cameraReady, captureDue, suspend } = session;
+    cameraFailed, cameraReady, cancelRetake, captureDue, retakeSlot, suspend } = session;
   const view = useRef<StudioCameraHandle>(null);
   const [showGrid, setShowGrid] = useState(false);
   const [remaining, setRemaining] = useState(0);
@@ -60,9 +53,14 @@ export function CameraStudio() {
     return () => {
       background.remove();
       if (Platform.OS === 'web') document.removeEventListener('visibilitychange', onVisibility);
-      suspend();
+      if (retaking) cancelRetake();
+      else suspend();
     };
-  }, [suspend]));
+  }, [cancelRetake, retaking, suspend]));
+
+  useFocusEffect(useCallback(() => {
+    if (layout && retaking && retakeSlot === undefined) router.dismissTo('/studio/review');
+  }, [layout, retakeSlot, retaking, router]));
 
   useEffect(() => {
     if (phase !== 'starting') return;
@@ -74,27 +72,44 @@ export function CameraStudio() {
     if (deadline === null) return;
     const update = () => {
       setRemaining(Math.max(1, Math.ceil((deadline - clock()) / 1000)));
-      void captureDue(clock, async () => view.current?.take());
+      void captureDue(clock, async () => {
+        const photo = await view.current?.take();
+        if (!photo || !retaking) return photo;
+        try {
+          const decoded = await Image.loadAsync({ uri: photo.uri }, { maxWidth: 320, maxHeight: 320 });
+          decoded.release();
+          return photo;
+        } catch (error) {
+          removeTemporaryImage(photo.uri);
+          throw error;
+        }
+      });
     };
     const timer = setInterval(update, 80);
     update();
     return () => clearInterval(timer);
-  }, [captureDue, deadline]);
+  }, [captureDue, deadline, retaking]);
 
   if (!layout || (frame && layout !== frame.layout)) return <Redirect href="/studio/layout" />;
   const { count, label } = layouts[layout];
-  if (captures.length === count) return <Redirect href="/studio/review" />;
+  if (!retaking && hasCompletePhotos(layout, captures)) return <Redirect href="/studio/review" />;
+  if (retaking && retakeSlot === undefined) return null;
 
   const setup = !mounted && phase !== 'review';
   return <SafeAreaView style={styles.screen}>
     <ScrollView contentContainerStyle={styles.scroll}>
       <ResponsiveContainer style={styles.stack}>
         <View style={styles.top}>
-          <Button label="Quay lại" icon="arrow_back" variant="tertiary" onPress={() => {
-            suspend();
-            router.replace('/studio/ready');
+          <Button label={retaking ? 'Hủy chụp lại' : 'Quay lại'} icon="arrow_back" variant="tertiary" onPress={() => {
+            if (retaking) cancelRetake();
+            else {
+              suspend();
+              router.replace('/studio/ready');
+            }
           }} />
-          <Text accessibilityRole="header" style={[type.headlineSmall, styles.ink]}>Camera Studio</Text>
+          <Text accessibilityRole="header" style={[type.headlineSmall, styles.ink]}>
+            {retakeSlot === undefined ? 'Camera Studio' : `Chụp lại ảnh ${retakeSlot + 1}`}
+          </Text>
         </View>
         <View style={[styles.columns, desktop && styles.desktop]}>
           <View style={styles.main}>
@@ -102,7 +117,7 @@ export function CameraStudio() {
               {mounted ? <StudioCameraPreview key={cameraId} cameraRef={view} facing={facing}
                 onReady={onCameraReady} onError={onCameraError} /> :
                 <Text style={styles.previewLabel}>Camera đang tắt</Text>}
-              {mounted && frame && <LiveOverlay key={frame.frameVersionId} frame={frame} />}
+              {mounted && frame && <StudioFrameOverlay key={frame.frameVersionId} frame={frame} />}
               {mounted && showGrid && <PortraitGrid />}
               {phase === 'countdown' && <View pointerEvents="none" style={styles.countdown}>
                 <Text accessibilityRole="timer" style={styles.countdownText}>{remaining || seconds}</Text>
@@ -111,7 +126,9 @@ export function CameraStudio() {
                 <Text style={styles.previewLabel}>Đang chụp…</Text>
               </View>}
             </View>
-            <Text accessibilityLiveRegion="polite" style={styles.progress}>Đã chụp {captures.length}/{count} ảnh</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.progress}>{retaking
+              ? 'Ảnh hiện tại được giữ đến khi chụp lại thành công.'
+              : `Đã chụp ${captures.length}/${count} ảnh`}</Text>
             {message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null}
           </View>
           <Card style={desktop ? styles.desktopControls : undefined}>
@@ -136,46 +153,23 @@ export function CameraStudio() {
             {setup ? <Button label={phase === 'error' ? 'Thử lại camera' : 'Bật camera'}
               loading={phase === 'permission_pending'} disabled={cameraPending} icon="photo_camera"
               onPress={() => void session.openCamera(prepareCamera)} /> :
-              <Button label={captures.length ? 'Tiếp tục chụp' : 'Bắt đầu chụp'} icon="photo_camera"
+              <Button label={retaking ? 'Chụp lại ảnh' : captures.length ? 'Tiếp tục chụp' : 'Bắt đầu chụp'} icon="photo_camera"
                 disabled={phase !== 'ready' || cameraPending} onPress={() => session.start(clock())} />}
             {mounted && <Button label={running ? 'Dừng và giữ ảnh' : 'Tắt camera'} variant="tertiary" onPress={suspend} />}
             <View style={styles.slots}>
-              {Array.from({ length: count }, (_, index) => <View key={index} style={styles.slot}>
-                {captures[index] ? <Image source={{ uri: captures[index].uri }} style={styles.slotImage} contentFit="cover"
-                  cachePolicy="none" accessibilityLabel={`Ảnh đã chụp ô ${index + 1}`} /> :
-                  <Text style={styles.muted}>{index + 1}</Text>}
-              </View>)}
+              {Array.from({ length: count }, (_, index) => {
+                const photo = captures.find((item) => item.slotIndex === index);
+                return <View key={index} style={styles.slot}>
+                  {photo ? <Image source={{ uri: photo.uri }} style={styles.slotImage} contentFit="cover"
+                    cachePolicy="none" accessibilityLabel={`Ảnh đã chụp ô ${index + 1}`} /> :
+                    <Text style={styles.muted}>{index + 1}</Text>}
+                </View>;
+              })}
             </View>
           </Card>
         </View>
       </ResponsiveContainer>
     </ScrollView>
-  </SafeAreaView>;
-}
-
-export function StudioReviewHandoff() {
-  const router = useRouter();
-  const layout = useStudio((state) => state.layout);
-  const captures = useStudio((state) => state.captures);
-  const restart = useStudio((state) => state.restart);
-  const [confirm, setConfirm] = useState(false);
-  if (!layout) return <Redirect href="/studio/layout" />;
-  const { count } = layouts[layout];
-  if (captures.length !== count) return <Redirect href="/studio/camera" />;
-  return <SafeAreaView style={styles.screen}>
-    <ResponsiveContainer style={styles.scroll}>
-      <Card>
-        <Text accessibilityRole="header" style={[type.headlineSmall, styles.ink]}>Ảnh đã sẵn sàng để xem lại</Text>
-        <Text style={styles.progress}>Đã chụp đủ {captures.length}/{count} ảnh</Text>
-        <Button label="Bắt đầu phiên mới" onPress={() => setConfirm(true)} />
-        <Button label="Về trang chủ" variant="secondary" onPress={() => router.replace('/home')} />
-      </Card>
-    </ResponsiveContainer>
-    {confirm && <Modal visible title="Bắt đầu phiên mới?" onClose={() => setConfirm(false)}>
-      <Text style={styles.muted}>Ảnh tạm của phiên này sẽ được xóa.</Text>
-      <Button label="Xóa ảnh tạm và tiếp tục" onPress={restart} />
-      <Button label="Giữ ảnh hiện tại" variant="secondary" onPress={() => setConfirm(false)} />
-    </Modal>}
   </SafeAreaView>;
 }
 

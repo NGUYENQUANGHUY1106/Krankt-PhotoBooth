@@ -86,13 +86,18 @@ export function LayoutCard({ count, title, selected, onPress }: {
   );
 }
 
-export function PhotoCard({ source, number, onRetake }: {
-  source: ImageProps['source']; number: number; onRetake: () => void;
+export function PhotoCard({ source, number, issue, onLoad, onError, onRetake, onView }: {
+  source: ImageProps['source']; number: number; issue?: string; onLoad?: ImageProps['onLoad'];
+  onError?: ImageProps['onError']; onRetake: () => void; onView?: () => void;
 }) {
   return (
     <Card style={styles.photoCard}>
-      <Image source={source} accessibilityLabel={`Ảnh ${number}`} style={styles.photo} contentFit="cover" />
+      {issue ? <View style={[styles.photo, styles.photoPlaceholder]}>
+        <Text style={[type.bodySmall, styles.detail]}>{issue}</Text>
+      </View> : <Image source={source} accessibilityLabel={`Ảnh ${number}`} style={styles.photo} contentFit="cover"
+        cachePolicy="none" enforceEarlyResizing onLoad={onLoad} onError={onError} />}
       <Button label={`Chụp lại ảnh ${number}`} variant="secondary" onPress={onRetake} />
+      {onView && <Button label={`Xem ảnh ${number}`} variant="tertiary" onPress={onView} />}
     </Card>
   );
 }
@@ -132,6 +137,7 @@ const styles = StyleSheet.create({
   selectedSlot: { backgroundColor: palette.primary },
   photoCard: { padding: spacing.sm },
   photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.base },
+  photoPlaceholder: { backgroundColor: palette.linen, alignItems: 'center', justifyContent: 'center', padding: spacing.xs },
   filter: { width: 92, padding: spacing.xs, alignItems: 'center', borderRadius: radius.base },
   filterImage: { width: '100%', aspectRatio: 1, borderRadius: radius.sm },
 });
