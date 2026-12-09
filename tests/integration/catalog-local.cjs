@@ -178,8 +178,11 @@ async function run() {
       }),
       button('Dùng khung này').click(),
     ]);
+    await pathIs('/studio/camera');
+    await text('Đã chụp 0/4 ảnh').waitFor();
+    await button('Quay lại').click();
     await text('Đã chọn khung').waitFor();
-    assert.equal(await button('Vào camera').count(), 0);
+    assert.equal(await button('Vào camera').count(), 1);
     await tab('Cài đặt').click();
     await pathIs('/settings');
     await page.goBack();

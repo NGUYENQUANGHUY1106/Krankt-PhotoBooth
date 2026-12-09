@@ -10,6 +10,23 @@ export async function prepareCamera() {
     if (!await CameraView.isAvailableAsync()) {
       throw new Error('Không tìm thấy camera trên thiết bị.');
     }
+    try {
+      const probe = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      probe.getTracks().forEach((track) => track.stop());
+    } catch (error) {
+      const name = error instanceof Error ? error.name : '';
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        throw new Error('Quyền camera bị từ chối. Hãy kiểm tra cài đặt quyền của trình duyệt.');
+      }
+      if (name === 'NotFoundError') throw new Error('Không tìm thấy camera trên thiết bị.');
+      if (name === 'NotReadableError' || name === 'AbortError') {
+        throw new Error('Camera đang bận hoặc bị hệ điều hành chặn. Hãy đóng ứng dụng đang dùng camera rồi thử lại.');
+      }
+      throw new Error('Không mở được camera. Hãy kiểm tra thiết bị rồi thử lại.');
+    }
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    return devices.filter(({ kind }) => kind === 'videoinput').length > 1
+      && Boolean(navigator.mediaDevices.getSupportedConstraints().facingMode);
   }
   const permission = await Camera.requestCameraPermissionsAsync();
   if (!permission.granted) {
@@ -17,10 +34,7 @@ export async function prepareCamera() {
   }
 
   // Native CameraView reports unavailable facing via onMountError.
-  if (Platform.OS !== 'web') return true;
-  const devices = await navigator.mediaDevices.enumerateDevices();
-  return devices.filter(({ kind }) => kind === 'videoinput').length > 1
-    && Boolean(navigator.mediaDevices.getSupportedConstraints().facingMode);
+  return true;
 }
 
 export async function photoThumbnail(uri: string, width: number) {

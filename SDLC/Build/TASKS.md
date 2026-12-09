@@ -2,7 +2,7 @@
 
 Bảng chính thức của trạng thái và thứ tự triển khai kể từ 08/12/2026. [AGENTS](../../AGENTS.md) quy định thực thi. [Build plan](plan.md) giữ phạm vi và cổng kỹ thuật. Tệp riêng chứa checklist và yêu cầu chi tiết.
 
-**Hiện trạng** gồm 12 task, 65 subtask và 37/65 checkbox có bằng chứng Local. B3.01–B3.05 gồm B3.03.EXT ở `DONE` và B3.06–B3.11 ở `TODO`.
+**Hiện trạng** gồm 12 task, 65 subtask và 42/65 checkbox có bằng chứng Local. B3.01–B3.06 gồm B3.03.EXT ở `DONE` và B3.07–B3.11 ở `TODO`.
 
 ## Bảng nhiệm vụ
 
@@ -14,7 +14,7 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 | B3.03.EXT | Cloudflare R2 cho tài nguyên ảnh | [Tệp task](tasks/B3.03.EXT-cloudflare-r2.md) | B3.03 backend milestone | DONE | 9/9 | Local Acceptance ngày 08/12/2026. Web, iPhone đã báo và R2 staging, gồm rollback đọc. Native PUT và ca phát hành chuyển TEST/DEPLOY. | R2 là nguồn chính, xác minh chuyển đổi, fixture test-only, rollback và kiểm thử |
 | B3.04 | Xác thực, phiên và quyền truy cập | [Tệp task](tasks/B3.04-authentication.md) | B3.02, B3.03 | DONE | 8/8 | Local Acceptance ngày 08/12/2026. Mailpit, link hết hạn, refresh và logout đạt. Development Build/SMTP/redirect công khai chuyển TEST/DEPLOY. | FR01–02, AT01/02/14, guard, session và xóa tài khoản self-only |
 | B3.05 | Trang chủ, bố cục và thư viện khung | [Tệp task](tasks/B3.05-home-frame-library.md) | B3.02, B3.03, B3.03.EXT read, B3.04 session/guard | DONE | 5/5 | Web Local đọc đủ 6 nhóm/6 khung, xác minh 12 asset R2. Nghiệm thu Local theo luồng tích hợp. | FR11–17, AT06, đủ sáu nhóm/bốn layout, snapshot published và từng tab mở đúng route |
-| B3.06 | Camera Studio và phiên chụp | [Tệp task](tasks/B3.06-camera-studio.md) | B3.01 spike Local, B3.05 catalog Local đã kiểm chứng | TODO | 0/5 | Tích hợp Camera Studio ở task tiếp theo. | FR03–06, AT03–05, chụp có/không khung, quyền, lifecycle và bàn giao slot |
+| B3.06 | Camera Studio và phiên chụp | [Tệp task](tasks/B3.06-camera-studio.md) | B3.01 spike Local, B3.05 catalog Local đã kiểm chứng | DONE | 5/5 | Người dùng xác nhận Camera Studio đạt trên iPhone Expo Go. Local có thêm webcam thật 2/2 và giả lập 2/3/4/6. | FR03–06, AT03–05, chụp có/không khung, quyền, lifecycle và bàn giao slot |
 | B3.07 | Xem lại và chụp lại ảnh | [Tệp task](tasks/B3.07-photo-review.md) | B3.06 | TODO | 0/4 | Sau B3.06. | FR07–08, giữ ảnh khi retake lỗi/hủy, guard thiếu slot |
 | B3.08 | Chỉnh ảnh và renderer dùng chung | [Tệp task](tasks/B3.08-photo-editor.md) | B3.01 spike Local, B3.07 | TODO | 0/4 | Cổng B3.01 Local đã nghiệm thu. | FR09–10, AT07, pixel parity, filter/flip local |
 | B3.09 | Xuất PNG/JPG và lưu ảnh | [Tệp task](tasks/B3.09-export-download.md) | B3.08 | TODO | 0/5 | Cần kiểm file thực tế trong Gallery/Photos | FR18–19, AT08/09/12, kích thước/MIME/lưu và cleanup |

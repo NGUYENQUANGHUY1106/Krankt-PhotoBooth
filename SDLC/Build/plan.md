@@ -67,7 +67,7 @@ B3.02 and B3.03 may progress independently after scaffold. Admin can progress al
 
 **B3.04:** Supabase Auth email/password, verify email, password recovery and callback allowlist, generic errors, cooldown, logout clears user/query/session state; test web and native deep links with dev build where required. Delete account via trusted endpoint with recent auth + explicit confirm and ownership cleanup, never expose service credentials. Production SMTP required before launch. Google OAuth stays V2.
 
-**B3.05:** query active catalog tại runtime, phân trang, giữ snapshot version và lấy asset R2 qua Image Service. Dùng thumbnail, lazy loading, cache theo key và prefetch giới hạn. Hỗ trợ đọc legacy trong cửa sổ chuyển đổi. Catalog đang chạy nhận khung mới sau refresh/invalidation. Home → layout → frames → camera.
+**B3.05:** query active catalog tại runtime, phân trang, giữ snapshot version và lấy asset R2 qua Image Service. Dùng thumbnail, lazy loading, cache theo key và prefetch giới hạn. Hỗ trợ đọc legacy trong cửa sổ chuyển đổi. Catalog đang chạy nhận khung mới sau refresh/invalidation. Home → Layout → Chụp không khung → Camera hoặc Home → Thư viện → Dùng khung này → Camera. B3.06 nhận layout và snapshot khung tùy chọn.
 
 **B3.06–07:** use state machine idle/permission_pending/ready/countdown/capturing/review; monotonic deadline, runId invalidation, one in-flight capture, await sequentially. Countdown 3/5/10 per photo, exactly N slots (2/3/4/6). Cancel/blur/background release camera/timers; preserve good shots when error; retake targetSlot replaces only successful capture. No persisted photo payloads or base64 logs. Real camera testing separate from mocked tests.
 

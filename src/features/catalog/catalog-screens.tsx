@@ -64,6 +64,7 @@ function FrameTiles({ frames, onPick, selected }: {
 export function CatalogHome() {
   const router = useRouter();
   const { desktop } = useLayout();
+  const selectedLayout = useStudio((state) => state.layout);
   const selectedFrame = useStudio((state) => state.frame);
   const featured = useCatalog({ page: 0, size: 4 });
   return <CatalogPage>
@@ -74,7 +75,7 @@ export function CatalogHome() {
         </Text>
         <Text style={styles.copy}>Chọn bố cục, tìm khung yêu thích và chụp ảnh cùng bạn bè.</Text>
         <Button label="Bắt đầu chụp" icon="photo_camera" onPress={() => router.push('/studio/layout')} />
-        {selectedFrame && <Button label="Tiếp tục với khung đã chọn" variant="secondary"
+        {selectedLayout && <Button label={selectedFrame ? 'Tiếp tục với khung đã chọn' : 'Tiếp tục với bố cục đã chọn'} variant="secondary"
           onPress={() => router.push('/studio/ready')} />}
         <Button label="Khám phá khung" variant="secondary" onPress={() => router.push('/studio/frames')} />
       </View>
@@ -99,16 +100,19 @@ export function CatalogHome() {
 export function LayoutPicker() {
   const router = useRouter();
   const { tablet } = useLayout();
-  const params = useLocalSearchParams<{ layout?: string; frame?: string }>();
+  const params = useLocalSearchParams<{ layout?: string }>();
   const suggested = layoutIdSchema.safeParse(params.layout);
   const current = useStudio((session) => session.layout);
   const choose = useStudio((session) => session.chooseLayout);
+  const chooseSetup = useStudio((session) => session.chooseSetup);
   const [picked, setPicked] = useState<LayoutId>(suggested.data ?? current ?? 'four');
-  const [confirm, setConfirm] = useState(false);
-  const next = (confirmed = false) => {
-    if (!choose(picked, confirmed)) { setConfirm(true); return; }
-    setConfirm(false);
-    router.push({ pathname: '/studio/frames', params: params.frame ? { mode: 'select', frame: params.frame } : { mode: 'select' } });
+  const [confirm, setConfirm] = useState<'plain' | 'frames'>();
+  const next = (action: 'plain' | 'frames', confirmed = false) => {
+    const ready = action === 'plain' ? chooseSetup(picked, undefined, confirmed) : choose(picked, confirmed);
+    if (!ready) { setConfirm(action); return; }
+    setConfirm(undefined);
+    if (action === 'plain') router.push('/studio/camera');
+    else router.push({ pathname: '/studio/frames', params: { mode: 'select' } });
   };
 
   return <CatalogPage>
@@ -119,12 +123,13 @@ export function LayoutPicker() {
         selected={picked === id} onPress={() => setPicked(id)} />
       <Text style={styles.layoutSize}>{layouts[id].width} × {layouts[id].height} px</Text>
     </View>)}</View>
-    <Button label="Tiếp tục chọn khung" onPress={() => next()} />
+    <Button label="Chụp không khung" icon="photo_camera" onPress={() => next('plain')} />
+    <Button label="Tiếp tục chọn khung" variant="secondary" onPress={() => next('frames')} />
     <Button label="Về trang chủ" variant="tertiary" onPress={() => router.push('/home')} />
-    {confirm && <Modal visible title="Đổi bố cục?" onClose={() => setConfirm(false)}>
-      <Text style={styles.copy}>Đổi bố cục sẽ đặt lại các ảnh đã chụp trong phiên hiện tại.</Text>
-      <Button label="Đổi và đặt lại" onPress={() => next(true)} />
-      <Button label="Giữ phiên hiện tại" variant="secondary" onPress={() => setConfirm(false)} />
+    {confirm && <Modal visible title="Bắt đầu phiên mới?" onClose={() => setConfirm(undefined)}>
+      <Text style={styles.copy}>Tiếp tục sẽ xóa các ảnh tạm đã chụp trong phiên hiện tại.</Text>
+      <Button label="Đặt lại và tiếp tục" onPress={() => next(confirm, true)} />
+      <Button label="Giữ phiên hiện tại" variant="secondary" onPress={() => setConfirm(undefined)} />
     </Modal>}
   </CatalogPage>;
 }
@@ -134,29 +139,26 @@ function FrameDetail({ frame, onClose, selecting, layout }: {
 }) {
   const router = useRouter();
   const { client } = useAuth();
-  const accept = useStudio((state) => state.chooseFrame);
+  const accept = useStudio((state) => state.chooseSetup);
+  const hasCaptures = useStudio((state) => state.captures.length > 0);
   const operation = useRef<AbortController | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   useEffect(() => () => operation.current?.abort(), []);
-  async function pick() {
-    if (operation.current) return;
-    if (!selecting || !layout) {
-      onClose();
-      router.push({ pathname: '/studio/layout', params: { layout: frame.layout_id, frame: frame.id } });
-      return;
-    }
-    if (!client || frame.layout_id !== layout) return;
+  async function pick(confirmed = false) {
+    if (operation.current || !client || (selecting && frame.layout_id !== layout)) return;
+    if (hasCaptures && !confirmed) { setConfirm(true); return; }
     const guard = new AbortController();
     operation.current = guard;
     setBusy(true);
     setError(false);
     try {
-      const snapshot = await readSnapshot(client, frame, layout, guard.signal);
+      const snapshot = await readSnapshot(client, frame, frame.layout_id, guard.signal);
       if (guard.signal.aborted) return;
-      if (!accept(snapshot)) throw new Error('Incompatible layout');
+      if (!accept(frame.layout_id, snapshot, confirmed)) throw new Error('Incompatible layout');
       onClose();
-      router.push('/studio/ready');
+      router.push('/studio/camera');
     } catch {
       if (!guard.signal.aborted) setError(true);
     } finally {
@@ -169,8 +171,10 @@ function FrameDetail({ frame, onClose, selecting, layout }: {
     <View style={styles.previewSurface}><FrameThumbnail frame={frame} detail /></View>
     <Text style={styles.copy}>{frame.category.name} · {layouts[frame.layout_id].label}</Text>
     {error && <Text accessibilityRole="alert" style={styles.warning}>Khung đã đổi hoặc chưa tải được. Hãy làm mới thư viện và thử lại.</Text>}
-    <Button label={selecting ? 'Dùng khung này' : 'Chọn bố cục để dùng khung'}
-      disabled={!frame.images || (selecting && frame.layout_id !== layout)} loading={busy} onPress={pick} />
+    {confirm && <Text style={styles.copy}>Dùng khung này sẽ bắt đầu phiên mới và xóa các ảnh tạm đã chụp.</Text>}
+    <Button label={confirm ? 'Xóa ảnh tạm và dùng khung này' : 'Dùng khung này'}
+      disabled={!frame.images || (selecting && frame.layout_id !== layout)} loading={busy} onPress={() => void pick(confirm)} />
+    {confirm && <Button label="Giữ phiên hiện tại" variant="secondary" disabled={busy} onPress={() => setConfirm(false)} />}
   </Modal>;
 }
 
@@ -221,6 +225,7 @@ function FrameLibraryContent({ selecting, frameParam }: { selecting: boolean; fr
     <Heading>{selecting ? 'Chọn khung ảnh' : 'Khám phá khung ảnh'}</Heading>
     {selecting && current && <Button label={`Đổi bố cục · ${layouts[current].label}`}
       variant="secondary" onPress={() => router.push('/studio/layout')} />}
+    {selecting && <Button label="Về bố cục để chụp không khung" variant="tertiary" onPress={() => router.push('/studio/layout')} />}
     <Input label="Tìm khung" variant="search" value={text} onChangeText={setText} placeholder="Tên hoặc mã khung" />
     <View style={styles.actions}>
       <Button label="Tất cả nhóm" variant={category ? 'secondary' : 'primary'}
@@ -240,7 +245,7 @@ function FrameLibraryContent({ selecting, frameParam }: { selecting: boolean; fr
     ) : rows?.length ? <FrameTiles frames={rows} selected={selected} onPick={(frame) => { setDismissed(true); setOpen(frame); }} /> :
       category || search || filterLayout || page ? <EmptyState title="Không tìm thấy khung"
         actionLabel={page ? 'Về trang đầu thư viện' : 'Xóa bộ lọc'} onAction={clear} /> :
-        <EmptyState title="Chưa có khung phù hợp đã phát hành" actionLabel="Chọn bố cục"
+        <EmptyState title="Chưa có khung phù hợp đã phát hành" actionLabel="Chọn bố cục để chụp không khung"
           onAction={() => router.push('/studio/layout')} />}
     <View style={styles.actions}>
       {page > 0 && <Button label="Trang trước" variant="secondary" onPress={() => setPage(page - 1)} />}
@@ -256,10 +261,12 @@ function FrameLibraryContent({ selecting, frameParam }: { selecting: boolean; fr
 export function StudioReady() {
   const router = useRouter();
   const frame = useStudio((state) => state.frame);
-  if (!frame) return <Redirect href="/studio/layout" />;
+  const layout = useStudio((state) => state.layout);
+  if (!layout) return <Redirect href="/studio/layout" />;
   return <CatalogPage>
-    <Heading>Đã chọn khung</Heading>
-    <Text style={styles.copy}>{frame.name} · {layouts[frame.layout].label} · {frame.width} × {frame.height} px</Text>
+    <Heading>{frame ? 'Đã chọn khung' : 'Chụp không khung'}</Heading>
+    <Text style={styles.copy}>{frame?.name ?? 'Không khung'} · {layouts[layout].label} · {layouts[layout].width} × {layouts[layout].height} px</Text>
+    <Button label="Vào camera" icon="photo_camera" onPress={() => router.push('/studio/camera')} />
     <Button label="Đổi khung" onPress={() => router.push({ pathname: '/studio/frames', params: { mode: 'select' } })} />
   </CatalogPage>;
 }

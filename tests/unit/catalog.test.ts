@@ -20,9 +20,10 @@ test('rejects missing, overlapping, or out-of-bounds snapshot slots', () => {
 test('a canceled layout reset retains captures until explicitly confirmed', () => {
   const session = createStudioSession();
   expect(session.getState().chooseLayout('four')).toBe(true);
-  session.setState({ captures: ['file:///fixture.png'] });
+  const photo = { uri: 'file:///fixture.png', width: 320, height: 240, slotIndex: 0, facing: 'front', orientation: 'landscape' } as const;
+  session.setState({ captures: [photo] });
   expect(session.getState().chooseLayout('six')).toBe(false);
-  expect(session.getState()).toMatchObject({ layout: 'four', captures: ['file:///fixture.png'] });
+  expect(session.getState()).toMatchObject({ layout: 'four', captures: [photo] });
   expect(session.getState().chooseLayout('six', true)).toBe(true);
   expect(session.getState()).toMatchObject({ layout: 'six', captures: [] });
 });

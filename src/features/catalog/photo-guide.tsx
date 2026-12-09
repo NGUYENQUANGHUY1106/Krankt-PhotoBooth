@@ -18,12 +18,12 @@ export function PhotoGuide() {
     <Card style={styles.step}>
       <Icon name="filter_frames" color={palette.forest} />
       <Text style={styles.heading}>Chọn khung ảnh</Text>
-      <Text style={styles.copy}>Mở bản xem trước rồi chọn một khung phù hợp.</Text>
+      <Text style={styles.copy}>Mở bản xem trước rồi chọn khung phù hợp, hoặc chụp không khung.</Text>
     </Card>
     <Card style={styles.step}>
       <Icon name="photo_camera" color={palette.forest} />
       <Text style={styles.heading}>Chuẩn bị chụp</Text>
-      <Text style={styles.copy}>Khi Camera Studio sẵn sàng, ứng dụng sẽ hỏi quyền dùng camera.</Text>
+      <Text style={styles.copy}>Bật camera, cấp quyền và chọn hẹn giờ. Khi bắt đầu, máy tự chụp đủ số ảnh theo bố cục.</Text>
     </Card>
     <Button label="Chọn bố cục" icon="grid_view" onPress={() => router.push('/studio/layout')} />
   </CatalogPage>;

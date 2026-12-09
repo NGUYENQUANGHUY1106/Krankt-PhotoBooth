@@ -230,3 +230,37 @@ Lượt kiểm overlay trên cổng 8082 bị CORS vì staging chỉ cho phép o
 Mailpit cổng 56524 đã nhận thư xác nhận từ sandbox trước lượt kiểm tra. Chạy Chromium trên `localhost:8081` với tài khoản tổng hợp. Đăng ký nhận thư, gửi lại sau 60 giây nhận thư mới, bấm liên kết trong cùng trình duyệt vào Home và đăng nhập được từ ngữ cảnh trình duyệt mới. Test exit 0 và đã dọn tài khoản tổng hợp. README ghi cách lấy thư trong Mailpit và dùng tài khoản đã xác minh để đăng nhập Expo Go. SMTP bên ngoài và deep link Expo Go chưa được kiểm trong lượt này.
 
 Nghiệm thu B3.05 Local dựa trên Web catalog/navigation và luồng tích hợp đã xác nhận. Giữ ca thiết bị chi tiết trong B3.11.
+
+### 08/12/2026 · B3.06 Camera Studio
+
+Camera Studio đọc frame snapshot của B3.05 và chuẩn hóa ảnh tạm theo slot trong Zustand. Chụp tuần tự với deadline đơn điệu 3/5/10, guard camera chưa ready và khóa capture đồng thời. Cancel, blur, background, logout và các kết quả đến muộn có cleanup. Web dùng MediaDevices ở adapter riêng để dừng stream kể cả khi trình duyệt trả camera sau lúc đã hủy. Native dùng Expo CameraView. Khi đủ slot, chuyển sang route bàn giao Review. Đọc HTML của 5 thiết kế Stitch trong checklist.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Lint, TypeScript, Jest | ESLint, `tsc --noEmit` và Jest 31/31 đạt bằng Node trực tiếp. Dùng Node vì npm shim TypeScript trên Windows trả lỗi tìm file. Unit bao phủ 2/3/4/6 slot, 3/5/10 giây, hủy, kết quả cũ, ảnh tạm và đổi camera thất bại. |
+| `node tests/integration/camera-studio-local.cjs` | Exit 0 với Chromium 158, camera tổng hợp, tài khoản Supabase local và fixture catalog. Kiểm guard, từ chối/thiếu/bận, retry, background, stream trả muộn, nhấn trùng, giữ ảnh đã chụp, Review 2/2 và không ghi dữ liệu ảnh qua mạng. |
+| `node tests/integration/prototype-web.cjs` | Exit 0. Prototype B3.01 vẫn qua camera giả lập, từ chối quyền, thiếu camera và xuất PNG/JPG đúng pixel/kích thước. |
+| Expo export và ảnh bundle | Xuất Web/Android/iOS và cổng kiểm ảnh production. |
+
+B3.06 `READY_FOR_REVIEW` 5/5 trong phạm vi Local. Kiểm Camera Studio trên webcam/thiết bị thật và Mobile Web HTTPS ghi ở ma trận B3.11. [Checklist B3.06](../SDLC/Build/tasks/B3.06-camera-studio.md) · [B3.11](../SDLC/Build/tasks/B3.11-integration.md)
+
+### 08/12/2026 · Fix B3.05 catalog Local và tích hợp B3.06
+
+Lệnh Expo cũ lấy URL Supabase hosted từ `.env.local`, trong khi dữ liệu kiểm thử nằm trong sandbox Local. Tệp cũng chỉ có biến R2 phía server và thiếu biến public mà Image Service đọc. Lệnh `local:web` và `local:iphone` dùng chung sandbox 56521, seed bổ sung, kiểm MIME/SHA-256 của từng object public R2 rồi ghi metadata bằng RPC hiện có. Xác minh 6 category active, 6 frame published và 12 asset. Một Metro cũ trên IPv6 cổng 8081 từng trả bundle trỏ hosted dù Metro Local lắng nghe IPv4, đã dừng phiên cũ và bổ sung kiểm cổng cho lệnh Local. Giữ dữ liệu và môi trường Cloud.
+
+Nối Home → Layout → Chụp không khung và Home → Thư viện → Dùng khung này vào cùng Camera Studio. Đọc lại Stitch Home Desktop/Mobile và cả năm HTML Camera Permission/Setup/Live. Giữ token B3.02, preview cạnh điều khiển trên Desktop, xếp dọc trên Mobile và hiển thị overlay nếu có. Khi đủ ảnh, chuyển dữ liệu ảnh tạm theo slot đến màn xác nhận bàn giao. B3.07 vẫn là bước xây luồng xem lại/chụp lại. Sửa cảnh báo text rỗng trong Camera Studio từng khiến hộp cảnh báo development che nút làm mới thư viện.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `node scripts/start-local.cjs verify` | Exit 0. 12/12 object public R2 khớp MIME và SHA-256, sandbox có 6/6 nhóm/khung, 12 metadata. |
+| `node tests/integration/catalog-local.cjs` và pgTAP `catalog.test.sql` | Exit 0. Kiểm login, từng tab, tìm kiếm/lọc, R2 thumbnail/overlay, snapshot offline, archive/restore và legacy fallback. pgTAP RLS 43/43 chạy sau khi test UI đã restore fixture. |
+| `node tests/integration/camera-studio-local.cjs` | Exit 0. Chromium camera giả lập chụp đủ 2 ảnh có khung/overlay và 3/4/6 ảnh không khung. Kiểm từ chối/thiếu/bận, retry, background, nhấn trùng, giữ slot, dừng stream và bàn giao. |
+| `PHOTOBOOTH_REAL_CAMERA=1` với bài Studio | Exit 0. Webcam thật chụp đủ 2/2 từ thư viện qua Camera Studio, dừng preview tại màn bàn giao. Theo dõi không có request ghi qua mạng trong phiên camera. |
+| Lint, TypeScript, Jest và prototype | Exit 0. 33/33 Jest. Prototype vẫn đạt hồi quy camera giả lập và PNG/JPG. |
+| Web export, audit ảnh và Expo Go iOS | Web export và audit đạt. Manifest và JS iOS tải được qua Wi‑Fi từ máy phát triển, endpoint sandbox qua LAN phản hồi. Chưa mở bằng Expo Go trên thiết bị thật. |
+
+B3.05 và B3.06 `READY_FOR_REVIEW`. Chờ một lượt kiểm hai luồng trên iPhone 15 Plus. [B3.05](../SDLC/Build/tasks/B3.05-home-frame-library.md) · [B3.06](../SDLC/Build/tasks/B3.06-camera-studio.md) · [Chạy Local](../README.md)
+
+### 09/12/2026 · Local Acceptance B3.06
+
+Người dùng xác nhận “Tôi đã kiểm thử iPhone, đạt” cho Camera Studio trên Expo Go. Chốt B3.06 `DONE` trong phạm vi Local với bằng chứng Web và xác nhận thiết bị trên. Không suy diễn phiên bản iOS hay kết quả riêng từng ca. Cổng B3.07 được mở. [Checklist B3.06](../SDLC/Build/tasks/B3.06-camera-studio.md)
