@@ -149,6 +149,14 @@ Hợp đồng bổ sung quy định R2 là nguồn ảnh động, PostgreSQL gi�
 
 Người dùng nghiệm thu Web Local và các ca đã thử trên iPhone 15 Plus. Báo cáo 14 mục iPhone trước đó là bằng chứng người dùng cho camera, R2, ghép, xuất/lưu và kích thước tệp. Phiên bản iOS và heap điện thoại chưa có số đo. Prototype bổ sung OS/lifecycle, kích thước ảnh nguồn, thời gian render và save cùng heap khả dụng. Chromium 158 cao nhất 1596 ms render trong năm tệp kiểm, heap JS sau lượt là 22,6 MiB. Camera giả lập, thiếu camera, từ chối quyền, lật, ghép và PNG/JPG đều qua hồi quy. Lượt đầu Chrome không ghi tệp khi ổ C hết chỗ. Chuyển TEMP/TMP sang ổ D và chạy lại đạt. Webcam thật, Mobile Web HTTPS, Android và các ca thiết bị chưa có bằng chứng chuyển TEST với trạng thái `DEFERRED`. B3.01 `DONE` 5/5 Local. [Ma trận](spike-report.md)
 
+### 08/12/2026 · Nghiệm thu B3.03 và báo cáo thiết bị
+
+Người dùng nghiệm thu B3.03 trong phạm vi DB & Backend đã kiểm chứng và duyệt Design System B3.02 cùng bố cục Login Desktop cho các màn Auth còn thiếu. B3.04 dùng Auth, PostgreSQL và RLS của B3.03. R2 không nằm trên đường chạy xác thực V1. [TASKS](../SDLC/Build/TASKS.md)
+
+Người dùng gửi báo cáo 14/14 PASS có tiêu đề Android nhưng ghi model iPhone 15 Plus. Bằng chứng được ghi cho iOS thật. Cả cấp quyền camera, preview, chụp, đổi camera trước/sau, thumbnail/overlay R2, alpha, cache offline, ghép khung, xuất PNG và JPG, lưu thư viện, lưới 1600 × 2400 và dải 800 × 2400 đều đạt theo báo cáo. Chưa có số phiên bản iOS, loại build, loại cache hoặc số byte tệp. B3.01 vẫn `BLOCKED` 3/5. B3.03.EXT vẫn `BLOCKED` 7/9. [Spike report](spike-report.md) · [B3.03.EXT](../SDLC/Build/tasks/B3.03.EXT-cloudflare-r2.md)
+
+Review tĩnh B3.03.EXT phát hiện quota của upload chỉ đối soát số byte sau khi R2 đã nhận PUT. Presigned PUT hiện ký `Content-Type` và `If-None-Match`, còn độ dài được so với reservation ở finalize. Cần xác thực giới hạn lúc ghi, rồi thử PUT vượt reservation từ client thật trên staging. Review chưa thử gửi object quá cỡ và chưa thay đổi code B3.03.EXT. [Presigner](../supabase/functions/frame-storage/storage.ts) · [Finalize](../supabase/functions/frame-storage/handler.ts)
+
 ### 08/12/2026 · B3.03.EXT giới hạn kích thước PUT
 
 Presigner ràng buộc số byte, MIME và PUT một lần cùng TTL 120 giây. Migration local `20261208000500_r2_upload_quota.sql` giữ quyền Admin, bổ sung quota byte theo tài khoản, tổng staging và dung lượng khung được DB quản lý, cùng tốc độ 5/phút. Finalize đối chiếu số byte, MIME và SHA-256 của bản verified. Object không hợp lệ giữ ở incoming cho cleanup sau hết reservation và khoảng đệm năm phút. Lifecycle 7 ngày hiện hành giữ vai trò dự phòng. Đã xóa đúng object probe do lượt thử tạo.
