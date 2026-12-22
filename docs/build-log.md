@@ -315,6 +315,12 @@ Người dùng xác nhận kiểm thử B3.08 trên iPhone thành công và yêu
 
 Playwright `node tests/integration/auth-local-signup.cjs` exit 0. Kiểm tạo tài khoản tổng hợp, vào Home, không nhận thư xác nhận, đăng xuất, đăng nhập lại, route xác nhận chuyển về Login và Mailpit nhận thư đặt lại mật khẩu. Dọn tài khoản và thư thử. Kiểm riêng bằng Supabase Auth xác nhận tài khoản cũ chưa xác nhận trả `email_not_confirmed`. Lint, TypeScript, Jest 40/40 và Expo export Web exit 0. Expo Go iOS trả manifest và bundle qua LAN. Chưa thử đăng ký bản này trên iPhone thật.
 
+### 22/12/2026 · B3.06 Hiển thị ảnh đã chụp trong Camera Studio
+
+Chuyển khung ảnh sang bản xem trước riêng bên phải Camera Studio trên Desktop và bên dưới trên màn hẹp. Camera hiển thị hình trực tiếp, bộ đếm và lưới tùy chọn. Bản xem trước dùng chung tọa độ ô và overlay với Photo Review. Mỗi ảnh vừa chụp được hiển thị theo slot, kể cả ảnh cuối trước khi tự chuyển sang Review. Ảnh đã chụp vẫn nằm trong khung khi dừng phiên.
+
+`node tests/integration/camera-studio-local.cjs` exit 0 trên Chromium với camera giả lập. Kiểm vị trí khung trên Desktop và màn hẹp, ca Winter Pine điền đủ bốn ô, dừng/tiếp tục với khung hai ô, luồng không khung và hồi quy Review, Editor, tải ảnh. Lint, TypeScript, Jest 40/40, Expo export Web và `git diff --check` đều đạt. Chưa chạy bản sửa trên thiết bị thật.
+
 ### 22/12/2026 · B3.05 Thư viện Krankt Atelier
 
 Theo yêu cầu 240 thiết kế có đủ bố cục 2/3/4/6 ảnh, bộ Atelier dùng 60 chủ đề, mỗi chủ đề có bốn biến thể trang trí. Sáu nhóm có 40 thiết kế mỗi nhóm. Tổng cộng 960 khung, 3.600 ô ảnh và 960 thumbnail. Đã kiểm tra MIME, CORS và SHA-256 khi đọc lại 1.920 PNG trên R2 staging (247.680.156 byte). Metadata của bộ khung nằm trong PostgreSQL Local. Git không chứa ảnh hay bản sao database. Clone mới chỉ có sáu khung seed nếu chưa khôi phục dữ liệu Local.

@@ -14,7 +14,7 @@ import { hasCompletePhotos } from '../../stores/studio-session';
 import { palette, radius, spacing, type } from '../../theme/tokens';
 import { layouts } from '../catalog/catalog-data';
 import { useStudio } from '../catalog/catalog-provider';
-import { StudioFrameOverlay } from './studio-frame-overlay';
+import { StudioCompositionPreview } from './studio-composition-preview';
 
 const timers = [3, 5, 10] as const;
 const clock = () => performance.now();
@@ -42,6 +42,7 @@ export function CameraStudio() {
   const [remaining, setRemaining] = useState(0);
   const running = phase === 'countdown' || phase === 'capturing';
   const mounted = phase === 'starting' || phase === 'ready' || running;
+  const complete = !retaking && layout !== undefined && hasCompletePhotos(layout, captures);
   const onCameraReady = useCallback(() => cameraReady(cameraId), [cameraId, cameraReady]);
   const onCameraError = useCallback(() => cameraFailed(cameraId, Platform.OS !== 'web'), [cameraId, cameraFailed]);
 
@@ -70,6 +71,13 @@ export function CameraStudio() {
   }, [cameraFailed, cameraId, focused, phase]);
 
   useEffect(() => {
+    if (!focused || !complete || !frame) return;
+    // Keep the last capture visible in the frame before handing off to Review.
+    const timeout = setTimeout(() => router.replace('/studio/review'), 1000);
+    return () => clearTimeout(timeout);
+  }, [complete, focused, frame, router]);
+
+  useEffect(() => {
     if (!focused || deadline === null) return;
     const update = () => {
       setRemaining(Math.max(1, Math.ceil((deadline - clock()) / 1000)));
@@ -94,7 +102,7 @@ export function CameraStudio() {
   if (!focused) return null;
   if (!layout || (frame && layout !== frame.layout)) return <Redirect href="/studio/layout" />;
   const { count, label } = layouts[layout];
-  if (!retaking && hasCompletePhotos(layout, captures)) return <Redirect href="/studio/review" />;
+  if (complete && !frame) return <Redirect href="/studio/review" />;
   if (retaking && retakeSlot === undefined) return null;
 
   const setup = !mounted && phase !== 'review';
@@ -115,11 +123,10 @@ export function CameraStudio() {
         </View>
         <View style={[styles.columns, desktop && styles.desktop]}>
           <View style={styles.main}>
-            <View style={styles.preview}>
+            <View testID="studio-camera-viewfinder" style={styles.preview}>
               {mounted ? <StudioCameraPreview key={cameraId} cameraRef={view} facing={facing}
                 onReady={onCameraReady} onError={onCameraError} /> :
                 <Text style={styles.previewLabel}>Camera đang tắt</Text>}
-              {mounted && frame && <StudioFrameOverlay key={frame.frameVersionId} frame={frame} />}
               {mounted && showGrid && <PortraitGrid />}
               {phase === 'countdown' && <View pointerEvents="none" style={styles.countdown}>
                 <Text accessibilityRole="timer" style={styles.countdownText}>{remaining || seconds}</Text>
@@ -130,7 +137,7 @@ export function CameraStudio() {
             </View>
             <Text accessibilityLiveRegion="polite" style={styles.progress}>{retaking
               ? 'Ảnh hiện tại được giữ đến khi chụp lại thành công.'
-              : `Đã chụp ${captures.length}/${count} ảnh`}</Text>
+              : `Đã chụp${complete ? ' đủ' : ''} ${captures.length}/${count} ảnh`}</Text>
             {message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null}
           </View>
           <Card style={desktop ? styles.desktopControls : undefined}>
@@ -145,7 +152,7 @@ export function CameraStudio() {
             <Text style={styles.muted}>Ảnh chụp được xử lý trên thiết bị.</Text>
             <Text style={[type.label, styles.ink]}>Hẹn giờ cho mỗi ảnh</Text>
             <View style={styles.actions}>{timers.map((value) => <Button key={value} label={`${value} giây`}
-              variant={seconds === value ? 'primary' : 'secondary'} disabled={running || phase === 'starting' || cameraPending}
+              variant={seconds === value ? 'primary' : 'secondary'} disabled={running || phase === 'starting' || cameraPending || complete}
               onPress={() => session.setTimer(value)} />)}</View>
             {mounted && <View style={styles.actions}>
               <Button label={showGrid ? 'Ẩn lưới' : 'Hiện lưới'} variant="secondary" onPress={() => setShowGrid(!showGrid)} />
@@ -158,7 +165,11 @@ export function CameraStudio() {
               <Button label={retaking ? 'Chụp lại ảnh' : captures.length ? 'Tiếp tục chụp' : 'Bắt đầu chụp'} icon="photo_camera"
                 disabled={phase !== 'ready' || cameraPending} onPress={() => session.start(clock())} />}
             {mounted && <Button label={running ? 'Dừng và giữ ảnh' : 'Tắt camera'} variant="tertiary" onPress={suspend} />}
-            <View style={styles.slots}>
+            {frame ? <View style={styles.framePreview}>
+              <Text accessibilityRole="header" style={[type.titleSmall, styles.ink]}>Xem trước khung ảnh</Text>
+              <StudioCompositionPreview layout={layout} frame={frame} photos={captures}
+                maxHeight={desktop ? 300 : 240} testID="camera-composition" />
+            </View> : <View style={styles.slots}>
               {Array.from({ length: count }, (_, index) => {
                 const photo = captures.find((item) => item.slotIndex === index);
                 return <View key={index} style={styles.slot}>
@@ -167,7 +178,7 @@ export function CameraStudio() {
                     <Text style={styles.muted}>{index + 1}</Text>}
                 </View>;
               })}
-            </View>
+            </View>}
           </Card>
         </View>
       </ResponsiveContainer>
@@ -195,6 +206,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   frame: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   frameText: { flex: 1, minWidth: 0 },
+  framePreview: { alignItems: 'center', gap: spacing.sm },
   thumbnail: { width: 42, height: 50, borderRadius: radius.sm, backgroundColor: palette.linen },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   slot: { width: 56, height: 56, overflow: 'hidden', borderRadius: radius.sm,

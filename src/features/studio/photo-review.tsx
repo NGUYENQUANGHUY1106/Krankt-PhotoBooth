@@ -9,34 +9,18 @@ import { Modal } from '../../components/feedback';
 import { ResponsiveContainer, useLayout } from '../../components/layout';
 import { hasCompletePhotos } from '../../stores/studio-session';
 import type { SlotPhoto } from '../../stores/studio-session';
-import { palette, radius, spacing, type } from '../../theme/tokens';
+import { palette, spacing, type } from '../../theme/tokens';
 import { layouts } from '../catalog/catalog-data';
 import type { FrameSnapshot, LayoutId } from '../catalog/catalog-data';
 import { useStudio } from '../catalog/catalog-provider';
-import { StudioFrameOverlay } from './studio-frame-overlay';
-import { studioComposition } from './studio-composition';
+import { StudioCompositionPreview } from './studio-composition-preview';
 
 function ReviewComposition({ layout, frame, photos }: {
   layout: LayoutId; frame?: FrameSnapshot; photos: readonly (SlotPhoto | undefined)[];
 }) {
-  const { width, height, slots, backgroundColor } = studioComposition(layout, frame);
   return <Card style={styles.compositionCard}>
     <Text accessibilityRole="header" style={styles.subtitle}>Xem trước bố cục</Text>
-    <View testID="review-composition" style={[styles.composition, {
-      width: Math.min(200, 420 * width / height), aspectRatio: width / height,
-      backgroundColor,
-    }]}>
-      {slots.map(({ slot_index: index, x, y, w, h }) => {
-        const photo = photos[index];
-        return <View key={index} style={[styles.compositionSlot, {
-          left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%`,
-        }]}>
-          {photo ? <Image source={{ uri: photo.uri }} contentFit="cover" style={StyleSheet.absoluteFill}
-            accessible={false} cachePolicy="none" enforceEarlyResizing /> : <Text style={styles.copy}>{index + 1}</Text>}
-        </View>;
-      })}
-      {frame && <StudioFrameOverlay key={frame.frameVersionId} frame={frame} />}
-    </View>
+    <StudioCompositionPreview layout={layout} frame={frame} photos={photos} maxHeight={420} testID="review-composition" />
     <Text style={styles.copy}>{frame?.name ?? 'Không khung'} · {layouts[layout].label}</Text>
   </Card>;
 }
@@ -123,9 +107,6 @@ const styles = StyleSheet.create({
   tile: { flexBasis: '48%', minWidth: 0 },
   desktopPreview: { width: 300 },
   compositionCard: { alignItems: 'center' },
-  composition: { position: 'relative', maxWidth: '100%', overflow: 'hidden',
-    borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm },
-  compositionSlot: { position: 'absolute', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: palette.linen },
   largePhoto: { width: '100%', height: 300 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   ink: { color: palette.ink },

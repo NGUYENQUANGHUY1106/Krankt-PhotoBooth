@@ -55,7 +55,7 @@ Stitch tham khảo: https://stitch.google.com/projects/3436699672499069556 . Kh�
 | S08 Home | `/home` | user | CTA chụp, nhóm khung, account menu/logout |
 | S09 Layout | `/studio/layout` | user | 2/3/4/6, preview, Chụp không khung hoặc Tiếp tục chọn khung |
 | S10 Frame | `/studio/frames` | user | Lọc category/layout, skeleton, empty, retry. Dùng khung chọn bố cục tương thích và mở Camera Studio. |
-| S11 Camera | `/studio/camera` | user | Permission, preview, overlay nếu có, countdown 3/5/10 giây, progress, đổi camera, cancel |
+| S11 Camera | `/studio/camera` | user | Permission, camera trực tiếp, countdown 3/5/10 giây, tiến độ, đổi camera, cancel. Bản xem trước khung tách khỏi camera và cập nhật theo từng ô đã chụp. Đặt bên phải trên Desktop, bên dưới ở màn hình hẹp. |
 | S12 Review | `/studio/review` | user | Slot preview, retake từng ảnh, confirm |
 | S13 Editor | `/studio/editor` | user | Filter, flip từng ảnh, frame tương thích, preview |
 | S14 Export | `/studio/export` | user | PNG/JPG, kích thước, render/loading, retry, download, new session |

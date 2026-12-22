@@ -79,7 +79,15 @@ async function main() {
     await button('Thử lại camera').click();
     const start = button('Bắt đầu chụp');
     await page.waitForFunction(() => Boolean(document.querySelector('video')?.srcObject?.getTracks().length));
-    await page.getByAltText('Lớp phủ khung ảnh').waitFor({ state: 'visible' });
+    const viewfinder = page.getByTestId('studio-camera-viewfinder');
+    const cameraComposition = page.getByTestId('camera-composition');
+    const framePhoto = (slot) => page.getByTestId(`camera-composition-slot-${slot}`).locator('img[src^="blob:"]');
+    const overlay = cameraComposition.getByAltText('Lớp phủ khung ảnh');
+    await overlay.waitFor({ state: 'visible' });
+    assert.equal(await viewfinder.getByAltText('Lớp phủ khung ảnh').count(), 0);
+    const mobileViewfinder = await viewfinder.boundingBox();
+    const mobileComposition = await cameraComposition.boundingBox();
+    assert.ok(mobileViewfinder && mobileComposition && mobileComposition.y > mobileViewfinder.y + mobileViewfinder.height);
     assert.equal(await button('Đổi camera').count(), 0);
     await page.evaluate(() => { window.__studioTestTracks = document.querySelector('video').srcObject.getTracks(); });
     await button('5 giây').click();
@@ -119,9 +127,12 @@ async function main() {
     await button('Bật camera').click();
     await start.click();
     await status('Đã chụp 1/2 ảnh').waitFor();
+    await framePhoto(1).waitFor({ state: 'visible' });
+    assert.equal(await framePhoto(2).count(), 0);
     await button('Dừng và giữ ảnh').click();
     await status('Camera đang tắt').waitFor();
     await status('Đã chụp 1/2 ảnh').waitFor();
+    await framePhoto(1).waitFor({ state: 'visible' });
     await button('Bật camera').click();
     await button('Tiếp tục chụp').click();
     await status('Đã chụp đủ 2/2 ảnh').waitFor();
@@ -281,6 +292,33 @@ async function main() {
     await page.goto(origin + '/studio/editor');
     await page.waitForURL('**/studio/layout');
     console.log('PASS direct Editor visit without session photos is redirected to layout.');
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(origin + '/home');
+    await button('Khám phá khung').click();
+    await field('Tìm khung').fill('Winter Pine');
+    await button(/Winter Pine,/).click();
+    await button('Dùng khung này').click();
+    await page.waitForURL('**/studio/camera');
+    await overlay.waitFor({ state: 'visible' });
+    const desktopViewfinder = await viewfinder.boundingBox();
+    const desktopComposition = await cameraComposition.boundingBox();
+    assert.ok(desktopViewfinder && desktopComposition && desktopComposition.x >= desktopViewfinder.x + desktopViewfinder.width);
+    assert.equal(await viewfinder.getByAltText('Lớp phủ khung ảnh').count(), 0);
+    await button('Bật camera').click();
+    await start.click();
+    const frameSources = new Set();
+    for (const slot of [1, 2, 3, 4]) {
+      const photo = framePhoto(slot);
+      await photo.waitFor({ state: 'visible' });
+      frameSources.add(await photo.getAttribute('src'));
+      if (slot < 4) assert.equal(await framePhoto(slot + 1).count(), 0);
+    }
+    assert.equal(frameSources.size, 4);
+    await page.waitForURL('**/studio/review');
+    await status('Đã chụp đủ 4/4 ảnh').waitFor();
+    assert.deepEqual(writes, []);
+    console.log('PASS Winter Pine frame sits to the right and fills each of four slots before Review.');
   } finally {
     await browser?.close();
     assert.ok((await fetch(api + '/auth/v1/admin/users/' + id, { method: 'DELETE', headers })).ok);
