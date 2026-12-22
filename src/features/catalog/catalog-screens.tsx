@@ -198,9 +198,10 @@ function FrameLibraryContent({ selecting, frameParam }: { selecting: boolean; fr
   const layout = selecting ? current : filterLayout;
 
   useEffect(() => {
+    if (text === search) return;
     const timer = setTimeout(() => { setSearch(text); setPage(0); }, 250);
     return () => clearTimeout(timer);
-  }, [text]);
+  }, [text, search]);
   const categories = useQuery({
     queryKey: ['categories', auth.session?.user.id], enabled: Boolean(auth.client),
     queryFn: ({ signal }) => {

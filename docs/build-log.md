@@ -300,3 +300,11 @@ Chạy lại lint, TypeScript, Jest 34/34, hai bài tích hợp catalog/Camera S
 ### 09/12/2026 · Nghiệm thu Local B3.08
 
 Người dùng xác nhận kiểm thử B3.08 trên iPhone thành công và yêu cầu tiếp tục. Chốt `DONE` Local với bằng chứng Web, CanvasKit và xác nhận thiết bị. Phiên bản iOS và kết quả chi tiết từng ca chưa được báo riêng.
+
+### 22/12/2026 · B3.05 Thư viện Krankt Atelier
+
+Theo yêu cầu 240 thiết kế có đủ bố cục 2/3/4/6 ảnh, bộ Atelier dùng 60 chủ đề, mỗi chủ đề có bốn biến thể trang trí. Sáu nhóm có 40 thiết kế mỗi nhóm. Tổng cộng 960 khung, 3.600 ô ảnh và 960 thumbnail. Đã kiểm tra MIME, CORS và SHA-256 khi đọc lại 1.920 PNG trên R2 staging (247.680.156 byte). Metadata của bộ khung nằm trong PostgreSQL Local. Git không chứa ảnh hay bản sao database. Clone mới chỉ có sáu khung seed nếu chưa khôi phục dữ liệu Local.
+
+PostgREST với tài khoản thử đọc 966 khung qua 41 trang. Kiểm tra cả bốn bố cục của từng thiết kế, số ô và key của hai loại tài nguyên. Trên Web Local, Chromium tìm Blush Ribbon, lọc dải 4 ảnh, chụp bằng camera giả lập rồi qua Review, Editor và tạo PNG 800 × 2400 trong bộ nhớ. Chưa thử bộ mới trên iPhone.
+
+Sửa bộ hẹn giờ tìm kiếm đặt lại trang ngay sau khi mở thư viện. Hai bài Playwright phân biệt sáu khung seed với thư viện lớn. `node tests/integration/catalog-local.cjs` đạt trên Chromium, gồm phân trang, kiểm ma trận Atelier, lọc, ẩn và khôi phục khung mẫu, fallback cùng phiên bản và năm kích thước màn hình. Lần đo từ tab đến thẻ đầu tiên là 236 ms trên Local. `node tests/integration/camera-studio-local.cjs` đạt trên workspace tích hợp, gồm tìm khung và đổi khung ngoài trang đầu. Lint, typecheck, Jest 40/40 và Expo export Web đạt. Người dùng yêu cầu commit và push sau báo cáo bộ khung.

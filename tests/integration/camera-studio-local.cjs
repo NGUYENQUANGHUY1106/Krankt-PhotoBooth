@@ -3,12 +3,12 @@ const { execFileSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const { chromium } = require('playwright-core');
 
-const api = 'http://127.0.0.1:56521';
 const origin = 'http://localhost:8081';
 const realCamera = process.env.PHOTOBOOTH_REAL_CAMERA === '1';
 const local = JSON.parse(execFileSync(process.execPath, ['node_modules/supabase/dist/supabase.js', 'status',
   '--workdir', '.expo/b304-sandbox', '-o', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
-assert.equal(local.API_URL, api);
+const api = local.API_URL;
+assert.match(api, /^http:\/\/127\.0\.0\.1:\d+$/);
 assert.ok(local.SERVICE_ROLE_KEY);
 const token = local.SERVICE_ROLE_KEY;
 const headers = { apikey: token, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
@@ -35,6 +35,7 @@ async function main() {
     await field('Mật khẩu').fill(password);
     await button('Đăng nhập').click();
     await button('Khám phá khung').click();
+    await field('Tìm khung').fill('Quiet White');
     await button(/Quiet White,/).click();
     await button('Dùng khung này').click();
     await page.waitForURL('**/studio/camera');
@@ -190,9 +191,20 @@ async function main() {
     await button('Bỏ lật ảnh 2').waitFor();
     await button('Đổi khung').click();
     const editorFrames = page.getByRole('dialog');
-    await editorFrames.getByRole('button', { name: 'Rose Pair, Cặp đôi' }).waitFor();
-    assert.equal(await editorFrames.getByRole('button', { name: /Seoul Paper/ }).count(), 0);
-    await editorFrames.getByRole('button', { name: 'Rose Pair, Cặp đôi' }).click();
+    async function pickRosePair() {
+      const rose = editorFrames.getByRole('button', { name: 'Rose Pair, Cặp đôi' });
+      const next = editorFrames.getByRole('button', { name: 'Trang sau' });
+      for (;;) {
+        await rose.or(next).first().waitFor();
+        assert.equal(await editorFrames.getByRole('button', { name: /Seoul Paper/ }).count(), 0);
+        if (await rose.isVisible()) return rose.click();
+        const firstCard = editorFrames.getByRole('button', { name: /, / }).first();
+        const label = await firstCard.getAttribute('aria-label');
+        await next.click();
+        await editorFrames.getByRole('button', { name: label, exact: true }).waitFor({ state: 'hidden' });
+      }
+    }
+    await pickRosePair();
     await status('Rose Pair · 1600 × 2400 px').waitFor();
     await button('Về xem lại ảnh').click();
     await page.waitForURL('**/studio/review');
@@ -211,7 +223,7 @@ async function main() {
     await button('Không dùng khung').click();
     await status('Không khung · 1600 × 2400 px').waitFor();
     await button('Đổi khung').click();
-    await editorFrames.getByRole('button', { name: 'Rose Pair, Cặp đôi' }).click();
+    await pickRosePair();
     await editorFrames.getByRole('alert').filter({ hasText: 'Chưa tải được khung này' }).waitFor();
     await button('Đóng hộp thoại').click();
     await status('Không khung · 1600 × 2400 px').waitFor();
