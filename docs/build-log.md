@@ -145,9 +145,11 @@ Rà soát 12 PNG CC0 trong `supabase/fixtures/frame-public/` và 5 JPG tại `de
 
 Hợp đồng bổ sung quy định R2 là nguồn ảnh động, PostgreSQL giữ key và metadata, Web/Mobile đọc qua Image Service với cache, lazy loading và thumbnail. B3.05 tích hợp catalog tại runtime. B3.10 yêu cầu backend xác thực cho thêm, sửa và xóa khung, có ca nghiệm thu khung mới trên bản app hiện hành. B3.11 kiểm hồi quy quyền riêng tư camera, còn cổng B5 kiểm ảnh production. Lượt này chỉ ghi metadata vào Supabase local. Chưa áp dụng migration, deploy hoặc chuyển dữ liệu trên production. B3.03.EXT giữ `BLOCKED` 7/9. [TASKS](../SDLC/Build/TASKS.md) · [Luồng Admin](../SDLC/Build/tasks/B3.10-admin-system.md) · [Kế hoạch cutover](storage-migration-plan.md)
 
-### 08/12/2026 · Local Acceptance B3.01
+## 08/12/2026 · B3.04 kiểm tra điều kiện bắt đầu
 
-Người dùng nghiệm thu Web Local và các ca đã thử trên iPhone 15 Plus. Báo cáo 14 mục iPhone trước đó là bằng chứng người dùng cho camera, R2, ghép, xuất/lưu và kích thước tệp. Phiên bản iOS và heap điện thoại chưa có số đo. Prototype bổ sung OS/lifecycle, kích thước ảnh nguồn, thời gian render và save cùng heap khả dụng. Chromium 158 cao nhất 1596 ms render trong năm tệp kiểm, heap JS sau lượt là 22,6 MiB. Camera giả lập, thiếu camera, từ chối quyền, lật, ghép và PNG/JPG đều qua hồi quy. Lượt đầu Chrome không ghi tệp khi ổ C hết chỗ. Chuyển TEMP/TMP sang ổ D và chạy lại đạt. Webcam thật, Mobile Web HTTPS, Android và các ca thiết bị chưa có bằng chứng chuyển TEST với trạng thái `DEFERRED`. B3.01 `DONE` 5/5 Local. [Ma trận](spike-report.md)
+B3.02 đã nghiệm thu. B3.03 có 6/6 subtask có bằng chứng local và đang ở `READY_FOR_REVIEW`. B3.04 ở `BLOCKED` 0/8 theo dependency yêu cầu cả hai task đạt `DONE`. Đã yêu cầu nghiệm thu B3.03 và duyệt phương án dùng Design System B3.02 cho các thiết kế còn thiếu. [TASKS](../SDLC/Build/TASKS.md) · [Checklist B3.04](../SDLC/Build/tasks/B3.04-authentication.md)
+
+Đọc HTML qua Stitch MCP của Login Desktop/Mobile và Register, Verify, Forgot, Reset Mobile. Các màn có tham chiếu hỗ trợ form email/mật khẩu và xác minh/khôi phục. Spec giới hạn phạm vi ở email/mật khẩu. Stitch còn thiếu Desktop cho bốn form Mobile và thiếu Callback, Settings, Forbidden. Lint, TypeScript và Jest 17/17 đạt trên mã nguồn hiện hành. Docker local phản hồi, danh sách ADB trống. Chưa triển khai hoặc chạy kiểm thử các luồng B3.04. [Đối chiếu thiết kế](design-audit.md)
 
 ### 08/12/2026 · Nghiệm thu B3.03 và báo cáo thiết bị
 
@@ -163,16 +165,6 @@ Presigner ràng buộc số byte, MIME và PUT một lần cùng TTL 120 giây. 
 
 R2 staging trả 403 cho ba ca khác số byte hoặc MIME, Chromium gửi Blob có chiều dài chuẩn cho hai PUT đồng thời nhận 200 và 412. HEAD/GET khớp số byte/MIME/SHA-256. Trên PostgREST local, tám reservation đồng thời cho cùng tài khoản cho năm HTTP 200 và ba HTTP 429. Deno 4/4 và pgTAP 76/76 đạt. Native upload chưa kiểm. Nếu HTTP client native không hỗ trợ body có độ dài cố định, dùng backend xác thực đếm byte theo stream trước khi ghi R2. Không áp dụng migration, cấu hình bucket hoặc deploy Edge lên production. [Checklist R2](../SDLC/Build/tasks/B3.03.EXT-cloudflare-r2.md) · [Cloudflare R2 Presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 
-### 08/12/2026 · Local Acceptance B3.03.EXT
-
-Người dùng chấp nhận bằng chứng R2 staging, CORS, lifecycle 7 ngày, Signed PUT Web, quota, MIME, checksum, cache và ca đọc/lưu đã báo trên iPhone. `node tests/integration/r2-rollback.cjs` kiểm R2 → Supabase Storage legacy local → R2, 12/12 ảnh khớp MIME, số byte và SHA-256 ở mỗi lượt. Postgres local giữ nguyên manifest. Đọc trực tiếp manifest bằng Postgres của container thử nghiệm vì service role qua Data API không có quyền đọc bảng trong cấu hình này. Lượt rollback dùng fixture hiện hữu, không tạo object mới cần dọn. Native PUT, Android thật, cutover và rollback production `DEFERRED`. B3.03.EXT `DONE` 9/9 Local/R2 staging. [Checklist](../SDLC/Build/tasks/B3.03.EXT-cloudflare-r2.md)
-
-## 08/12/2026 · B3.04 kiểm tra điều kiện bắt đầu
-
-B3.02 đã nghiệm thu. B3.03 có 6/6 subtask có bằng chứng local và đang ở `READY_FOR_REVIEW`. B3.04 ở `BLOCKED` 0/8 theo dependency yêu cầu cả hai task đạt `DONE`. Đã yêu cầu nghiệm thu B3.03 và duyệt phương án dùng Design System B3.02 cho các thiết kế còn thiếu. [TASKS](../SDLC/Build/TASKS.md) · [Checklist B3.04](../SDLC/Build/tasks/B3.04-authentication.md)
-
-Đọc HTML qua Stitch MCP của Login Desktop/Mobile và Register, Verify, Forgot, Reset Mobile. Các màn có tham chiếu hỗ trợ form email/mật khẩu và xác minh/khôi phục. Spec giới hạn phạm vi ở email/mật khẩu. Stitch còn thiếu Desktop cho bốn form Mobile và thiếu Callback, Settings, Forbidden. Lint, TypeScript và Jest 17/17 đạt trên mã nguồn hiện hành. Docker local phản hồi, danh sách ADB trống. Chưa triển khai hoặc chạy kiểm thử các luồng B3.04. [Đối chiếu thiết kế](design-audit.md)
-
 ### 08/12/2026 · B3.04 triển khai và xác minh local
 
 Thêm màn Auth trong Expo Router và các màn Callback, Settings, Forbidden. Dùng mẫu form và token B3.02, bố cục Desktop hai cột với hero tĩnh đã có. Thêm PKCE, adapter Web và SecureStore native, lifecycle refresh, guard theo hydration và phục hồi mật khẩu. Home chỉ cung cấp điểm đến xác thực và đường dẫn cài đặt cho B3.04. Catalog thuộc B3.05. Migration `20261208000400_account_auth.sql` thêm RPC role và rate limit xóa tài khoản. Edge kiểm JWT, mật khẩu và thao tác đúng caller, dùng Supabase Auth xóa hồ sơ theo FK và giữ dữ liệu khung nghiệp vụ.
@@ -186,10 +178,6 @@ Thêm màn Auth trong Expo Router và các màn Callback, Settings, Forbidden. D
 | Cloud và thiết bị | Auth settings trên Cloud trả 200, bật email và yêu cầu xác minh. Chưa gửi email Cloud, chưa áp dụng migration hay deploy. Chưa kiểm timestamp hết hạn thật của link, SMTP công khai, deep link và SecureStore trên Development Build Android/iOS. |
 
 B3.04 `BLOCKED` 6/8, giữ .05 và .06 mở. Bằng chứng iPhone của B3.01/B3.03.EXT không xác nhận luồng Auth. [B3.04](../SDLC/Build/tasks/B3.04-authentication.md) · [TASKS](../SDLC/Build/TASKS.md)
-
-### 08/12/2026 · Local Acceptance B3.04
-
-Người dùng chấp nhận Web Auth và mail sandbox. `node tests/integration/auth-expiry-session.cjs` trên stack Supabase local kiểm link xác minh hết hạn theo timestamp của tài khoản tổng hợp, link mới xác minh thành công, refresh token được xoay, logout dọn session và refresh sau logout bị từ chối. Tài khoản thử được xóa cuối test. Jest mock SecureStore kiểm lỗi đọc, dữ liệu chia chunk bị thiếu và xóa dữ liệu. B3.04 `DONE` 8/8 Local. Cấu hình Cloud chỉ kiểm đọc Auth settings HTTP 200, email bật và tự xác minh tắt. API công khai không trả SMTP. Android Gradle prebuild đã tạo project local, assembleDebug dừng do ổ C hết chỗ khi cài NDK 27.1.12297006. APK, iOS Development Build, deep link, SecureStore thiết bị, SMTP/HTTPS và allowlist public đều `DEFERRED`. Không thay đổi config Cloud. [Checklist](../SDLC/Build/tasks/B3.04-authentication.md) · [Kế hoạch TEST/DEPLOY](../SDLC/Build/tasks/B3.11-integration.md)
 
 ### 08/12/2026 · Quy trình Git và B3.05 Home/Catalog
 
@@ -206,6 +194,18 @@ Mã chính nằm ở `src/features/catalog/`, `src/stores/studio-session.ts` và
 
 B3.05 `READY_FOR_REVIEW` 5/5 trong phạm vi Web, R2 staging và native bundle. Chưa stage hoặc commit. Khi chuẩn bị commit riêng, tách dependency B3.05 trong `package.json` và lockfile, cùng phần nối Home/provider trong `app/(user)/`, khỏi mã Auth B3.04 đang chờ nghiệm thu. Kiểm tra bản commit độc lập build được trước khi push. Không có thao tác deploy production. [B3.05](../SDLC/Build/tasks/B3.05-home-frame-library.md) · [TASKS](../SDLC/Build/TASKS.md)
 
+### 08/12/2026 · Local Acceptance B3.01
+
+Người dùng nghiệm thu Web Local và các ca đã thử trên iPhone 15 Plus. Báo cáo 14 mục iPhone trước đó là bằng chứng người dùng cho camera, R2, ghép, xuất/lưu và kích thước tệp. Phiên bản iOS và heap điện thoại chưa có số đo. Prototype bổ sung OS/lifecycle, kích thước ảnh nguồn, thời gian render và save cùng heap khả dụng. Chromium 158 cao nhất 1596 ms render trong năm tệp kiểm, heap JS sau lượt là 22,6 MiB. Camera giả lập, thiếu camera, từ chối quyền, lật, ghép và PNG/JPG đều qua hồi quy. Lượt đầu Chrome không ghi tệp khi ổ C hết chỗ. Chuyển TEMP/TMP sang ổ D và chạy lại đạt. Webcam thật, Mobile Web HTTPS, Android và các ca thiết bị chưa có bằng chứng chuyển TEST với trạng thái `DEFERRED`. B3.01 `DONE` 5/5 Local. [Ma trận](spike-report.md)
+
+### 08/12/2026 · Local Acceptance B3.03.EXT
+
+Người dùng chấp nhận bằng chứng R2 staging, CORS, lifecycle 7 ngày, Signed PUT Web, quota, MIME, checksum, cache và ca đọc/lưu đã báo trên iPhone. `node tests/integration/r2-rollback.cjs` kiểm R2 → Supabase Storage legacy local → R2, 12/12 ảnh khớp MIME, số byte và SHA-256 ở mỗi lượt. Postgres local giữ nguyên manifest. Đọc trực tiếp manifest bằng Postgres của container thử nghiệm vì service role qua Data API không có quyền đọc bảng trong cấu hình này. Lượt rollback dùng fixture hiện hữu, không tạo object mới cần dọn. Native PUT, Android thật, cutover và rollback production `DEFERRED`. B3.03.EXT `DONE` 9/9 Local/R2 staging. [Checklist](../SDLC/Build/tasks/B3.03.EXT-cloudflare-r2.md)
+
+### 08/12/2026 · Local Acceptance B3.04
+
+Người dùng chấp nhận Web Auth và mail sandbox. `node tests/integration/auth-expiry-session.cjs` trên stack Supabase local kiểm link xác minh hết hạn theo timestamp của tài khoản tổng hợp, link mới xác minh thành công, refresh token được xoay, logout dọn session và refresh sau logout bị từ chối. Tài khoản thử được xóa cuối test. Jest mock SecureStore kiểm lỗi đọc, dữ liệu chia chunk bị thiếu và xóa dữ liệu. B3.04 `DONE` 8/8 Local. Cấu hình Cloud chỉ kiểm đọc Auth settings HTTP 200, email bật và tự xác minh tắt. API công khai không trả SMTP. Android Gradle prebuild đã tạo project local, assembleDebug dừng do ổ C hết chỗ khi cài NDK 27.1.12297006. APK, iOS Development Build, deep link, SecureStore thiết bị, SMTP/HTTPS và allowlist public đều `DEFERRED`. Không thay đổi config Cloud. [Checklist](../SDLC/Build/tasks/B3.04-authentication.md) · [Kế hoạch TEST/DEPLOY](../SDLC/Build/tasks/B3.11-integration.md)
+
 ### 08/12/2026 · Tiếp tục B3.05 sau Local Acceptance
 
 `node tests/integration/catalog-local.cjs` exit 0 với Chromium và Supabase local/R2 staging. Giữ guard, sáu nhóm, bốn bố cục, phân trang, filter/search, fallback legacy cùng version, ảnh R2, archive/restore và snapshot offline. Tile đầu tiên hiển thị sau 383 ms từ CTA trên local. B3.05 vẫn `READY_FOR_REVIEW` 5/5, chưa nằm trong các commit nghiệm thu B3.01/B3.03.EXT/B3.04. [Checklist](../SDLC/Build/tasks/B3.05-home-frame-library.md)
@@ -213,6 +213,19 @@ B3.05 `READY_FOR_REVIEW` 5/5 trong phạm vi Web, R2 staging và native bundle. 
 ### 08/12/2026 · Local Acceptance B3.05
 
 Người dùng duyệt commit và push riêng B3.05 sau kiểm thử báo cáo. Chuyển `DONE` 5/5 với phạm vi Web Local và R2 staging cùng evidence bundle Android/iOS. Thiết bị thật và đo catalog trước phát hành giữ `DEFERRED`. [TASKS](../SDLC/Build/TASKS.md) · [B3.11](../SDLC/Build/tasks/B3.11-integration.md)
+
+### 08/12/2026 · B3.06 Camera Studio
+
+Camera Studio đọc frame snapshot của B3.05 và chuẩn hóa ảnh tạm theo slot trong Zustand. Chụp tuần tự với deadline đơn điệu 3/5/10, guard camera chưa ready và khóa capture đồng thời. Cancel, blur, background, logout và các kết quả đến muộn có cleanup. Web dùng MediaDevices ở adapter riêng để dừng stream kể cả khi trình duyệt trả camera sau lúc đã hủy. Native dùng Expo CameraView. Khi đủ slot, chuyển sang route bàn giao Review. Đọc HTML của 5 thiết kế Stitch trong checklist.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Lint, TypeScript, Jest | ESLint, `tsc --noEmit` và Jest 31/31 đạt bằng Node trực tiếp. Dùng Node vì npm shim TypeScript trên Windows trả lỗi tìm file. Unit bao phủ 2/3/4/6 slot, 3/5/10 giây, hủy, kết quả cũ, ảnh tạm và đổi camera thất bại. |
+| `node tests/integration/camera-studio-local.cjs` | Exit 0 với Chromium 158, camera tổng hợp, tài khoản Supabase local và fixture catalog. Kiểm guard, từ chối/thiếu/bận, retry, background, stream trả muộn, nhấn trùng, giữ ảnh đã chụp, Review 2/2 và không ghi dữ liệu ảnh qua mạng. |
+| `node tests/integration/prototype-web.cjs` | Exit 0. Prototype B3.01 vẫn qua camera giả lập, từ chối quyền, thiếu camera và xuất PNG/JPG đúng pixel/kích thước. |
+| Expo export và ảnh bundle | Xuất Web/Android/iOS và cổng kiểm ảnh production. |
+
+B3.06 `READY_FOR_REVIEW` 5/5 trong phạm vi Local. Kiểm Camera Studio trên webcam/thiết bị thật và Mobile Web HTTPS ghi ở ma trận B3.11. [Checklist B3.06](../SDLC/Build/tasks/B3.06-camera-studio.md) · [B3.11](../SDLC/Build/tasks/B3.11-integration.md)
 
 ### 08/12/2026 · Reopen/Fix B3.05 sau phản hồi iPhone
 
@@ -228,29 +241,6 @@ Route gốc trước đây mở Landing minh họa. Các mục trên Landing ch�
 | `npx expo export --platform web` và kiểm ảnh production | Exit 0. Bundle Web không chứa mã các công cụ dev, kiểm ảnh production đạt. |
 
 Lượt kiểm overlay trên cổng 8082 bị CORS vì staging chỉ cho phép origin localhost:8081. Chạy lại đúng origin đã duyệt và đạt. Không sửa thiết lập Cloud. Chưa chạy lại Expo Go bản sửa trên iPhone. Giữ commit cũ `c0e28ea` và trạng thái `READY_FOR_REVIEW` cho bản sửa. [Checklist B3.05](../SDLC/Build/tasks/B3.05-home-frame-library.md)
-
-### 09/12/2026 · Khởi động Local cho iPhone
-
-`local:iphone` dừng trước Metro vì Docker Engine Linux chưa chạy. Đã mở Docker Desktop và bổ sung kiểm tra Docker trước khi khởi động Supabase trong `scripts/start-local.cjs`. Kiểm lỗi Engine giả lập cho đúng thông báo và exit 1. Chạy lại lệnh iPhone thật, xác minh Supabase sandbox cổng 56521 qua IP Wi‑Fi, manifest Expo Go và bundle iOS tại cổng 8083. Lint đạt. Vẫn chờ chạy ứng dụng trên iPhone thật.
-
-### 09/12/2026 · Kiểm tra thư xác nhận Local
-
-Mailpit cổng 56524 đã nhận thư xác nhận từ sandbox trước lượt kiểm tra. Chạy Chromium trên `localhost:8081` với tài khoản tổng hợp. Đăng ký nhận thư, gửi lại sau 60 giây nhận thư mới, bấm liên kết trong cùng trình duyệt vào Home và đăng nhập được từ ngữ cảnh trình duyệt mới. Test exit 0 và đã dọn tài khoản tổng hợp. README ghi cách lấy thư trong Mailpit và dùng tài khoản đã xác minh để đăng nhập Expo Go. SMTP bên ngoài và deep link Expo Go chưa được kiểm trong lượt này.
-
-Nghiệm thu B3.05 Local dựa trên Web catalog/navigation và luồng tích hợp đã xác nhận. Giữ ca thiết bị chi tiết trong B3.11.
-
-### 08/12/2026 · B3.06 Camera Studio
-
-Camera Studio đọc frame snapshot của B3.05 và chuẩn hóa ảnh tạm theo slot trong Zustand. Chụp tuần tự với deadline đơn điệu 3/5/10, guard camera chưa ready và khóa capture đồng thời. Cancel, blur, background, logout và các kết quả đến muộn có cleanup. Web dùng MediaDevices ở adapter riêng để dừng stream kể cả khi trình duyệt trả camera sau lúc đã hủy. Native dùng Expo CameraView. Khi đủ slot, chuyển sang route bàn giao Review. Đọc HTML của 5 thiết kế Stitch trong checklist.
-
-| Kiểm tra | Kết quả |
-|---|---|
-| Lint, TypeScript, Jest | ESLint, `tsc --noEmit` và Jest 31/31 đạt bằng Node trực tiếp. Dùng Node vì npm shim TypeScript trên Windows trả lỗi tìm file. Unit bao phủ 2/3/4/6 slot, 3/5/10 giây, hủy, kết quả cũ, ảnh tạm và đổi camera thất bại. |
-| `node tests/integration/camera-studio-local.cjs` | Exit 0 với Chromium 158, camera tổng hợp, tài khoản Supabase local và fixture catalog. Kiểm guard, từ chối/thiếu/bận, retry, background, stream trả muộn, nhấn trùng, giữ ảnh đã chụp, Review 2/2 và không ghi dữ liệu ảnh qua mạng. |
-| `node tests/integration/prototype-web.cjs` | Exit 0. Prototype B3.01 vẫn qua camera giả lập, từ chối quyền, thiếu camera và xuất PNG/JPG đúng pixel/kích thước. |
-| Expo export và ảnh bundle | Xuất Web/Android/iOS và cổng kiểm ảnh production. |
-
-B3.06 `READY_FOR_REVIEW` 5/5 trong phạm vi Local. Kiểm Camera Studio trên webcam/thiết bị thật và Mobile Web HTTPS ghi ở ma trận B3.11. [Checklist B3.06](../SDLC/Build/tasks/B3.06-camera-studio.md) · [B3.11](../SDLC/Build/tasks/B3.11-integration.md)
 
 ### 08/12/2026 · Fix B3.05 catalog Local và tích hợp B3.06
 
@@ -268,6 +258,14 @@ Nối Home → Layout → Chụp không khung và Home → Thư viện → Dùng
 | Web export, audit ảnh và Expo Go iOS | Web export và audit đạt. Manifest và JS iOS tải được qua Wi‑Fi từ máy phát triển, endpoint sandbox qua LAN phản hồi. Chưa mở bằng Expo Go trên thiết bị thật. |
 
 B3.05 và B3.06 `READY_FOR_REVIEW`. Chờ một lượt kiểm hai luồng trên iPhone 15 Plus. [B3.05](../SDLC/Build/tasks/B3.05-home-frame-library.md) · [B3.06](../SDLC/Build/tasks/B3.06-camera-studio.md) · [Chạy Local](../README.md)
+
+### 09/12/2026 · Khởi động Local cho iPhone
+
+`local:iphone` dừng trước Metro vì Docker Engine Linux chưa chạy. Đã mở Docker Desktop và bổ sung kiểm tra Docker trước khi khởi động Supabase trong `scripts/start-local.cjs`. Kiểm lỗi Engine giả lập cho đúng thông báo và exit 1. Chạy lại lệnh iPhone thật, xác minh Supabase sandbox cổng 56521 qua IP Wi‑Fi, manifest Expo Go và bundle iOS tại cổng 8083. Lint đạt. Vẫn chờ chạy ứng dụng trên iPhone thật.
+
+### 09/12/2026 · Kiểm tra thư xác nhận Local
+
+Mailpit cổng 56524 đã nhận thư xác nhận từ sandbox trước lượt kiểm tra. Chạy Chromium trên `localhost:8081` với tài khoản tổng hợp. Đăng ký nhận thư, gửi lại sau 60 giây nhận thư mới, bấm liên kết trong cùng trình duyệt vào Home và đăng nhập được từ ngữ cảnh trình duyệt mới. Test exit 0 và đã dọn tài khoản tổng hợp. README ghi cách lấy thư trong Mailpit và dùng tài khoản đã xác minh để đăng nhập Expo Go. SMTP bên ngoài và deep link Expo Go chưa được kiểm trong lượt này.
 
 ### 09/12/2026 · Local Acceptance B3.06
 
@@ -290,7 +288,9 @@ B3.07 `READY_FOR_REVIEW` 4/4. Bằng chứng iPhone của lượt này thuộc B
 
 Chạy lại lint, TypeScript, Jest 34/34, hai bài tích hợp catalog/Camera Studio–Photo Review và prototype renderer trên Web Local. Tất cả exit 0. Kiểm bundle iOS mới nhất qua Metro LAN cổng 8083 từ máy phát triển, có Photo Review. iPhone thật còn chờ kết quả hoặc phê duyệt chuyển ca sang TEST. `origin/master` trùng HEAD, đã kiểm TypeScript trên bản tách B3.05 trong worktree riêng để chuẩn bị commit theo task. B3.08 `BLOCKED` theo cổng nghiệm thu B3.07 và thứ tự push người dùng yêu cầu. [TASKS](../SDLC/Build/TASKS.md)
 
-09/12/2026 · Người dùng xác nhận B3.07 đã kiểm thử thành công và yêu cầu tiếp tục. Chốt B3.07 Local. Nhận luồng tích hợp B3.05 trong phạm vi đã kiểm chứng.
+### 09/12/2026 · Nghiệm thu B3.07 và push B3.05–B3.07
+
+Người dùng xác nhận B3.07 đã kiểm thử thành công và yêu cầu tiếp tục. Chốt B3.07 Local và nhận bản sửa B3.05 theo Web Local cùng luồng Camera Studio/Review đã được xác nhận. Ghi riêng các ca thiết bị còn thiếu. Kiểm TypeScript và rà bí mật mỗi commit tách riêng tại worktree. Push fast-forward `749a9b3` B3.05, `1730aa5` B3.06 và `10d0974` B3.07. Xác minh remote master tại `10d0974`.
 
 ### 09/12/2026 · B3.08 Photo Editor
 
