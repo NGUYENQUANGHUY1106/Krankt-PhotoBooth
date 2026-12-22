@@ -309,6 +309,12 @@ Người dùng xác nhận B3.07 đã kiểm thử thành công và yêu cầu t
 
 Người dùng xác nhận kiểm thử B3.08 trên iPhone thành công và yêu cầu tiếp tục. Chốt `DONE` Local với bằng chứng Web, CanvasKit và xác nhận thiết bị. Phiên bản iOS và kết quả chi tiết từng ca chưa được báo riêng.
 
+### 19/12/2026 · B3.04 Bỏ xác nhận email khi đăng ký Local
+
+`local:web` và `local:iphone` dùng Supabase sandbox tự xác nhận tài khoản mới. Launcher đối chiếu cài đặt Auth đang chạy và dừng riêng sandbox có backup trước khi khởi động lại nếu cấu hình còn bật gửi thư xác nhận. Form đăng ký Local nhận phiên từ Supabase và vào Trang đầu. Route xác nhận Local về Login. Tài khoản cũ chưa xác nhận giữ trạng thái hiện có và nhận hướng dẫn tạo tài khoản Local bằng địa chỉ khác. Luồng đặt lại mật khẩu tiếp tục dùng Mailpit. Cấu hình phát hành và Supabase Cloud giữ chế độ xác minh email.
+
+Playwright `node tests/integration/auth-local-signup.cjs` exit 0. Kiểm tạo tài khoản tổng hợp, vào Home, không nhận thư xác nhận, đăng xuất, đăng nhập lại, route xác nhận chuyển về Login và Mailpit nhận thư đặt lại mật khẩu. Dọn tài khoản và thư thử. Kiểm riêng bằng Supabase Auth xác nhận tài khoản cũ chưa xác nhận trả `email_not_confirmed`. Lint, TypeScript, Jest 40/40 và Expo export Web exit 0. Expo Go iOS trả manifest và bundle qua LAN. Chưa thử đăng ký bản này trên iPhone thật.
+
 ### 22/12/2026 · B3.05 Thư viện Krankt Atelier
 
 Theo yêu cầu 240 thiết kế có đủ bố cục 2/3/4/6 ảnh, bộ Atelier dùng 60 chủ đề, mỗi chủ đề có bốn biến thể trang trí. Sáu nhóm có 40 thiết kế mỗi nhóm. Tổng cộng 960 khung, 3.600 ô ảnh và 960 thumbnail. Đã kiểm tra MIME, CORS và SHA-256 khi đọc lại 1.920 PNG trên R2 staging (247.680.156 byte). Metadata của bộ khung nằm trong PostgreSQL Local. Git không chứa ảnh hay bản sao database. Clone mới chỉ có sáu khung seed nếu chưa khôi phục dữ liệu Local.

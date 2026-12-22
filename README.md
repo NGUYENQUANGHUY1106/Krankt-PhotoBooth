@@ -11,11 +11,11 @@ npm ci
 npm run local:web
 ```
 
-Mở `http://localhost:8081`. Lệnh Local dùng Supabase sandbox cổng 56521, bổ sung catalog còn thiếu rồi xác minh 12 ảnh R2 đã có và ghi metadata. Camera Web yêu cầu localhost hoặc HTTPS. Nếu bỏ qua lifecycle script của npm khi cài, chạy `npm run postinstall` để chuẩn bị CanvasKit.
+Mở `http://localhost:8081`. Lệnh Local dùng Supabase sandbox với cổng API mặc định là 56521, bổ sung catalog còn thiếu rồi xác minh 12 ảnh R2 đã có và ghi metadata. Camera Web yêu cầu localhost hoặc HTTPS. Nếu bỏ qua lifecycle script của npm khi cài, chạy `npm run postinstall` để chuẩn bị CanvasKit.
 
-Supabase Local đưa thư xác nhận vào Mailpit tại `http://127.0.0.1:56524`. Với tài khoản dùng để thử Expo Go, đăng ký ở `http://localhost:8081/register`, mở liên kết trong Mailpit bằng cùng trình duyệt đã đăng ký, rồi dùng tài khoản đó đăng nhập trên iPhone. Nút gửi lại mở sau 60 giây.
+Với `local:web` và `local:iphone`, tài khoản mới vào Trang đầu ngay sau khi đăng ký. Supabase sandbox tự xác nhận tài khoản mới và giữ lại email đặt lại mật khẩu qua Mailpit tại `http://127.0.0.1:56524` theo cấu hình mặc định. Lần đầu áp dụng thay đổi, script khởi động lại riêng sandbox nếu cần và giữ dữ liệu hiện có.
 
-Để chạy trên iPhone cùng Wi‑Fi, chạy từ PowerShell rồi quét QR bằng Expo Go tương thích SDK 58. Điện thoại phải truy cập được máy chạy Metro cổng 8083 và Supabase Local cổng 56521. Dùng lại tài khoản thử đã xác minh trên Web.
+Để chạy trên iPhone cùng Wi‑Fi, chạy từ PowerShell rồi quét QR bằng Expo Go tương thích SDK 58. Điện thoại phải truy cập được máy chạy Metro cổng 8083 và cổng API Supabase Local trong mục `[api]` của `.expo/b304-sandbox/supabase/config.toml`. Bạn có thể dùng cùng một tài khoản Local trên Web và iPhone.
 
 ```powershell
 $DevLanIp = (Get-NetIPConfiguration -InterfaceAlias 'Wi-Fi').IPv4Address.IPAddress
@@ -25,6 +25,8 @@ npm.cmd run local:iphone -- $DevLanIp
 Nếu máy chạy Metro dùng Ethernet, chọn IPv4 của giao diện Ethernet trên cùng mạng. Cả hai lệnh Local bỏ qua URL Supabase hosted trong `.env.local`. `npm run web` và `npm start` tiếp tục dùng cấu hình môi trường thông thường.
 
 Nếu terminal báo `Docker Engine is unavailable`, mở Docker Desktop và chờ Engine chạy. Trên PowerShell, `docker info --format '{{.OSType}}'` trả về `linux` khi có thể chạy lại lệnh Local.
+
+Nếu Windows dành riêng dải cổng mặc định, chạy `netsh interface ipv4 show excludedportrange protocol=tcp` để chọn các cổng trống. Dừng riêng sandbox với `node node_modules/supabase/dist/supabase.js stop --workdir .expo/b304-sandbox --project-id krankt-photobooth-b304-sandbox` để giữ dữ liệu. Đổi các cổng 56520–56524 trong `.expo/b304-sandbox/supabase/config.toml` rồi chạy lại Metro. Địa chỉ Mailpit dùng cổng trong mục `[local_smtp]` của tệp này.
 
 ## Kiểm tra luồng người dùng
 
@@ -72,7 +74,7 @@ Với `npm run local:web` đang chạy, dùng `node tests/integration/camera-stu
 
 Sau khi export bản production Web hoặc native, chạy `npm run check:production-images -- <expo-export-dir>`. Cổng này kiểm file ảnh và hash fixture trong bundle. Ảnh nghiệp vụ tải qua R2 tại runtime. Bộ PNG ở `supabase/fixtures/` chỉ dùng cho test local/staging.
 
-Để kiểm Auth, dùng stack Supabase local có Mailpit và bật xác minh email. Web dùng URL loopback đã allowlist. Native dùng Development Build đã đăng ký scheme `kranktphotobooth`. Mở email trên trình duyệt hoặc app đã gửi yêu cầu để dùng đúng PKCE verifier. Origin HTTPS của Web cần khớp `EXPO_PUBLIC_AUTH_WEB_ORIGIN`. Phát hành cần áp dụng migration Auth, triển khai Edge Function `delete-account` với `AUTH_ALLOWED_ORIGINS` chính xác, cấu hình allowlist callback và xác minh SMTP theo quy trình DEPLOY.
+Với `npm run local:web` đang chạy, dùng `node tests/integration/auth-local-signup.cjs` để kiểm tra đăng ký Local và email đặt lại mật khẩu. Để kiểm luồng xác minh qua email dùng cấu hình thử có xác minh email và Mailpit. Web dùng URL loopback đã allowlist. Native dùng Development Build đã đăng ký scheme `kranktphotobooth`. Mở email trên trình duyệt hoặc app đã gửi yêu cầu để dùng đúng PKCE verifier. Origin HTTPS của Web cần khớp `EXPO_PUBLIC_AUTH_WEB_ORIGIN`. Phát hành cần áp dụng migration Auth, triển khai Edge Function `delete-account` với `AUTH_ALLOWED_ORIGINS` chính xác, cấu hình allowlist callback và xác minh SMTP theo quy trình DEPLOY.
 
 ## Tài liệu
 

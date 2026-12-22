@@ -14,7 +14,7 @@ Guest: landing, đăng ký, đăng nhập, xác minh email, khôi phục mật k
 
 | FR | ID intent | Yêu cầu | Acceptance criteria |
 |---|---|---|---|
-| FR01 | 1 | Đăng ký/đăng nhập email, xác minh email, đăng xuất | Email hợp lệ; Supabase Auth quản lý mật khẩu; tài khoản đã xác minh đăng nhập được; lỗi không lộ sự tồn tại tài khoản; đăng xuất xóa session và state cá nhân |
+| FR01 | 1 | Đăng ký/đăng nhập email, xác minh email, đăng xuất | Email hợp lệ; Supabase Auth quản lý mật khẩu; tài khoản đã xác minh đăng nhập được; lỗi không lộ sự tồn tại tài khoản; đăng xuất xóa session và state cá nhân. Trong sandbox của `local:web` và `local:iphone`, Auth tự xác nhận tài khoản mới khi đăng ký và cấp phiên ngay. |
 | FR02 | 3 | Quên mật khẩu | Gửi recovery email, callback kiểm tra hợp lệ, mật khẩu mới, link lỗi/hết hạn báo rõ; giới hạn tần suất |
 | FR03 | 5 | Camera trực tiếp | Camera ready rồi mới chụp; xin quyền theo ngữ cảnh; lỗi hoặc không có camera có đường quay lại |
 | FR04 | 6 | Đổi camera | Trước/sau nếu có; ẩn/disable nếu không hỗ trợ; khóa đổi khi capture |
@@ -48,7 +48,7 @@ Stitch tham khảo: https://stitch.google.com/projects/3436699672499069556 . Kh�
 | S01 Điểm vào | `/` | all | Kiểm tra phiên. Guest đến Login, user đến Home, phiên khôi phục đến đặt lại mật khẩu. Landing minh họa được giữ trong khu vực dev. |
 | S02 Login | `/login` | guest | Email/password, lỗi, link đăng ký/quên mật khẩu |
 | S03 Register | `/register` | guest | Email, password/confirm, consent, validation |
-| S04 Verify | `/verify-email` | guest | Hướng dẫn, resend cooldown |
+| S04 Verify | `/verify-email` | guest | Hướng dẫn và thời gian chờ gửi lại ở môi trường yêu cầu xác minh email. Sandbox Local chuyển route này về Login. |
 | S05 Forgot | `/forgot-password` | guest | Email, thông báo chung |
 | S06 Reset | `/reset-password` | recovery session | Password mới, invalid/expired link |
 | S07 Auth callback | `/auth/callback` | all | Xử lý callback, trạng thái loading/lỗi, redirect theo type |

@@ -11,6 +11,7 @@ import { useAuth } from './session';
 type Mode = 'login' | 'register' | 'verify' | 'forgot' | 'reset';
 let pendingEmail = '';
 let nextEmailAt = 0;
+const localSignup = __DEV__ && process.env.EXPO_PUBLIC_LOCAL_SIGNUP_WITHOUT_CONFIRMATION === '1';
 
 const titles = {
   login: 'Chào mừng trở lại',
@@ -45,7 +46,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [notice, setNotice] = useState('');
   const [seconds, setSeconds] = useState(0);
   const locked = useRef(false);
-  const sendsEmail = mode === 'register' || mode === 'verify' || mode === 'forgot';
+  const sendsEmail = (mode === 'register' && !localSignup) || mode === 'verify' || mode === 'forgot';
 
   useEffect(() => {
     if (!sendsEmail) return;
@@ -57,6 +58,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   if (auth.ready && mode !== 'reset' && auth.session && !auth.recovery) return <Redirect href="/home" />;
   if (auth.ready && mode !== 'reset' && auth.recovery) return <Redirect href="/reset-password" />;
+  if (mode === 'verify' && localSignup) return <Redirect href="/login" />;
   if (auth.ready && mode === 'reset' && (!auth.session || !auth.recovery)) {
     return <AuthLayout title="Liên kết đặt lại không hợp lệ" icon="lock">
       <Button label="Yêu cầu liên kết mới" onPress={() => router.replace('/forgot-password')} />
@@ -81,7 +83,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setNotice('');
     try {
       const value = address.data ?? '';
-      if (sendsEmail) {
+      if (mode === 'register' && localSignup) {
+        const result = await sdk.auth.signUp({ email: value, password });
+        if (result.error || !result.data.session) {
+          setError('Không thể tạo tài khoản. Kiểm tra thông tin hoặc thử đăng nhập.');
+        }
+      } else if (sendsEmail) {
         const base = authCallbackBase(Platform.OS === 'web' ? window.location.origin : undefined);
         const emailRedirectTo = base + '?flow=' + (mode === 'forgot' ? 'recovery' : 'verify');
         nextEmailAt = Date.now() + 60_000;
@@ -105,15 +112,15 @@ export function AuthForm({ mode }: { mode: Mode }) {
         }
       } else if (mode === 'login') {
         const result = await sdk.auth.signInWithPassword({ email: value, password });
-        if (result.error?.code === 'email_not_confirmed') {
-          pendingEmail = value;
-          router.replace('/verify-email');
+        if (result.error?.code === 'email_not_confirmed' || (!result.error && !result.data.user?.email_confirmed_at)) {
+          if (!result.error) await auth.signOut();
+          if (localSignup) {
+            setError('Tài khoản cũ này chưa xác nhận email. Hãy tạo tài khoản Local bằng địa chỉ khác.');
+          } else {
+            pendingEmail = value;
+            router.replace('/verify-email');
+          }
         } else if (result.error) setError('Không thể đăng nhập. Kiểm tra email và mật khẩu rồi thử lại.');
-        else if (!result.data.user?.email_confirmed_at) {
-          await auth.signOut();
-          pendingEmail = value;
-          router.replace('/verify-email');
-        }
       } else {
         const result = await sdk.auth.updateUser({ password });
         if (result.error) throw result.error;

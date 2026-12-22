@@ -9,7 +9,7 @@ const { parseEnv } = require('node:util');
 const cli = 'node_modules/supabase/dist/supabase.js';
 const workdir = '.expo/b304-sandbox';
 const fixtures = 'supabase/fixtures/frame-public';
-const stack = { port: 56521, id: 'krankt-photobooth-b304-sandbox' };
+const stackId = 'krankt-photobooth-b304-sandbox';
 const privateIp = /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/;
 const cliOutput = (args) => execFileSync(process.execPath, [cli, ...args, '--workdir', workdir],
   { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
@@ -23,11 +23,34 @@ function prepareStack() {
   const config = join(dir, 'config.toml');
   if (!existsSync(config)) {
     writeFileSync(config, readFileSync('supabase/config.toml', 'utf8')
-      .replace('krankt-photobooth-b303', stack.id).replace(/\b5632([0-4])\b/g, '5652$1'));
+      .replace('krankt-photobooth-b303', stackId).replace(/\b5632([0-4])\b/g, '5652$1'));
   }
   for (const path of ['migrations', 'fixtures', 'seed.sql']) {
     cpSync(join('supabase', path), join(dir, path), { recursive: true });
   }
+  const contents = readFileSync(config, 'utf8');
+  const apiConfig = contents.split(/\r?\n(?=\[)/).find((section) => section.startsWith('[api]'));
+  const port = Number(apiConfig?.match(/^port\s*=\s*(\d+)\s*(?:#.*)?$/m)?.[1]);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('Set a valid [api] port in the Local sandbox config.');
+  }
+  const updated = contents.replace(/(^\[auth\.email\][^[]*?^enable_confirmations[ \t]*=[ \t]*)true\b/m, '$1false');
+  if (updated !== contents) writeFileSync(config, updated);
+  return port;
+}
+
+function verifyLocalStack(local, apiPort) {
+  if (local.API_URL !== `http://127.0.0.1:${apiPort}` || !local.PUBLISHABLE_KEY?.startsWith('sb_publishable_') || !local.SERVICE_ROLE_KEY) {
+    throw new Error('Expected an isolated Supabase Local stack.');
+  }
+}
+
+async function isSignupAutoConfirmed(local) {
+  const response = await fetch(local.API_URL + '/auth/v1/settings', {
+    headers: { apikey: local.PUBLISHABLE_KEY }, signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error('Supabase Local Auth settings are unavailable.');
+  return (await response.json()).mailer_autoconfirm === true;
 }
 
 function portInUse(port, host) {
@@ -90,11 +113,22 @@ async function main() {
     throw new Error('Docker Engine is unavailable. Open Docker Desktop, wait for Engine running, then rerun this command.');
   }
   if (dockerOs !== 'linux') throw new Error('Supabase Local requires Linux containers. Switch Docker Desktop to Linux containers and retry.');
-  prepareStack();
+  const apiPort = prepareStack();
   let local;
   try {
     local = JSON.parse(cliOutput(['status', '-o', 'json']));
   } catch {
+    // The sandbox may be stopped.
+  }
+  if (local) {
+    verifyLocalStack(local, apiPort);
+    if (!await isSignupAutoConfirmed(local)) {
+      console.log('Restarting the Local sandbox to disable signup confirmation without resetting data…');
+      cliOutput(['stop', '--project-id', stackId]);
+      local = undefined;
+    }
+  }
+  if (!local) {
     console.log('Starting the Local Supabase stack…');
     try {
       cliOutput(['start', '--exclude', 'studio,edge-runtime,imgproxy,supavisor']);
@@ -102,22 +136,23 @@ async function main() {
     } catch {
       throw new Error('Supabase Local could not start. Check the Supabase containers and logs in Docker Desktop, then rerun this command.');
     }
+    verifyLocalStack(local, apiPort);
+    if (!await isSignupAutoConfirmed(local)) throw new Error('Supabase Local is still requiring signup confirmation.');
   }
-  if (local.API_URL !== `http://127.0.0.1:${stack.port}` || !local.PUBLISHABLE_KEY?.startsWith('sb_publishable_') || !local.SERVICE_ROLE_KEY) {
-    throw new Error('Expected an isolated Supabase Local stack.');
-  }
-  execFileSync('docker', ['exec', '-i', `supabase_db_${stack.id}`, 'psql', '-U', 'postgres', '-1', '-v', 'ON_ERROR_STOP=1'],
+  execFileSync('docker', ['exec', '-i', `supabase_db_${stackId}`, 'psql', '-U', 'postgres', '-1', '-v', 'ON_ERROR_STOP=1'],
     { input: readFileSync('supabase/seed.sql'), stdio: ['pipe', 'pipe', 'pipe'] });
   await registerAssets(local);
   console.log('Supabase Local ready. Catalog seeded and R2 thumbnail/overlay checksums verified.');
   if (mode === 'verify') return;
 
   const env = { ...process.env, EXPO_NO_DOTENV: '1', EXPO_PUBLIC_R2_PUBLIC_BASE_URL: r2Origin,
-    EXPO_PUBLIC_SUPABASE_URL: mode === 'iphone' ? `http://${address}:${stack.port}` : local.API_URL,
+    EXPO_PUBLIC_SUPABASE_URL: mode === 'iphone' ? `http://${address}:${apiPort}` : local.API_URL,
     EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.PUBLISHABLE_KEY,
+    EXPO_PUBLIC_LOCAL_SIGNUP_WITHOUT_CONFIRMATION: '1',
     EXPO_PUBLIC_LOCAL_LAN: mode === 'iphone' ? '1' : '0' };
   if (mode === 'iphone') env.REACT_NATIVE_PACKAGER_HOSTNAME = address;
   const args = mode === 'iphone' ? ['--go', '--lan', '--port', '8083'] : ['--web', '--localhost', '--port', '8081'];
+  if (process.argv.includes('--clear')) args.push('--clear');
   const metro = spawn(process.execPath, ['node_modules/expo/bin/cli', 'start', ...args], { env, stdio: 'inherit' });
   metro.on('exit', (code) => { process.exitCode = code ?? 1; });
 }
