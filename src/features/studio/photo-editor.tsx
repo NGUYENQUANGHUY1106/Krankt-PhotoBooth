@@ -3,7 +3,7 @@ import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { loadSkia } from '../../adapters/skia-loader';
+import { loadStudioRenderer } from '../../adapters/studio-renderer-loader';
 import { Button } from '../../components/actions';
 import { Card } from '../../components/cards';
 import { ErrorState, Loading } from '../../components/feedback';
@@ -44,8 +44,7 @@ function EditorWorkspace({ layout }: { layout: LayoutId }) {
     setStatus('loading');
     async function render() {
       try {
-        await loadSkia();
-        const { renderStudioPreview } = await import('../../adapters/studio-renderer');
+        const { renderStudioPreview } = await loadStudioRenderer();
         if (task.signal.aborted) return;
         const input = makeEditorComposition(layout, frame, captures, edits);
         const image = await renderStudioPreview(input, task.signal);
@@ -94,6 +93,7 @@ function EditorWorkspace({ layout }: { layout: LayoutId }) {
             <Button label={edit.flip ? `Bỏ lật ảnh ${slot + 1}` : `Lật ngang ảnh ${slot + 1}`}
               variant="secondary" onPress={() => updateEdit(slot, { flip: !edit.flip })} />
             <Button label="Đổi khung" icon="filter_frames" variant="secondary" onPress={() => setPicking(true)} />
+            <Button label="Xuất ảnh" disabled={status !== 'ready'} onPress={() => router.push('/studio/export')} />
           </Card>
         </View>
       </ResponsiveContainer>

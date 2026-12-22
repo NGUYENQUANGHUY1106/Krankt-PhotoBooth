@@ -46,7 +46,7 @@ Phân tích ngày 07/12/2026. Stitch MCP trả về **22 màn hình DESIGN**, g�
 | S11 Camera | Có setup và live Desktop/Mobile, quyền Mobile. Cần thiết kế trạng thái mất camera trên Desktop và chốt phương án hủy. |
 | S12 Review | Có Desktop/Mobile. Cần biến thể thiếu ảnh, lỗi retake và bố cục khác 4 ảnh. |
 | S13 Editor | Có Mobile. Thiếu Desktop và đường dẫn lật từng ảnh đủ rõ. V1 chỉ dùng filter cơ bản, lật ảnh và khung tương thích. |
-| S14 Export | Thiếu. Cần chọn PNG/JPG, kích thước, loading, lỗi và lưu thành công. |
+| S14 Export | Stitch chưa có màn riêng. Người dùng duyệt chuyển thể bố cục Editor cho preview, PNG/JPG, kích thước và tải/lưu ở B3.09. |
 | S15 Settings | Thiếu. Cần quyền riêng tư, đăng xuất và xóa tài khoản. |
 | S16 Admin Dashboard | Thiếu Desktop. |
 | S17 Admin Frames | Thiếu Desktop. |

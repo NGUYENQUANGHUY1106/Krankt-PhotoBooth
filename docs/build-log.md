@@ -309,6 +309,33 @@ Người dùng xác nhận B3.07 đã kiểm thử thành công và yêu cầu t
 
 Người dùng xác nhận kiểm thử B3.08 trên iPhone thành công và yêu cầu tiếp tục. Chốt `DONE` Local với bằng chứng Web, CanvasKit và xác nhận thiết bị. Phiên bản iOS và kết quả chi tiết từng ca chưa được báo riêng.
 
+### 09/12/2026 · B3.09 Xuất PNG/JPG và lưu ảnh
+
+Push B3.08 `9322ce7 feat(B3.08): add photo editor and shared Skia renderer` theo fast-forward và xác minh trên origin/master. Đọc Stitch S12 Mobile/Desktop và S13 Mobile. Người dùng duyệt dùng bố cục Editor cho S14. Từ Editor mở route có guard, giữ nguyên snapshot của phiên và kết xuất offscreen từ ảnh gốc. Preview dùng geometry của B3.08, HQ dùng kích thước chuẩn, tùy chọn 50% được chọn rõ trước khi tạo tệp. Web bắt đầu tải ở lần nhấn riêng để giữ user gesture, có thể mở Blob trong tab khác. Native cấp quyền ghi tối thiểu, chỉ báo lưu thành công sau khi Media Library trả kết quả và dọn tệp cache.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Playwright `node tests/integration/camera-studio-local.cjs` | Exit 0. Chromium với camera giả lập tải đủ PNG/JPG 1600 × 2400 cho 2/6 ảnh và 800 × 2400 cho 3/4 ảnh. Đọc tên, byte, MIME, kích thước và kiểm không có EXIF hay metadata chữ ở PNG trong fixture. Bốn ảnh khoảng 231–232 ms PNG, 142–155 ms JPG trong hai lượt trên máy phát triển. |
+| Vòng đời Web | Đạt thử lỗi tạo Blob giả lập rồi retry, nhấn trùng, JPG 800 × 1200 offline, thu hồi Blob, giữ phiên, mở Blob khi giả lập trình duyệt thiếu thuộc tính tải và chặn route chưa đủ ảnh. Không có request tải ảnh lên mạng trong phiên. |
+| CanvasKit, lint, typecheck, Jest và prototype | Exit 0. CanvasKit đạt parity và kiểm kích thước nhỏ. Jest 40/40, gồm tên tệp, cảnh báo nguồn nhỏ, quyền iOS add-only, điều kiện Android, cleanup khi lỗi và hủy trước khi ghi. Prototype giữ tải PNG/JPG như trước. |
+| Expo export Web/iOS/Android và audit ảnh | Đạt bundle và audit. Manifest/bundle iOS Expo Go qua Wi‑Fi có route Export. Đây là bằng chứng mức bundle, chưa xác nhận file trong Photos/Gallery. |
+
+B3.09 `READY_FOR_REVIEW` 4/5. Còn lưu PNG/JPG và đối chiếu tệp trên iPhone, kể cả quyền và thử lại. Android và Safari thật còn ghi trong ma trận B3.11. [Checklist B3.09](../SDLC/Build/tasks/B3.09-export-download.md)
+
+### 09/12/2026 · Sửa bộ nạp Studio renderer trên Expo Go
+
+Người dùng gặp `Requiring unknown module "1616"` khi `studio-renderer.ts` được nạp qua `asyncRequireModule` trên iPhone. Bundle dev ban đầu có màn Editor nhưng renderer chưa được đăng ký trong cùng bundle. Tách loader Native/Web để Editor và S14 dùng chung. Native đưa renderer và Skia vào bundle chính, Web vẫn đợi CanvasKit rồi mới nạp renderer. Giữ bộ encode và adapter lưu hiện tại. Khởi động lại Metro cổng 8083 với `--clear`.
+
+`studio-native-bundle.cjs` exit 0. Tải manifest qua Wi‑Fi và kiểm dependency ID của renderer, module Skia và adapter dùng chung trong bundle dev iOS với lazy bundling bật. Web Local đi lại từ Camera qua Editor tới tải PNG/JPG đầy đủ, exit 0. Lint, TypeScript, Jest 40/40, kiểm pixel CanvasKit, export và audit ảnh Web/iOS đều đạt. B3.09 `READY_FOR_REVIEW` 4/5. Còn mở lại Expo Go và xác nhận lưu PNG/JPG trên máy thật.
+
+### 19/12/2026 · Khôi phục môi trường Local để kiểm B3.09
+
+Docker chạy Linux. Supabase báo lỗi bind cổng 56522 vì Windows dành riêng dải TCP 56436–56535. Dừng riêng sandbox với backup để giữ dữ liệu rồi chuyển cổng Local sang 57320–57324 trong cấu hình đã được Git ignore. API dùng 57321, Mailpit dùng 57324, Metro Web và Expo Go dùng 8081 và 8083. `scripts/start-local.cjs` dùng cổng từ cấu hình sandbox và kiểm địa chỉ loopback trước khi dùng quyền local. Bài Playwright tiếp tục xác minh địa chỉ loopback trước khi tạo tài khoản thử.
+
+Lint, TypeScript, Jest 40/40 và `node --check` trên hai script sửa đều exit 0. Catalog Local đối chiếu checksum thumbnail/overlay R2. Auth qua LAN và Mailpit qua localhost trả HTTP 200. `node tests/integration/studio-native-bundle.cjs http://<IP-LAN>:8083` exit 0, xác nhận dependency của renderer và Skia có trong bundle Expo Go iOS lấy qua LAN. Phép thử bundle chưa chạy Media Library trên iPhone.
+
+`node tests/integration/camera-studio-local.cjs` exit 0 trên Chromium với camera giả lập. Tải PNG/JPG đủ bốn bố cục, đối chiếu kích thước, kiểm JPG thu nhỏ offline, retry, dọn Blob và xác nhận không gửi ảnh qua mạng. Giữ `READY_FOR_REVIEW` 4/5 trong khi chờ bằng chứng lưu vào Photos trên iPhone sau bản sửa.
+
 ### 19/12/2026 · B3.04 Bỏ xác nhận email khi đăng ký Local
 
 `local:web` và `local:iphone` dùng Supabase sandbox tự xác nhận tài khoản mới. Launcher đối chiếu cài đặt Auth đang chạy và dừng riêng sandbox có backup trước khi khởi động lại nếu cấu hình còn bật gửi thư xác nhận. Form đăng ký Local nhận phiên từ Supabase và vào Trang đầu. Route xác nhận Local về Login. Tài khoản cũ chưa xác nhận giữ trạng thái hiện có và nhận hướng dẫn tạo tài khoản Local bằng địa chỉ khác. Luồng đặt lại mật khẩu tiếp tục dùng Mailpit. Cấu hình phát hành và Supabase Cloud giữ chế độ xác minh email.
@@ -328,3 +355,7 @@ Theo yêu cầu 240 thiết kế có đủ bố cục 2/3/4/6 ảnh, bộ Atelie
 PostgREST với tài khoản thử đọc 966 khung qua 41 trang. Kiểm tra cả bốn bố cục của từng thiết kế, số ô và key của hai loại tài nguyên. Trên Web Local, Chromium tìm Blush Ribbon, lọc dải 4 ảnh, chụp bằng camera giả lập rồi qua Review, Editor và tạo PNG 800 × 2400 trong bộ nhớ. Chưa thử bộ mới trên iPhone.
 
 Sửa bộ hẹn giờ tìm kiếm đặt lại trang ngay sau khi mở thư viện. Hai bài Playwright phân biệt sáu khung seed với thư viện lớn. `node tests/integration/catalog-local.cjs` đạt trên Chromium, gồm phân trang, kiểm ma trận Atelier, lọc, ẩn và khôi phục khung mẫu, fallback cùng phiên bản và năm kích thước màn hình. Lần đo từ tab đến thẻ đầu tiên là 236 ms trên Local. `node tests/integration/camera-studio-local.cjs` đạt trên workspace tích hợp, gồm tìm khung và đổi khung ngoài trang đầu. Lint, typecheck, Jest 40/40 và Expo export Web đạt. Người dùng yêu cầu commit và push sau báo cáo bộ khung.
+
+### 22/12/2026 · Kiểm duyệt và xác minh trước khi push
+
+Người dùng duyệt toàn bộ thay đổi và yêu cầu push lên `origin/master`. Phạm vi gồm các biên bản B3.03 và B3.07, đăng ký sandbox B3.04, bản xem trước B3.06 và chức năng xuất ảnh B3.09. Lint, typecheck, Jest 40/40, đăng ký Web Local, kiểm pixel CanvasKit, kiểm bundle Expo Go iOS từ Metro 8081 và kiểm tài nguyên bản export Web đều exit 0. B3.09.04 vẫn mở vì mock và bundle chưa chứng minh tệp xuất hiện trong Photos/Gallery trên thiết bị thật. Lượt này chỉ cập nhật Git.

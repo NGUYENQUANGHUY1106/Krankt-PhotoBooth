@@ -91,6 +91,8 @@ async function main() {
     [[grayBlue, grayBlue, grayBlue, 255], [grayRed, grayRed, grayRed, 255], green, paper, pink, paper][i]));
   const jpg = await renderer.renderStudioExport(edited, 'jpg');
   assert.deepEqual([jpg.width, jpg.height, jpg.mime], [1600, 2400, 'image/jpeg']);
+  const reduced = await renderer.renderStudioExport(edited, 'jpg', undefined, 0.5);
+  assert.deepEqual([reduced.width, reduced.height, reduced.mime], [800, 1200, 'image/jpeg']);
   const strip = { ...scene, width: 800, overlay: null, photos: [...scene.photos,
     { ...scene.photos[1], destination: { x: 80, y: 780, width: 640, height: 150 } }] };
   const stripFile = await renderer.renderStudioExport(strip, 'png');

@@ -85,6 +85,6 @@ export function renderStudioPreview(input: StudioRenderInput, signal?: AbortSign
   return render(input, 0.25, (image) => `data:image/png;base64,${image.encodeToBase64(ImageFormat.PNG, 100)}`, signal);
 }
 
-export function renderStudioExport(input: StudioRenderInput, format: Format, signal?: AbortSignal) {
-  return render(input, 1, (image) => encodeOutput(image, input.width, input.height, format), signal);
+export function renderStudioExport(input: StudioRenderInput, format: Format, signal?: AbortSignal, scale: 1 | 0.5 = 1) {
+  return render(input, scale, (image) => encodeOutput(image, input.width * scale, input.height * scale, format), signal);
 }

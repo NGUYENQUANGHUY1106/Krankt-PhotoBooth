@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict');
+const { Buffer } = require('node:buffer');
 const { execFileSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
+const { readFile } = require('node:fs/promises');
 const { chromium } = require('playwright-core');
 
 const origin = 'http://localhost:8081';
@@ -29,6 +31,106 @@ async function main() {
     const button = (name) => page.getByRole('button', { name, exact: typeof name === 'string' });
     const status = (label) => page.getByText(label, { exact: true });
     const field = (name) => page.getByLabel(name, { exact: true }).filter({ visible: true });
+    async function download(format, width, height) {
+      const [file] = await Promise.all([page.waitForEvent('download'), button('Tải ảnh xuống').click()]);
+      assert.match(file.suggestedFilename(), new RegExp(`^krankt-photobooth-\\d{8}-\\d{6}\\.${format}$`));
+      const bytes = await readFile(await file.path());
+      if (format === 'png') {
+        assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+        for (let offset = 8; offset + 12 <= bytes.length; offset += 12 + bytes.readUInt32BE(offset)) {
+          assert.ok(!['eXIf', 'tEXt', 'zTXt', 'iTXt'].includes(bytes.toString('latin1', offset + 4, offset + 8)));
+        }
+      } else {
+        assert.deepEqual([...bytes.subarray(0, 3)], [255, 216, 255]);
+        assert.deepEqual([...bytes.subarray(-2)], [255, 217]);
+        assert.equal(bytes.includes(Buffer.from('Exif\0\0')), false);
+      }
+      const decoded = await page.evaluate(async ({ url, content }) => {
+        const mime = (await (await fetch(url)).blob()).type;
+        const data = Uint8Array.from(atob(content), (ch) => ch.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([data], { type: mime }));
+        try { return { width: bitmap.width, height: bitmap.height, mime }; }
+        finally { bitmap.close(); }
+      }, { url: file.url(), content: bytes.toString('base64') });
+      assert.deepEqual(decoded, { width, height, mime: format === 'png' ? 'image/png' : 'image/jpeg' });
+      const detail = page.getByText(new RegExp(`^${width} × ${height} px · .* · \\d+ ms$`));
+      const time = Number((await detail.textContent()).match(/(\d+) ms$/)[1]);
+      console.log(`PASS ${format.toUpperCase()} ${width}×${height}, ${bytes.length} bytes, render ${time} ms.`);
+      return file.url();
+    }
+    async function verifyExport(count, resilient = false) {
+      const width = count === 2 || count === 6 ? 1600 : 800;
+      await button('Xuất ảnh').click();
+      await page.waitForURL('**/studio/export');
+      await page.getByAltText('Xem trước ảnh xuất').waitFor();
+      await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth);
+      if (resilient) {
+        await page.evaluate(() => {
+          const original = URL.createObjectURL;
+          window.__restoreStudioExportUrl = () => { URL.createObjectURL = original; };
+          URL.createObjectURL = () => { throw new Error('Synthetic memory failure'); };
+        });
+        await button('Tạo tệp PNG').click();
+        await page.getByRole('alert').filter({ hasText: 'Chưa tạo được tệp' }).waitFor();
+        await page.evaluate(() => {
+          window.__restoreStudioExportUrl();
+          delete window.__restoreStudioExportUrl;
+          const original = URL.createObjectURL;
+          window.__studioExportFiles = 0;
+          URL.createObjectURL = (blob) => {
+            if (blob.type === 'image/png') window.__studioExportFiles++;
+            return original.call(URL, blob);
+          };
+        });
+        await button('Tạo tệp PNG').evaluate((element) => { element.click(); element.click(); });
+      } else {
+        await button('Tạo tệp PNG').click();
+      }
+      const pngUrl = await download('png', width, 2400);
+      if (resilient) {
+        assert.equal(await page.evaluate(() => window.__studioExportFiles), 1);
+        await page.evaluate(() => {
+          const prototype = HTMLAnchorElement.prototype;
+          const original = Object.getOwnPropertyDescriptor(prototype, 'download');
+          window.__restoreDownload = () => Object.defineProperty(prototype, 'download', original);
+          delete prototype.download;
+        });
+        try {
+          await button('Tải ảnh xuống').click();
+          await status('Trình duyệt không hỗ trợ tải trực tiếp. Mở ảnh để lưu bằng trình duyệt.').waitFor();
+        } finally {
+          await page.evaluate(() => { window.__restoreDownload(); delete window.__restoreDownload; });
+        }
+        const [fallback] = await Promise.all([context.waitForEvent('page'), button('Mở ảnh để lưu').click()]);
+        await fallback.waitForURL(pngUrl);
+        await fallback.close();
+      }
+
+      await button('JPG').click();
+      await button('Tạo tệp JPG').click();
+      await download('jpg', width, 2400);
+      if (resilient) {
+        await page.waitForFunction(async (url) => {
+          try { await fetch(url); return false; } catch { return true; }
+        }, pngUrl);
+        await button(`${width / 2} × 1200 px`).click();
+        await context.setOffline(true);
+        try {
+          await button('Tạo tệp JPG').click();
+          await download('jpg', width / 2, 1200);
+        } finally {
+          await context.setOffline(false);
+        }
+        await button('Bắt đầu phiên mới').click();
+        await button('Giữ phiên hiện tại').click();
+        await page.getByAltText('Xem trước ảnh xuất').waitFor();
+        console.log('PASS simulated preparation failure, retry, duplicate-click lock, reduced size, offline rendering, Blob cleanup and keep session.');
+      }
+      await button('Về chỉnh sửa ảnh').click();
+      await page.waitForURL('**/studio/editor');
+      await button('Về xem lại ảnh').click();
+      await page.waitForURL('**/studio/review');
+    }
     await page.goto(origin + '/studio/camera');
     await page.waitForFunction(() => location.pathname === '/login');
     await field('Email').fill(email);
@@ -239,8 +341,11 @@ async function main() {
     await button('Đóng hộp thoại').click();
     await status('Không khung · 1600 × 2400 px').waitFor();
     await page.unroute(roseOverlay, blockOverlay);
-    await button('Về xem lại ảnh').click();
-    await page.waitForURL('**/studio/review');
+    await button('Đổi khung').click();
+    await pickRosePair();
+    await status('Rose Pair · 1600 × 2400 px').waitFor();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await verifyExport(2, true);
     console.log('PASS editor render, per-slot filter and flip, compatible frames, overlay failure recovery, untouched originals and preserved edits.');
     console.log('PASS Review overlay/preview, cancel, invalid replacement, retake exactly one slot, original cleanup, layout cancel and guarded editor handoff.');
 
@@ -267,6 +372,8 @@ async function main() {
       const composition = await page.getByTestId('review-composition').boundingBox();
       assert.ok(composition && Math.abs(composition.width / composition.height - (count === 6 ? 2 / 3 : 1 / 3)) < 0.02);
       console.log(`PASS quick/frameless flow and Review handoff for ${count}/${count} photos.`);
+      await button('Xác nhận ảnh').click();
+      await verifyExport(count);
     }
     assert.deepEqual(writes, []);
     console.log('PASS quick/frameless flow from Home and Review handoff for 3/4/6 photos.');
@@ -291,7 +398,9 @@ async function main() {
     console.log('PASS damaged original shows slot recovery and blocks editor confirmation.');
     await page.goto(origin + '/studio/editor');
     await page.waitForURL('**/studio/layout');
-    console.log('PASS direct Editor visit without session photos is redirected to layout.');
+    await page.goto(origin + '/studio/export');
+    await page.waitForURL('**/studio/layout');
+    console.log('PASS direct Editor and Export visits without session photos are redirected to layout.');
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(origin + '/home');

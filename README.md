@@ -28,6 +28,8 @@ Nếu terminal báo `Docker Engine is unavailable`, mở Docker Desktop và ch�
 
 Nếu Windows dành riêng dải cổng mặc định, chạy `netsh interface ipv4 show excludedportrange protocol=tcp` để chọn các cổng trống. Dừng riêng sandbox với `node node_modules/supabase/dist/supabase.js stop --workdir .expo/b304-sandbox --project-id krankt-photobooth-b304-sandbox` để giữ dữ liệu. Đổi các cổng 56520–56524 trong `.expo/b304-sandbox/supabase/config.toml` rồi chạy lại Metro. Địa chỉ Mailpit dùng cổng trong mục `[local_smtp]` của tệp này.
 
+Nếu Expo Go còn giữ bundle cũ sau một thay đổi module, dừng Metro và chạy `npm.cmd run local:iphone -- $DevLanIp --clear`, sau đó mở lại app bằng QR.
+
 ## Kiểm tra luồng người dùng
 
 1. Mở app khi chưa đăng nhập. Màn hình đăng nhập mở tại `/login`.
@@ -39,6 +41,8 @@ Nếu Windows dành riêng dải cổng mặc định, chạy `netsh interface i
 Sau khi chụp đủ ảnh, mở **Xem ảnh 2** để kiểm tra ảnh lớn và so với bản ghép. Nhấn **Chụp lại ảnh 2**, bật camera rồi thử hủy khi đang đếm ngược. Ảnh cũ phải giữ nguyên. Thử chụp lại lần nữa và kiểm tra chỉ ô thứ hai đổi. **Xác nhận ảnh** mở **Chỉnh sửa ảnh** khi mọi ô có ảnh đọc được.
 
 Trong **Chỉnh sửa ảnh**, chọn **Ảnh 2**, chọn bộ lọc **Đen trắng** và nhấn **Lật ngang ảnh 2**. Chỉ ô thứ hai thay đổi. Thử **Đổi khung** rồi quay lại màn xem ảnh và vào Editor lần nữa. Bộ lọc, hướng ảnh và khung đang chọn phải còn trong phiên.
+
+Ở Editor, nhấn **Xuất ảnh**, chọn PNG hoặc JPG và kích thước, rồi nhấn **Tạo tệp** theo định dạng đã chọn. Kiểm tra tên, kích thước và thời gian kết xuất. Web dùng **Tải ảnh xuống** hoặc **Mở ảnh để lưu**. Trên iPhone nhấn **Lưu vào Ảnh**, cấp quyền nếu iOS yêu cầu, rồi mở ứng dụng Ảnh để xem tệp. Nếu đã từ chối quyền, dùng **Mở Cài đặt** và thử lưu lại. **Bắt đầu phiên mới** yêu cầu xác nhận trước khi xóa ảnh tạm.
 
 ## Công cụ development
 
@@ -68,7 +72,7 @@ Với Metro Web đang lắng nghe trên cổng 8081 và Chrome đã cài, chạy
 
 `npm run test:ui` kiểm tra bố cục responsive, phím tắt hộp thoại, biểu mẫu, lựa chọn layout/filter và trạng thái trên Chrome. Ảnh chụp kiểm thử nằm trong `.expo/b302-screenshots/`.
 
-Với `npm run local:web` đang chạy, dùng `node tests/integration/camera-studio-local.cjs` để kiểm hai luồng từ đăng nhập tới khi chụp đủ ảnh qua camera giả lập. Trên máy có webcam, có thể đặt `PHOTOBOOTH_REAL_CAMERA=1` cho bài kiểm tra phần cứng.
+Với `npm run local:web` đang chạy, dùng `node tests/integration/camera-studio-local.cjs` để kiểm từ đăng nhập, chụp ảnh giả lập, Review và Editor đến tải tệp PNG/JPG. Trên máy có webcam, có thể đặt `PHOTOBOOTH_REAL_CAMERA=1` cho bài kiểm tra chụp bằng phần cứng.
 
 `node tests/integration/studio-renderer-pixels.cjs` kiểm pixel của adapter bằng CanvasKit, gồm crop, bộ lọc, lật, EXIF, lớp phủ và kết quả preview so với PNG/JPG.
 
