@@ -22,7 +22,7 @@ Guest: landing, đăng ký, đăng nhập, xác minh email, khôi phục mật k
 | FR06 | 8 | Chụp liên tiếp | Đúng số slot theo layout; tuần tự await camera; không ảnh trùng do double tap; giữ ảnh đã chụp nếu lỗi có thể retry |
 | FR07 | 9 | Chụp lại | Chọn slot bất kỳ, chỉ thay ảnh khi capture thành công; hủy giữ nguyên ảnh cũ |
 | FR08 | 10 | Preview | Hiện từng ảnh và composition; nếu thiếu slot không export; không làm mất ảnh khi back trong phiên |
-| FR09 | 11 | Filter | Original, Warm, Cool, Mono, Vintage (đề xuất); không sửa ảnh gốc; preview/export cùng tham số màu |
+| FR09 | 11 | Filter | Original, Warm, Cool, Mono, Vintage và 144 màu Booth144 (12 nhóm). Cường độ 0–100%, theo ô hoặc cả bộ. Giữ ảnh gốc, preview và export cùng tham số, lọc trước khi vẽ khung. Xem trực tiếp trên camera, tìm kiếm, yêu thích, gần đây và so sánh trước/sau. |
 | FR10 | 13 | Lật ngang | Toggle từng ảnh, không lật chữ/khung; tránh mirror hai lần; preview = export |
 | FR11 | 18 | Khung Hàn Quốc | >= 1 mẫu published sử dụng được |
 | FR12 | 19 | Khung Vintage | >= 1 mẫu published sử dụng được |

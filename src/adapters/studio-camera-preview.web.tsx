@@ -1,10 +1,19 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
 import type { StudioCameraProps } from './studio-camera-preview';
+import { startLiveFilter } from './live-filter.web';
 
 let opening = Promise.resolve();
 
-export function StudioCameraPreview({ cameraRef, facing, onReady, onError }: StudioCameraProps) {
+export function StudioCameraPreview({ cameraRef, facing, onReady, onError, color, onSample, onFilterError }: StudioCameraProps) {
   const video = useRef<HTMLVideoElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const active = useRef(color);
+  useEffect(() => { active.current = color; }, [color]);
+  useEffect(() => {
+    if (layer.current && video.current) {
+      return startLiveFilter(layer.current, video.current, () => active.current, onFilterError);
+    }
+  }, [onFilterError]);
   useImperativeHandle(cameraRef, () => ({
     async take() {
       const source = video.current;
@@ -31,6 +40,13 @@ export function StudioCameraPreview({ cameraRef, facing, onReady, onError }: Stu
       preview.removeEventListener('loadeddata', ready);
       preview.removeEventListener('playing', ready);
       onReady();
+      try {
+        const sample = document.createElement('canvas');
+        sample.width = 144;
+        sample.height = Math.max(1, Math.round(144 * preview.videoHeight / preview.videoWidth));
+        sample.getContext('2d')?.drawImage(preview, 0, 0, sample.width, sample.height);
+        onSample(sample.toDataURL('image/jpeg', 0.9));
+      } catch { onSample(''); }
     };
     preview.addEventListener('loadeddata', ready);
     preview.addEventListener('playing', ready);
@@ -51,6 +67,7 @@ export function StudioCameraPreview({ cameraRef, facing, onReady, onError }: Stu
     }).catch(fail);
     return () => {
       disposed = true;
+      onSample('');
       preview.removeEventListener('loadeddata', ready);
       preview.removeEventListener('playing', ready);
       preview.pause();
@@ -60,8 +77,12 @@ export function StudioCameraPreview({ cameraRef, facing, onReady, onError }: Stu
         track.stop();
       });
     };
-  }, [facing, onError, onReady]);
+  }, [facing, onError, onReady, onSample]);
 
-  return <video ref={video} aria-label="Camera trực tiếp" playsInline muted
-    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />;
+  return <>
+    <video ref={video} aria-label="Camera trực tiếp" playsInline muted
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+    <div ref={layer} aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none',
+      display: color.filter === 'original' || color.amount === 0 ? 'none' : 'block' }} />
+  </>;
 }

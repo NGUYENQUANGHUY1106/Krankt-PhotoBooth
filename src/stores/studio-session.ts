@@ -2,7 +2,7 @@ import { createStore } from 'zustand/vanilla';
 import { layouts } from '../features/catalog/catalog-data';
 import type { FrameSnapshot, LayoutId } from '../features/catalog/catalog-data';
 import { defaultPhotoEdit } from '../types/studio-edit';
-import type { PhotoEdit } from '../types/studio-edit';
+import type { ColorEdit, PhotoEdit } from '../types/studio-edit';
 
 export type Facing = 'front' | 'back';
 export type TimerSeconds = 3 | 5 | 10;
@@ -36,6 +36,9 @@ export type StudioSession = {
   retakeSlot?: number;
   confirmedPhotos?: readonly SlotPhoto[];
   edits: Readonly<Partial<Record<number, PhotoEdit>>>;
+  captureColor: ColorEdit;
+  setCaptureColor(color: ColorEdit): void;
+  colorAll(color: ColorEdit): void;
   phase: Phase;
   message: string;
   cameraId: number;
@@ -80,7 +83,14 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
     }
 
     return {
-      captures: [], edits: {}, phase: 'idle', message: '', cameraId: 0, cameraPending: false,
+      captures: [], edits: {}, captureColor: defaultPhotoEdit, phase: 'idle', message: '', cameraId: 0, cameraPending: false,
+      setCaptureColor: (captureColor) => set({ captureColor }),
+      colorAll({ filter, amount }) {
+        const { captures, confirmedPhotos, edits } = get();
+        if (captures !== confirmedPhotos) return;
+        set({ edits: Object.fromEntries(captures.map(({ slotIndex }) =>
+          [slotIndex, { flip: edits[slotIndex]?.flip ?? false, filter, amount }])) });
+      },
       canSwitch: false, facing: 'front', seconds: 3, deadline: null,
       chooseLayout(layout, confirmed) {
         return get().layout === layout || get().chooseSetup(layout, undefined, confirmed);
@@ -90,13 +100,14 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
           frame.slots.some((slot, index) => slot.slot_index !== index))) return false;
         if (get().captures.length && !confirmed) return false;
         releaseAll();
-        set({ ...resetCamera(), layout, frame, captures: [], edits: {}, retakeSlot: undefined, confirmedPhotos: undefined });
+        set({ ...resetCamera(), layout, frame, captures: [], edits: {}, captureColor: defaultPhotoEdit,
+          retakeSlot: undefined, confirmedPhotos: undefined });
         return true;
       },
       prepareRetake(slot) {
         const { layout, retakeSlot } = get();
         if (!layout || retakeSlot !== undefined || !Number.isInteger(slot) || slot < 0 || slot >= layouts[layout].count) return false;
-        set({ ...resetCamera(), retakeSlot: slot, confirmedPhotos: undefined });
+        set({ ...resetCamera(), retakeSlot: slot, confirmedPhotos: undefined, captureColor: get().edits[slot] ?? defaultPhotoEdit });
         return true;
       },
       cancelRetake() {
@@ -189,8 +200,10 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
           const captures = [...state.captures.filter((capture) => capture.slotIndex !== slotIndex), replacement]
             .sort((a, b) => a.slotIndex - b.slotIndex);
           const finish = retaking || hasCompletePhotos(state.layout, captures);
-          const edits = { ...state.edits };
-          delete edits[slotIndex];
+          const edits = { ...get().edits };
+          const { filter, amount } = state.captureColor;
+          if (filter === 'original') delete edits[slotIndex];
+          else edits[slotIndex] = { filter, amount, flip: false };
           set({ captures, edits, confirmedPhotos: undefined, retakeSlot: undefined, phase: finish ? 'review' : 'countdown',
             deadline: finish ? null : now() + state.seconds * 1000 });
           discard(oldPhoto);
@@ -215,7 +228,8 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
       dispose() {
         releaseAll();
         switchingFrom = undefined;
-        set({ ...resetCamera(), captures: [], edits: {}, retakeSlot: undefined, confirmedPhotos: undefined, frame: undefined, layout: undefined });
+        set({ ...resetCamera(), captures: [], edits: {}, captureColor: defaultPhotoEdit,
+          retakeSlot: undefined, confirmedPhotos: undefined, frame: undefined, layout: undefined });
       },
     };
   });

@@ -11,18 +11,21 @@ async function main() {
   const { Skia } = require(skiaPath + '/Skia.web');
   const { ClipOp } = require(skiaPath + '/types/Canvas');
   const { ImageFormat } = require(skiaPath + '/types/Image/Image');
+  const { AlphaType } = require(skiaPath + '/types/Image/ImageFactory');
+  const { ColorType } = require(skiaPath + '/types/Image/ColorType');
   const originalLoad = Module._load;
   const originalExtension = Module._extensions['.ts'];
-  let renderer, helpers;
+  let renderer, helpers, applyColor;
   try {
     Module._load = function load(name, ...args) {
-      return name === '@shopify/react-native-skia' ? { Skia, ClipOp, ImageFormat } : originalLoad.call(this, name, ...args);
+      return name === '@shopify/react-native-skia' ? { Skia, ClipOp, ImageFormat, AlphaType, ColorType } : originalLoad.call(this, name, ...args);
     };
     Module._extensions['.ts'] = (module, filename) => module._compile(ts.transpileModule(readFileSync(filename, 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     }).outputText, filename);
     renderer = require('../../src/adapters/studio-renderer.ts');
     helpers = require('../../src/adapters/render-skia.ts');
+    ({ applyColor } = require('../../src/features/filters/engine.ts'));
   } finally {
     Module._load = originalLoad;
     if (originalExtension) Module._extensions['.ts'] = originalExtension;
@@ -114,6 +117,23 @@ async function main() {
   }
   assert.equal(new Set(differentlyFiltered).size, 3);
   assert.ok(differentlyFiltered.every((pixel) => pixel !== red.join(',')));
+  for (const amount of [0, 0.5, 1]) {
+    const edit = { filter: 'blueprint', amount };
+    const tinted = { ...scene, photos: [{ ...scene.photos[0], ...edit, flip: true }, scene.photos[1]] };
+    const expected = [blue, red].map((pixel) => {
+      const rgba = Uint8Array.from(pixel);
+      applyColor(rgba, edit);
+      return Array.from(rgba);
+    }).concat([green, paper, pink, paper]);
+    const uri = await renderer.renderStudioPreview(tinted);
+    colors(Buffer.from(uri.split(',')[1], 'base64'), points.map(([x,y]) => [x/4,y/4]))
+      .forEach((pixel, i) => almost(pixel, expected[i], 1));
+    for (const format of ['png', 'jpg']) {
+      const file = await renderer.renderStudioExport(tinted, format);
+      colors(file.bytes, points).forEach((pixel, i) => almost(pixel, expected[i], format === 'png' ? 1 : 5));
+    }
+  }
+  console.log('PASS Blueprint 0/50/100%, single application, flipped slot, untouched second slot, overlay and PNG/JPG.');
   await assert.rejects(renderer.renderStudioPreview({ ...scene, overlay: new Uint8Array([0, 1]) }));
   await assert.rejects(renderer.renderStudioPreview(scene, AbortSignal.abort()));
   console.log('PASS CanvasKit pixels for cover, clip, flip, 5 presets, overlay, opaque background, EXIF rotation, preview/export parity, PNG/JPG, corrupt overlay and cancellation.');

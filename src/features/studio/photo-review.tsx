@@ -13,6 +13,7 @@ import { palette, spacing, type } from '../../theme/tokens';
 import { layouts } from '../catalog/catalog-data';
 import type { FrameSnapshot, LayoutId } from '../catalog/catalog-data';
 import { useStudio } from '../catalog/catalog-provider';
+import { useDisplayPhotos } from '../filters/display-photos';
 import { StudioCompositionPreview } from './studio-composition-preview';
 
 function ReviewComposition({ layout, frame, photos }: {
@@ -28,13 +29,14 @@ function ReviewComposition({ layout, frame, photos }: {
 export function PhotoReview() {
   const router = useRouter();
   const { desktop } = useLayout();
-  const { layout, frame, captures, prepareRetake, confirmReview, restart } = useStudio((state) => state);
+  const { layout, frame, captures, edits, prepareRetake, confirmReview, restart } = useStudio((state) => state);
+  const display = useDisplayPhotos(captures, edits);
   const [decoded, setDecoded] = useState<Partial<Record<string, 'ok' | 'error'>>>({});
   const [view, setView] = useState<number>();
   const [reset, setReset] = useState(false);
   if (!layout) return <Redirect href="/studio/layout" />;
   const { count } = layouts[layout];
-  const photos = Array.from({ length: count }, (_, slot) => captures.find((photo) => photo.slotIndex === slot));
+  const photos = Array.from({ length: count }, (_, slot) => display.find((photo) => photo.slotIndex === slot));
   const usable = photos.map((photo) => photo && decoded[photo.uri] === 'ok' ? photo : undefined);
   const complete = usable.every(Boolean) && hasCompletePhotos(layout, captures);
   const viewed = view === undefined ? undefined : usable[view];

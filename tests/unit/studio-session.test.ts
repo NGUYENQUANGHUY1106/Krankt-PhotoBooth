@@ -185,3 +185,35 @@ test('editor keeps originals when changing the compatible frame and resets only 
   expect(get().selectEditorFrame(captured, makeFrame('two'))).toBe(false);
   expect(release).toHaveBeenCalledWith(photo(2).uri);
 });
+
+test('shutter freezes the selected color, retakes reuse it, apply-all preserves flips and originals', async () => {
+  const { get } = readyFrame('two');
+  await ready(get);
+  get().start(0);
+  get().setCaptureColor({ filter: 'seoul-cream', amount: 0.45 });
+  await get().captureDue(() => 3000, async () => {
+    get().setCaptureColor({ filter: 'pop-poster', amount: 1 });
+    return photo(1);
+  });
+  await get().captureDue(() => 6000, async () => photo(2));
+  expect(get().edits[0]).toMatchObject({ filter: 'seoul-cream', amount: 0.45 });
+  expect(get().edits[1]?.filter).toBe('pop-poster');
+  get().prepareRetake(0);
+  expect(get().captureColor.filter).toBe('seoul-cream');
+  get().setCaptureColor({ filter: 'mono' });
+  get().cancelRetake();
+  get().prepareRetake(0);
+  await ready(get);
+  get().start(0);
+  await get().captureDue(() => 3000, async () => photo(3));
+  expect(get().edits[0]?.amount).toBe(0.45);
+  const original = get().captures;
+  get().confirmReview(original);
+  get().updateEdit(0, { flip: true });
+  get().colorAll({ filter: 'milk-tea', amount: 0.8 });
+  expect(get().edits[0]).toEqual({ flip: true, filter: 'milk-tea', amount: 0.8 });
+  expect(get().edits[1]?.filter).toBe('milk-tea');
+  expect(get().captures).toBe(original);
+  get().dispose();
+  expect(get().edits).toEqual({});
+});

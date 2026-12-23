@@ -1,8 +1,10 @@
 import { ImageFormat, Skia } from '@shopify/react-native-skia';
 import type { SkImage } from '@shopify/react-native-skia';
-import type { EditorFilter, PhotoEdit } from '../types/studio-edit';
+import { intensity } from '../features/filters/engine';
+import { colorTile, readTile } from './filter-pixels';
+import type { PhotoEdit } from '../types/studio-edit';
 import type { Rect } from './render-geometry';
-import { decodeImage, decodeOriginal, drawPhoto, encodeOutput, makeSurface, monoMatrix } from './render-skia';
+import { decodeImage, decodeOriginal, drawPhoto, encodeOutput, makeSurface } from './render-skia';
 import type { Format } from './render-skia';
 
 export type StudioRenderInput = {
@@ -11,14 +13,6 @@ export type StudioRenderInput = {
   backgroundColor: string;
   photos: readonly (PhotoEdit & { uri: string; destination: Rect })[];
   overlay: Uint8Array | null;
-};
-
-const filters: Record<EditorFilter, number[] | null> = {
-  original: null,
-  warm: [1.08, 0, 0, 0, 0.015, 0, 1.02, 0, 0, 0, 0, 0, 0.88, 0, 0, 0, 0, 0, 1, 0],
-  cool: [0.89, 0, 0, 0, 0, 0, 1.02, 0, 0, 0, 0, 0, 1.12, 0, 0.015, 0, 0, 0, 1, 0],
-  mono: monoMatrix,
-  vintage: [0.8, 0.23, 0.04, 0, 0.045, 0.1, 0.84, 0.05, 0, 0.015, 0.07, 0.19, 0.69, 0, 0, 0, 0, 0, 1, 0],
 };
 
 async function render<T>(input: StudioRenderInput, scale: number, consume: (image: SkImage) => T, signal?: AbortSignal) {
@@ -45,14 +39,18 @@ async function render<T>(input: StudioRenderInput, scale: number, consume: (imag
       const original = await decodeOriginal(photo.uri);
       try {
         if (signal?.aborted) throw new Error('Đã hủy kết xuất.');
-        const matrix = filters[photo.filter];
-        const filter = matrix ? Skia.ColorFilter.MakeMatrix(matrix) : null;
-        try {
-          paint.setColorFilter(filter);
+        if (!intensity(photo)) {
           drawPhoto(canvas, paint, original, photo.destination, photo.flip);
-        } finally {
-          paint.setColorFilter(null);
-          filter?.dispose();
+        } else {
+          const { x, y, width: w, height: h } = photo.destination;
+          const tw = Math.max(1, Math.round(w * scale));
+          const th = Math.max(1, Math.round(h * scale));
+          const tile = colorTile(readTile(original, tw, th, photo.flip), photo);
+          try {
+            canvas.drawImageRect(tile, Skia.XYWHRect(0, 0, tw, th), Skia.XYWHRect(x, y, w, h), paint);
+          } finally {
+            tile.dispose();
+          }
         }
       } finally {
         original.dispose();
@@ -88,3 +86,5 @@ export function renderStudioPreview(input: StudioRenderInput, signal?: AbortSign
 export function renderStudioExport(input: StudioRenderInput, format: Format, signal?: AbortSignal, scale: 1 | 0.5 = 1) {
   return render(input, scale, (image) => encodeOutput(image, input.width * scale, input.height * scale, format), signal);
 }
+
+export { prepareTile, tilePreview } from './filter-pixels';
