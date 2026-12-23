@@ -8,7 +8,9 @@ export function readSupabaseEnv(values: Record<string, string | undefined>, allo
     EXPO_PUBLIC_SUPABASE_URL: z.url().refine((value) => {
       const url = new URL(value);
       const privateIpv4 = /^(?:10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+$/.test(url.hostname);
-      const localLan = allowLocalLan && privateIpv4 && url.port === '56521';
+      // start-local verifies the sandbox port against Supabase CLI before launching Metro.
+      const localLan = allowLocalLan && privateIpv4 && url.port !== '0' &&
+        (url.port || '80') === values.EXPO_PUBLIC_LOCAL_API_PORT;
       const allowedProtocol = url.protocol === 'https:' ||
         (url.protocol === 'http:' && (localHosts.has(url.hostname) || localLan));
       return allowedProtocol && !url.username && !url.password && url.pathname === '/' && !url.search && !url.hash;

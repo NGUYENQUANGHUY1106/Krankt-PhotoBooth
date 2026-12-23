@@ -148,6 +148,7 @@ async function main() {
   const env = { ...process.env, EXPO_NO_DOTENV: '1', EXPO_PUBLIC_R2_PUBLIC_BASE_URL: r2Origin,
     EXPO_PUBLIC_SUPABASE_URL: mode === 'iphone' ? `http://${address}:${apiPort}` : local.API_URL,
     EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.PUBLISHABLE_KEY,
+    EXPO_PUBLIC_LOCAL_API_PORT: String(apiPort),
     EXPO_PUBLIC_LOCAL_SIGNUP_WITHOUT_CONFIRMATION: '1',
     EXPO_PUBLIC_LOCAL_LAN: mode === 'iphone' ? '1' : '0' };
   if (mode === 'iphone') env.REACT_NATIVE_PACKAGER_HOSTNAME = address;

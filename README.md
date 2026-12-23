@@ -22,6 +22,8 @@ $DevLanIp = (Get-NetIPConfiguration -InterfaceAlias 'Wi-Fi').IPv4Address.IPAddre
 npm.cmd run local:iphone -- $DevLanIp
 ```
 
+Để chạy đồng thời, giữ terminal Web ở cổng 8081 và chạy lệnh iPhone trong terminal thứ hai. Quét QR có địa chỉ `exp://<IPv4 Wi-Fi>:8083`. Địa chỉ `127.0.0.1:8081` chỉ dùng trên máy tính. Script lấy cổng API từ sandbox và đối chiếu với Supabase CLI trước khi truyền cho ứng dụng. Sau khi đổi cổng API, khởi động lại cả hai phiên Metro và mở lại dự án trong Expo Go.
+
 Nếu máy chạy Metro dùng Ethernet, chọn IPv4 của giao diện Ethernet trên cùng mạng. Cả hai lệnh Local bỏ qua URL Supabase hosted trong `.env.local`. `npm run web` và `npm start` tiếp tục dùng cấu hình môi trường thông thường.
 
 Nếu terminal báo `Docker Engine is unavailable`, mở Docker Desktop và chờ Engine chạy. Trên PowerShell, `docker info --format '{{.OSType}}'` trả về `linux` khi có thể chạy lại lệnh Local.

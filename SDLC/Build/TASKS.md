@@ -6,6 +6,8 @@ Bảng chính thức của trạng thái và thứ tự triển khai kể từ 0
 
 **Mở rộng B3.08 · Booth144 ngày 22/12/2026** · Web Local `READY_FOR_REVIEW`. Màu trực tiếp trên camera native `BLOCKED` do CameraView chưa cung cấp luồng pixel cho adapter. Giữ nghiệm thu bộ cơ bản và số checkbox ở trên. [Chi tiết và ca còn mở](tasks/B3.08-photo-editor.md#21-mở-rộng-bộ-lọc-ngày-22122026).
 
+**B3.04 · Sửa đăng nhập Local 23/12/2026 · READY_FOR_REVIEW**. Web và client mô phỏng iOS dùng chung sandbox với cổng tùy chỉnh. Chờ đăng nhập lại trên iPhone thật. Giữ mốc nghiệm thu gốc.
+
 ## Bảng nhiệm vụ
 
 | Task ID | Tên | Đặc tả | Dependencies | Trạng thái | Subtasks | Ghi chú | Điều kiện nghiệm thu |

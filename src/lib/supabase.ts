@@ -11,6 +11,7 @@ export function getSupabaseClient() {
   if (client) return client;
   const { url, publishableKey } = readSupabaseEnv({
     EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
+    EXPO_PUBLIC_LOCAL_API_PORT: process.env.EXPO_PUBLIC_LOCAL_API_PORT,
     EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
       ?? process.env.EXPO_PUBLIC_SUPABASE_KEY,
   }, __DEV__ && Platform.OS === 'ios' && process.env.EXPO_PUBLIC_LOCAL_LAN === '1');

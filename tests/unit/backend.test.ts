@@ -21,12 +21,19 @@ test('rejects invalid public configuration without including supplied values in 
   })).toThrow(/^Missing or invalid Supabase configuration \(EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY\)\. See \.env\.example\.$/);
 });
 
-test('only allows a private LAN origin for the opted-in Local sandbox', () => {
-  const values = { EXPO_PUBLIC_SUPABASE_URL: 'http://192.168.1.42:56521', EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishable };
+test.each(['56521', '57321'])('allows only the configured Local LAN port %s when opted in', (port) => {
+  const values = {
+    EXPO_PUBLIC_SUPABASE_URL: `http://192.168.1.42:${port}`,
+    EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publishable,
+    EXPO_PUBLIC_LOCAL_API_PORT: port,
+  };
   expect(readSupabaseEnv(values, true).url).toBe(values.EXPO_PUBLIC_SUPABASE_URL);
   expect(() => readSupabaseEnv(values)).toThrow();
+  for (const wrongPort of [undefined, '', '0', '1234', '65536']) {
+    expect(() => readSupabaseEnv({ ...values, EXPO_PUBLIC_LOCAL_API_PORT: wrongPort }, true)).toThrow();
+  }
   expect(() => readSupabaseEnv({ ...values, EXPO_PUBLIC_SUPABASE_URL: 'http://192.168.1.42:1234' }, true)).toThrow();
-  expect(() => readSupabaseEnv({ ...values, EXPO_PUBLIC_SUPABASE_URL: 'http://203.0.113.42:56521' }, true)).toThrow();
+  expect(() => readSupabaseEnv({ ...values, EXPO_PUBLIC_SUPABASE_URL: `http://203.0.113.42:${port}` }, true)).toThrow();
 });
 
 test.each([
