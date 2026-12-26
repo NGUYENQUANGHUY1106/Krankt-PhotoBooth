@@ -240,3 +240,11 @@ Design decisions delegated: Vietnamese default, no guest capture, 20 logical MVP
 - Supabase native deep links: https://supabase.com/docs/guides/auth/native-mobile-deep-linking
 - Supabase Storage RLS: https://supabase.com/docs/guides/storage/security/access-control
 - React Native Skia: https://shopify.github.io/react-native-skia/
+
+## 15. Tự trang trí sau chụp · phạm vi bổ sung 23/12/2026
+
+Yêu cầu trực tiếp của chủ dự án mở rộng S12–S14 theo 16 phần trong Photo Booth Editor. Phạm vi gồm bố cục linh hoạt, sticker đặt thủ công, trang trí chữ và nét vẽ, hiệu ứng, mẫu phối và xuất ảnh cá nhân. Các phần khác của V2/V3 giữ nguyên phạm vi đã duyệt. [Tài liệu editor và E01–E20](../../docs/PHOTOBOOTH_EDITOR.md).
+
+- Người dùng đã xác thực có thể chọn Tự trang trí sau khi đủ ảnh hoặc Bỏ qua để tiếp tục với editor cơ bản. Chụp lại giữ các ảnh còn lại. Ảnh gốc theo slot chụp, mỗi lần đặt có ID, crop và màu riêng. Lớp gắn ảnh đi theo bản đặt, lớp giấy giữ vị trí tương đối. Đổi bố cục, áp mẫu cần bước xem thử và hỗ trợ hoàn tác.
+- Dựng toàn bộ trên thiết bị bằng Skia/CanvasKit từ cùng tài liệu. Tài nguyên trực tuyến của Admin tiếp tục qua R2 và Image Service. Công cụ vector tích hợp tự tạo path, viền và nền trên thiết bị. Ảnh cá nhân, lịch sử và bản tạm giữ trong RAM của phiên. Không ghi nội dung vào nhật ký, không tự upload. Chấm dứt phiên dọn dữ liệu tạm, giữ tệp đã lưu.
+- Bản hoàn tất dùng đúng tệp đã tạo. Cho xuất theo khổ thiết kế hoặc từng ô riêng, PNG hoặc JPEG 95%, thêm WebP trên Web khi bộ mã hóa hỗ trợ. Không đưa lưới, thước và điều khiển vào file. Hệ thống chưa có thanh toán, in, QR, album hay chia sẻ. Không tạo luồng giả cho các tích hợp đó.

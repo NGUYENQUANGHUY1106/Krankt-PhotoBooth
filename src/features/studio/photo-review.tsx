@@ -77,7 +77,13 @@ export function PhotoReview() {
         {!complete && <Text style={styles.copy}>Mỗi ô cần có ảnh mở được để tiếp tục.</Text>}
         <View style={styles.actions}>
           <Button label="Chụp lại tất cả" variant="secondary" onPress={() => setReset(true)} />
-          <Button label="Xác nhận ảnh" disabled={!complete} onPress={() => {
+          <Button label="Tự trang trí" icon="auto_fix_high" disabled={!complete} onPress={() => {
+            if (confirmReview(captures)) router.push('/studio/decorate');
+          }} />
+          <Button label="Xác nhận ảnh" variant="secondary" disabled={!complete} onPress={() => {
+            if (confirmReview(captures)) router.push('/studio/editor');
+          }} />
+          <Button label="Bỏ qua" variant="tertiary" disabled={!complete} onPress={() => {
             if (confirmReview(captures)) router.push('/studio/editor');
           }} />
         </View>

@@ -3,11 +3,13 @@ import { layouts } from '../features/catalog/catalog-data';
 import type { FrameSnapshot, LayoutId } from '../features/catalog/catalog-data';
 import { defaultPhotoEdit } from '../types/studio-edit';
 import type { ColorEdit, PhotoEdit } from '../types/studio-edit';
+import type { History, Resources } from '../features/decoration/document';
 
 export type Facing = 'front' | 'back';
 export type TimerSeconds = 3 | 5 | 10;
 type Capture = { uri: string; width: number; height: number };
 export type SlotPhoto = Readonly<Capture & {
+  capturedAt?: number;
   slotIndex: number;
   facing: Facing;
   orientation: 'portrait' | 'landscape' | 'square';
@@ -30,6 +32,7 @@ export function hasCompletePhotos(layout: LayoutId, captures: readonly SlotPhoto
 }
 
 export type StudioSession = {
+  decoration: Resources & { history?: History };
   layout?: LayoutId;
   frame?: FrameSnapshot;
   captures: readonly SlotPhoto[];
@@ -72,7 +75,14 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
     const resetCamera = () => ({
       cameraId: get().cameraId + 1, phase: 'idle' as const, deadline: null, message: '',
     });
-    const releaseAll = () => { for (const photo of get().captures) release(photo.uri); };
+    const releaseAll = () => {
+      const { decoration, captures } = get();
+      decoration.images.clear();
+      decoration.frames.clear();
+      decoration.history = undefined;
+      decoration.recent = undefined;
+      for (const photo of captures) release(photo.uri);
+    };
     const discard = (photo: Capture | undefined) => {
       if (photo?.uri && !get().captures.some((item) => item.uri === photo.uri)) release(photo.uri);
     };
@@ -83,6 +93,7 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
     }
 
     return {
+      decoration: { frames: new Map(), images: new Map() },
       captures: [], edits: {}, captureColor: defaultPhotoEdit, phase: 'idle', message: '', cameraId: 0, cameraPending: false,
       setCaptureColor: (captureColor) => set({ captureColor }),
       colorAll({ filter, amount }) {
@@ -100,6 +111,7 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
           frame.slots.some((slot, index) => slot.slot_index !== index))) return false;
         if (get().captures.length && !confirmed) return false;
         releaseAll();
+        if(frame)get().decoration.frames.set(frame.frameVersionId,frame);
         set({ ...resetCamera(), layout, frame, captures: [], edits: {}, captureColor: defaultPhotoEdit,
           retakeSlot: undefined, confirmedPhotos: undefined });
         return true;
@@ -117,6 +129,8 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
         const current = get();
         if (!current.layout || current.retakeSlot !== undefined || current.captures !== captures ||
           !hasCompletePhotos(current.layout, captures)) return false;
+        const {frame,decoration}=get();
+        if(frame)decoration.frames.set(frame.frameVersionId,frame);
         set({ confirmedPhotos: captures });
         return true;
       },
@@ -196,7 +210,7 @@ export function createStudioSession(release: (uri: string) => void = () => {}) {
           if (!validCapture(photo)) throw new Error('Invalid local camera capture');
           const orientation = photo.width === photo.height ? 'square' : photo.width > photo.height ? 'landscape' : 'portrait';
           const oldPhoto = state.captures.find((capture) => capture.slotIndex === slotIndex);
-          const replacement = Object.freeze({ ...photo, orientation, slotIndex, facing: state.facing });
+          const replacement = Object.freeze({ ...photo, orientation, slotIndex, facing: state.facing, capturedAt: Date.now() });
           const captures = [...state.captures.filter((capture) => capture.slotIndex !== slotIndex), replacement]
             .sort((a, b) => a.slotIndex - b.slotIndex);
           const finish = retaking || hasCompletePhotos(state.layout, captures);

@@ -8,11 +8,12 @@ import type { SlotPhoto } from '../../stores/studio-session';
 import { palette, spacing, type } from '../../theme/tokens';
 import { useAuth } from '../auth/session';
 import { readFrames, readSnapshot } from '../catalog/catalog-data';
-import type { CatalogFrame, LayoutId } from '../catalog/catalog-data';
+import type { CatalogFrame, LayoutId, FrameSnapshot } from '../catalog/catalog-data';
 import { useStudio } from '../catalog/catalog-provider';
 
-export function EditorFramePicker({ layout, captures, close }: {
+export function EditorFramePicker({ layout, captures, close, onPick }: {
   layout: LayoutId; captures: readonly SlotPhoto[]; close: () => void;
+  onPick?: (snapshot?: FrameSnapshot) => void;
 }) {
   const { client, session } = useAuth();
   const select = useStudio((state) => state.selectEditorFrame);
@@ -42,7 +43,8 @@ export function EditorFramePicker({ layout, captures, close }: {
     try {
       const snapshot = await readSnapshot(client, frame, layout, request.signal);
       if (request.signal.aborted) return;
-      if (!select(captures, snapshot)) throw new Error('Studio session changed');
+      if (onPick) onPick(snapshot);
+      else if (!select(captures, snapshot)) throw new Error('Studio session changed');
       close();
     } catch {
       if (!request.signal.aborted) setError(true);
@@ -57,7 +59,8 @@ export function EditorFramePicker({ layout, captures, close }: {
   return <Modal visible title="Đổi khung ảnh" onClose={close}>
     <Button label="Không dùng khung" variant="secondary" onPress={() => {
       operation.current?.abort();
-      if (select(captures)) close();
+      if (onPick) { onPick(); close(); }
+      else if (select(captures)) close();
     }} />
     {loading && <Loading label="Đang tải khung" />}
     {error && <Text accessibilityRole="alert" style={styles.error}>Chưa tải được khung này. Khung hiện tại vẫn được giữ.</Text>}

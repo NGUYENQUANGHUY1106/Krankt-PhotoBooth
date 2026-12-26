@@ -2,6 +2,18 @@ import { Text } from 'react-native';
 import { font, palette } from '../theme/tokens';
 
 const glyphs = {
+  sticker: 0xf1fc,
+  title: 0xe264,
+  brush: 0xe3ae,
+  layers: 0xe53b,
+  undo: 0xe166,
+  redo: 0xe15a,
+  delete: 0xe872,
+  tune: 0xe429,
+  crop: 0xe3be,
+  favorite: 0xe87d,
+  add: 0xe145,
+  remove: 0xe15b,
   arrow_back: 0xe5c4,
   arrow_forward: 0xe5c8,
   cameraswitch: 0xefeb,

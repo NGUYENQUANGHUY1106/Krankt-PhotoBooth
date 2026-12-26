@@ -4,6 +4,7 @@ export function prepareLocalImage(bytes: Uint8Array, filename: string, mime: Out
   const blob = new Blob([Uint8Array.from(bytes)], { type: mime });
   const uri = URL.createObjectURL(blob);
   return {
+    uri,
     async save() {
       const link = document.createElement('a');
       if (!('download' in link)) return 'view-only';
